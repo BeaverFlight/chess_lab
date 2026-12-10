@@ -60,8 +60,9 @@ const names: Record<string, string> = {
   xRayAttack: 'Рентген',
   zugzwang: 'Цугцванг',
 }
-export const themeNames = (themes: string) =>
-  themes
-    .split(/\s+/)
-    .map((tag) => names[tag] ?? tag)
+export const themeLabel = (tag: string) => names[tag] ?? tag
+export const themeNames = (themes: string | string[]) =>
+  (Array.isArray(themes) ? themes : themes.split(/\s+/))
+    .filter(Boolean)
+    .map(themeLabel)
     .join(' · ')

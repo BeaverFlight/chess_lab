@@ -241,9 +241,9 @@ export interface Puzzle {
   cursor?: number
   size?: number
   prompt?: string
-  id: number
+  id: number | string
   fen: string
-  themes: string
+  themes: string | string[]
   rating: number | null
   source: string
   game_id: number | null
