@@ -86,10 +86,10 @@ class ReviewCache:
         self.legacy_enabled = settings().legacy_cache_enabled if legacy_enabled is None else legacy_enabled
         self.retry_limit = retry_limit
 
-    def find_local(self, identity, position, depth, multipv):
+    def find_local(self, identity, position, depth, multipv, strict_depth=False):
         candidates = self.memory.get((identity, position), {})
         eligible = [(d, -pv, value) for (d, pv), value in candidates.items()
-                    if d >= depth and pv >= multipv]
+                    if (d == depth if strict_depth else d >= depth) and pv >= multipv]
         return max(eligible, key=lambda x: x[:2])[2] if eligible else None
 
     def remember(self, identity, position, depth, multipv, value):
@@ -129,13 +129,23 @@ def index_pv(conn, identity, position, depth, value, board):
 def save(identity, position, depth, multipv, value, board=None):
     stored = {**value, "pv_indexed": True} if board is not None else value
     with db() as conn:
+        fen_key = " ".join(board.fen().split()[:4]) if board is not None else ""
+        lines = [{"rank":rank,"cp":line.get("cp"),"mate":line.get("mate"),
+                  "pv_uci":line.get("pv",[]),"san":line.get("san","")}
+                 for rank,line in enumerate(value.get("top_lines",[]),1)]
         cursor = conn.execute(
-            "INSERT INTO eval_cache_v2(engine_key,position_key,depth,multipv,value) "
-            "VALUES(?,?,?,?,?) ON CONFLICT(engine_key,position_key,depth,multipv) DO UPDATE "
-            "SET value=excluded.value WHERE "
-            "json_extract(excluded.value,'$.snapshot_complete')=1 AND "
-            "coalesce(json_extract(eval_cache_v2.value,'$.snapshot_complete'),0)<>1",
-            (identity, position, depth, multipv, json.dumps(stored)),
+            "INSERT INTO eval_cache_v2(engine_key,position_key,depth,multipv,value,fen_key,reversible_hash,engine_id,"
+            "cp,mate,pv_json,iterations_json,stability_json,origin) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(engine_key,position_key,depth,multipv) DO UPDATE SET "
+            "value=excluded.value,fen_key=excluded.fen_key,cp=excluded.cp,mate=excluded.mate,"
+            "pv_json=excluded.pv_json,iterations_json=excluded.iterations_json,stability_json=excluded.stability_json,"
+            "origin=excluded.origin WHERE "
+            "(json_extract(excluded.value,'$.snapshot_complete')=1 AND "
+            "coalesce(json_extract(eval_cache_v2.value,'$.snapshot_complete'),0)<>1) OR "
+            "(eval_cache_v2.iterations_json='[]' AND excluded.iterations_json<>'[]' AND eval_cache_v2.keep_for_convergence=0)",
+            (identity,position,depth,multipv,json.dumps(stored),fen_key,position,identity,
+             value.get("cp"),value.get("mate"),json.dumps(lines),json.dumps(value.get("iterations",[])),
+             json.dumps(value.get("stability",{})),value.get("origin","batch")),
         )
         if cursor.rowcount:
             index_pv(conn, identity, position, depth, value, board)
@@ -153,6 +163,8 @@ def index_existing(identity, position, depth, multipv, value, board):
             (identity, position, depth, multipv),
         )
         if updated.rowcount:
+            conn.execute("UPDATE eval_cache_v2 SET fen_key=? WHERE engine_key=? AND position_key=? AND depth=? AND multipv=?",
+                         (" ".join(board.fen().split()[:4]),identity,position,depth,multipv))
             index_pv(conn, identity, position, depth, value, board)
 
 
@@ -198,13 +210,15 @@ def find_legacy(engine, board, depth, multipv, reversible, local):
 _inflight = {}
 
 
-async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, local=None):
+async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, local=None, strict_depth=False, bypass=False):
     local = local if local is not None else ReviewCache()
     identity = practical_identity(engine)
     position, reversible = position_parts(board)
     terminal = board.is_game_over()
     required_lines = 0 if terminal else min(multipv, board.legal_moves.count())
-    request = (identity, position, depth, multipv, time_limit, local.retry_limit)
+    request = (identity, position, depth, multipv, time_limit, local.retry_limit, strict_depth)
+    if bypass:
+        return await engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit)
 
     def hit(value, source):
         if observe:
@@ -219,14 +233,14 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
         if 0 < actual < depth:
             local.attempted[request] = value
 
-    value = local.find_local(identity, position, depth, multipv)
+    value = local.find_local(identity, position, depth, multipv, strict_depth)
     if value is not None:
         return hit(value, "local")
     if request in local.attempted:
         return hit(local.attempted[request], "partial_local")
     row = one(
         "SELECT depth,multipv,value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? "
-        "AND depth>=? AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
+        ("AND depth=? " if strict_depth else "AND depth>=? ") + "AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
         (identity, position, depth, multipv),
     )
     if row:
@@ -234,7 +248,7 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
         index_existing(identity, position, row["depth"], row["multipv"], value, board)
         local.remember(identity, position, row["depth"], row["multipv"], value)
         return hit(value, "sqlite")
-    old = find_legacy(engine, board, depth, multipv, reversible, local)
+    old = None if strict_depth else find_legacy(engine, board, depth, multipv, reversible, local)
     if old:
         actual, pv, value = old
         save(identity, position, actual, pv, value, board)
@@ -334,3 +348,21 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
         _inflight.pop(key, None)
         if not future.done():
             future.set_result((status, shared))
+
+
+def cache_stats():
+    with db() as conn:
+        counts = dict(conn.execute("SELECT count(*) AS entries,coalesce(sum(keep_for_convergence),0) AS protected,"
+            "coalesce(sum(length(value)+length(iterations_json)+length(stability_json)),0) AS payload_bytes FROM eval_cache_v2").fetchone())
+        counts["legacy"] = conn.execute("SELECT count(*) FROM eval_cache").fetchone()[0]
+        counts["pv_hints"] = conn.execute("SELECT count(*) FROM eval_pv_hints").fetchone()[0]
+        return counts
+
+
+def compact_cache():
+    with db() as conn:
+        result = conn.execute("DELETE FROM eval_cache_v2 AS low WHERE low.keep_for_convergence=0 AND EXISTS ("
+            "SELECT 1 FROM eval_cache_v2 AS high WHERE high.engine_key=low.engine_key AND "
+            "high.position_key=low.position_key AND high.depth>=low.depth AND high.multipv>=low.multipv AND "
+            "(high.depth>low.depth OR high.multipv>low.multipv))")
+        return {"deleted":result.rowcount}

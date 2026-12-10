@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 12:
+        if version > 13:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -123,6 +123,18 @@ def migrate():
             for statement in (directory / "v12.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
+        if version < 13:
+            # Some old migration tests/recovery paths may already have the new review columns.
+            for statement in (directory / "v13.sql").read_text("utf-8").split(";"):
+                statement = statement.strip()
+                if not statement:
+                    continue
+                if statement.startswith("ALTER TABLE reviews ADD COLUMN"):
+                    column = statement.split()[5]
+                    if column in {row[1] for row in conn.execute("PRAGMA table_info(reviews)")}:
+                        continue
+                conn.execute(statement)
+        conn.execute("UPDATE refinement_queue SET status='pending' WHERE status='running'")
         from app.services.sparring import seed
 
         seed(conn)

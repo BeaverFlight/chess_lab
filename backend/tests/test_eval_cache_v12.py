@@ -104,7 +104,7 @@ def test_legacy_archive_switch(client, monkeypatch):
     result = asyncio.run(cached(Engine([10]), chess.Board(), 10, local=ReviewCache(legacy_enabled=False)))
     assert result["depth"] == 10
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 12
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 13
 
 
 
@@ -115,8 +115,8 @@ def test_retained_v11_pv_is_indexed_on_hit(client):
     old = value(14)
     old.pop("snapshot_complete")
     with db() as conn:
-        conn.execute("INSERT INTO eval_cache_v2 VALUES(?,?,?,?,?)",
-                     ("v12-test", position_parts(board)[0], 14, 1, json.dumps(old)))
+        conn.execute("INSERT INTO eval_cache_v2(engine_key,position_key,depth,multipv,value,engine_id,reversible_hash) VALUES(?,?,?,?,?,?,?)",
+                     ("v12-test", position_parts(board)[0], 14, 1, json.dumps(old), "v12-test", position_parts(board)[0]))
     engine = Engine([])
     assert asyncio.run(cached(engine, board, 12))["depth"] == 14
     assert engine.calls == 0

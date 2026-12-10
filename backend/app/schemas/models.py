@@ -18,6 +18,8 @@ class Sync(Model):
 
 
 class Batch(Model):
+    mode: Literal["fast","standard","adaptive","research","diagnostic"] | None = None
+    diagnostic_filter: dict[str,str] = Field(default_factory=dict)
     only_unreviewed: bool = True
     resume_id: int | None = None
     ids: list[int] = Field(default_factory=list)

@@ -63,6 +63,8 @@ class BatchQueue:
                 or not previous["selected_ids"]
             ):
                 raise ValueError("Этот пакет нельзя возобновить")
+            snapshot = (previous.get("telemetry") or {}).get("settings",{})
+            config = config.model_copy(update={k:snapshot[k] for k in ("analysis_mode","diagnostic_filter") if k in snapshot})
             ids = [i for i in previous["selected_ids"] if i not in previous["completed_ids"]]
             if not ids:
                 raise ValueError("Пакет уже обработан")
@@ -84,14 +86,19 @@ class BatchQueue:
             workers = min(workers,len(selected))
             if not workers:
                 raise ValueError("Нет бюджета для пакетного анализа")
+        if config.analysis_mode:
+            quick, deep, p1, p2 = {"fast":(12,12,2,2),"standard":(12,18,2,3),"adaptive":(12,22,2,3),
+                "research":(22,22,5,5),"diagnostic":(12,22,2,3)}[config.analysis_mode]
+        else:
+            quick,deep,p1,p2 = config.quick_depth,config.deep_depth,2,3
         selected_set = set(selected)
         self.telemetry = {
             "settings": {
                 **config.model_dump(exclude={"username", "quarantine_days", "llm_api_key"}),
                 "requested_threads": config.threads, "requested_workers": config.workers,
                 "threads": threads, "workers": workers, "cpu_budget": budget,
-                "quick_multipv": 2,
-                "deep_multipv": 3,
+                "quick_depth":quick,"deep_depth":deep,
+                "quick_multipv":p1,"deep_multipv":p2,
             },
             "requested_games": requested, "skipped_games": requested - len(selected),
             "total_plies": sum(r["n"] for r in rows("SELECT game_id,count(*) AS n FROM moves GROUP BY game_id")

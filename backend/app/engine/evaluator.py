@@ -5,6 +5,7 @@ import chess
 
 from app.db.database import db, required, rows
 from app.engine.eval_cache import ReviewCache, cached, completed_depth
+from app.engine.convergence import needs_deeper
 from app.engine.motif_detector import causes, critical_gap_cp, detect
 from app.services.game_metrics import derived_game
 
@@ -68,6 +69,11 @@ def grade(before, after, white, played):
 
 
 async def review(game_id, engine, config, progress=None):
+    mode = getattr(config,'analysis_mode',None) or 'legacy'
+    diagnostic = getattr(config,'diagnostic_filter',None) or {}
+    quick,deep,pv1,pv2 = {'fast':(12,12,2,2),'standard':(12,18,2,3),
+        'adaptive':(12,22,2,3),'research':(22,22,5,5),'diagnostic':(12,22,2,3)}.get(
+        mode,(config.quick_depth,config.deep_depth,2,3))
     game = required("SELECT * FROM games WHERE id=?", (game_id,))
     board = chess.Board(game["start_fen"])
     moves = rows("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game_id,))
@@ -87,7 +93,7 @@ async def review(game_id, engine, config, progress=None):
             if progress:
                 progress({"search_update": values})
         result = await cached(engine, board, depth, multipv, observe if progress else None,
-                              getattr(config, "position_time_limit", 0), local=local_cache)
+                              getattr(config, "position_time_limit", 0), local=local_cache, strict_depth=mode != 'legacy')
         needed = 0 if board.is_game_over() else min(multipv, board.legal_moves.count())
         if completed_depth(result, needed) < depth:
             update(truncated_search=True)
@@ -97,28 +103,30 @@ async def review(game_id, engine, config, progress=None):
     for row in moves:
         move = chess.Move.from_uci(row["uci"])
         update(ply=row["ply"], san=board.san(move))
-        before = await search(board, config.quick_depth, 2, "quick_before")
+        before = await search(board, quick, pv1, "quick_before")
         legal_count = board.legal_moves.count()
         motifs = detect(board, move)
         white = board.turn
         board.push(move)
-        after = await search(board, config.quick_depth, 2, "quick_after")
+        after = await search(board, quick, pv1, "quick_after")
         first = grade(before, after, white, move.uci())
-        if (
-            first["loss"] >= 5
-            or first["cpl_loss"] >= 80
-            or before["mate"] is not None
-            or after["mate"] is not None
-        ):
+        jump = first["loss"] >= 5 or first["cpl_loss"] >= 80
+        tactical = jump or before["mate"] is not None or after["mate"] is not None
+        selected = bool(diagnostic) and all(row.get({"target_piece":"piece","target_phase":"phase"}[k]) == v
+            for k,v in diagnostic.items() if k in ("target_piece","target_phase") and v)
+        refine = (mode == "adaptive" and (jump or needs_deeper(before) or needs_deeper(after))) or (
+            mode == "diagnostic" and (selected or tactical)) or (mode in ("legacy","standard") and tactical)
+        if deep > quick and refine:
             board.pop()
-            deep_before = await search(board, config.deep_depth, 3, "deep_before")
+            deep_before = await search(board, deep, pv2, "deep_before")
             board.push(move)
-            deep_after = await search(board, config.deep_depth, 3, "deep_after")
+            deep_after = await search(board, deep, pv2, "deep_after")
             # A timed-out refinement must not replace a deeper first-pass score.
             if (deep_before.get("snapshot_complete") is not False and
                     deep_after.get("snapshot_complete") is not False and
                     deep_before["depth"] >= before["depth"] and
-                    deep_after["depth"] >= after["depth"]):
+                    deep_after["depth"] >= after["depth"] and
+                    (mode == "legacy" or deep_before["depth"] == deep_after["depth"])):
                 before, after = deep_before, deep_after
         update(phase="classify")
         result = grade(before, after, white, move.uci())
@@ -133,6 +141,8 @@ async def review(game_id, engine, config, progress=None):
         board.push(move)
         output.append(
             dict(
+                iterations_json=json.dumps(before.get('iterations',[])),
+                stability_json=json.dumps(before.get('stability',{})),
                 allowed_motifs=json.dumps(allowed),
                 missed_motifs=json.dumps(missed),
                 is_bad_exchange=int(bad),

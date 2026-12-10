@@ -53,7 +53,15 @@ async def live(
 
 @router.post("/jobs")
 async def start(body: Batch, request: Request):
-    return request.app.state.batch.start(body.ids, settings(), body.only_unreviewed, body.resume_id)
+    config = settings()
+    if body.mode:
+        if set(body.diagnostic_filter) - {"target_piece","target_phase"} or (
+            body.diagnostic_filter.get("target_piece") not in (None,"B","N","R","Q","P","K")):
+            raise ValueError("Некорректный диагностический фильтр")
+        if body.mode == "diagnostic" and not any(body.diagnostic_filter.values()):
+            raise ValueError("Выберите фигуру или стадию партии")
+        config = config.model_copy(update={"analysis_mode":body.mode,"diagnostic_filter":body.diagnostic_filter})
+    return request.app.state.batch.start(body.ids, config, body.only_unreviewed, body.resume_id)
 
 
 @router.get("/jobs/latest")

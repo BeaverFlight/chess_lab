@@ -3,6 +3,7 @@ import os
 import shutil
 from pathlib import Path
 from threading import RLock
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -18,6 +19,8 @@ def data_dir() -> Path:
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    analysis_mode: Literal["fast","standard","adaptive","research","diagnostic"] | None = None
+    diagnostic_filter: dict[str,str] = Field(default_factory=dict)
     username: str = Field("", max_length=100)
     engine_path: str = Field(
         default_factory=lambda: (
