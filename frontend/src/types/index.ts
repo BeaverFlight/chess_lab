@@ -68,7 +68,12 @@ export interface Metric {
   value: number
   n: number
 }
-export interface Report {
+type Evidence={game_id:number;ply:number;san:string;best:string;fen:string;cpl_loss:number}
+type Losses={count:number;average_loss:number|null;examples:Evidence[]}
+export interface Report extends Scores {
+ opp_accuracy:number|null;accuracy_edge:number|null;bad_exchanges:Losses
+ causes:(Losses&{theme:string;kind:string})[];spent:(Metric&{blunder_rate:number})[];session_position:(Metric&{blunder_rate:number})[]
+ streaks:{name:string;n:number;win_rate:number|null}[];blown_wins:{game_id:number;players:string;ply:number;peak_win_pct:number;ended_with_advantage:boolean}[]
   personal: boolean
   critical: {
     game_id: number

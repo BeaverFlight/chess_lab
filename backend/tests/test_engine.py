@@ -37,7 +37,7 @@ def test_native_stockfish(client):
     assert job["status"] == "complete" and job["done"] == 1
     game = client.get("/api/games/1").json()
     assert game["reviewed"] and game["moves"][-1]["mate"] == 0
-    report = client.get("/api/analytics").json()
+    report = client.get("/api/analytics?min_moves=0").json()
     assert report["moves"] == 2 and report["accuracy"] < 100
     assert client.post("/api/puzzles/personal").json()["added"] >= 1
     assert client.get("/api/puzzles/next?source=personal").json()["game_id"] == 1

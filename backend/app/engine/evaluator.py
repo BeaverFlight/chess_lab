@@ -109,4 +109,7 @@ async def review(game_id, engine, config):
     with db() as conn:
         columns = list(output[0])
         conn.executemany(f"INSERT OR REPLACE INTO reviews({','.join(columns)}) VALUES({','.join(':'+c for c in columns)})",output)
-        conn.execute("UPDATE games SET reviewed=1 WHERE id=?", (game_id,))
+        percentages=[win_percent(r[k]) for r in output for k in ("cp_before","cp")]
+        peak,low=max(percentages),min(percentages)
+        blown=(peak>=80 and game["result"] in ("0-1","1/2-1/2")) or (low<=20 and game["result"] in ("1-0","1/2-1/2"))
+        conn.execute("UPDATE games SET reviewed=1,peak_win_pct=?,min_win_pct=?,blown_win=? WHERE id=?",(peak,low,blown,game_id))

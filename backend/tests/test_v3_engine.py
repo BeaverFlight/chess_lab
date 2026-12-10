@@ -37,3 +37,14 @@ def test_tension_and_resume(client):
     client.get("/api/engine/jobs/2/events")
     with db() as conn:conn.execute("UPDATE games SET reviewed=1")
     assert client.post("/api/engine/jobs",json={}).status_code==400
+
+
+def test_filtered_import(client):
+    from conftest import PGN
+    client.post("/api/games/import",json={"pgn":PGN.replace('[Event', '[WhiteElo "1450"]\n[Termination "checkmate"]\n[Event')})
+    g=client.get("/api/games/1").json()
+    assert (g["white_elo"],g["termination"],g["ply_count"])==(1450,"checkmate",4)
+    assert client.get("/api/analytics").json()["games"]==0
+    assert client.get("/api/analytics?min_moves=2&last_n=1").json()["games"]==1
+    with db() as conn:conn.execute("UPDATE games SET is_rated=0")
+    assert client.get("/api/analytics?min_moves=0").json()["games"]==0

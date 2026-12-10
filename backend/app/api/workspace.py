@@ -1,9 +1,10 @@
 import asyncio
 import io
 import json
+from typing import Literal
 from tempfile import SpooledTemporaryFile
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Query, Depends
 from fastapi.responses import PlainTextResponse
 
 from app.config import Settings, save_settings, settings
@@ -24,9 +25,14 @@ def update_settings(body: Settings) -> Settings:
     return save_settings(body)
 
 
+def filters(category:str="",side:Literal["white","black",""]="",rated_only:bool=True,min_moves:int=Query(8,ge=0),
+            last_n:int|None=Query(None,ge=1),days:int=0):
+    if days not in (0,7,30,90):raise ValueError("Период: 7, 30, 90 дней или всё время")
+    return dict(category=category,side=side,rated_only=rated_only,min_moves=min_moves,last_n=last_n,days=days)
+
 @router.get("/analytics")
-def stats(category: str = ""):
-    return analytics.report(settings().username, category)
+def stats(selection:dict=Depends(filters)):
+    return analytics.report(settings().username, **selection)
 
 
 @router.get("/studies")
@@ -78,8 +84,8 @@ async def load_csv(request: Request):
 
 
 @router.post("/puzzles/personal")
-def personal():
-    return puzzles.from_errors(settings().username)
+def personal(theme:str="",selection:dict=Depends(filters)):
+    return puzzles.from_errors(settings().username,theme,selection if theme else None)
 
 
 @router.get("/puzzles/next")

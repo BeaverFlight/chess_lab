@@ -60,18 +60,23 @@ def import_csv(stream):
     return {"added": count, "skipped": skipped, "duplicates": duplicate}
 
 
-def from_errors(username):
+def from_errors(username, theme="", selection=None):
     if not username:
         raise ValueError("Укажите своё шахматное имя в настройках")
     matches = rows(
         """SELECT m.fen,r.*,m.side FROM reviews r JOIN moves m USING(game_id,ply)
-        JOIN games g ON g.id=r.game_id WHERE r.loss>=10 AND
+        JOIN games g ON g.id=r.game_id WHERE (r.loss>=5 OR r.cpl_loss>=70) AND
         ((m.side='white' AND g.white=? COLLATE NOCASE) OR (m.side='black' AND g.black=? COLLATE NOCASE))""",
         (username, username),
     )
     count = 0
     with db() as conn:
+        from app.services.analytics import selected_games
+        selected = {g["id"] for g in selected_games(conn,username,**selection)} if selection is not None else None
         for m in matches:
+            tags=json.loads(m["allowed_motifs"])+json.loads(m["missed_motifs"])
+            if (selected is not None and m["game_id"] not in selected) or (theme and theme not in tags):
+                continue
             line = json.loads(m["pv"])[:5]
             if line:
                 count += insert(
@@ -79,7 +84,7 @@ def from_errors(username):
                     f"game:{m['game_id']}:{m['ply']}",
                     m["fen"],
                     line,
-                    m["label"],
+                    " · ".join(tags) or m["label"],
                     None,
                     "personal",
                     m["game_id"],

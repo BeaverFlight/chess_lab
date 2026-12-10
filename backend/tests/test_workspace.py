@@ -15,7 +15,7 @@ def test_import_clocks_dedup_and_settings(client):
     assert len(client.get("/api/games?q=coach&category=Рапид").json()) == 1
     config = client.get("/api/settings").json()
     assert client.put("/api/settings", json={**config, "username": "student"}).status_code == 200
-    assert client.get("/api/analytics").json()["results"] == {"Поражение": 1}
+    assert client.get("/api/analytics?min_moves=0").json()["results"] == {"Поражение": 1}
     assert client.put("/api/settings", json={**config, "deep_depth": 2}).status_code == 400
 
 
