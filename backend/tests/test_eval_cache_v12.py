@@ -105,3 +105,45 @@ def test_legacy_archive_switch(client, monkeypatch):
     assert result["depth"] == 10
     with db() as conn:
         assert conn.execute("PRAGMA user_version").fetchone()[0] == 12
+
+
+
+def test_retained_v11_pv_is_indexed_on_hit(client):
+    import json
+
+    board = chess.Board()
+    old = value(14)
+    old.pop("snapshot_complete")
+    with db() as conn:
+        conn.execute("INSERT INTO eval_cache_v2 VALUES(?,?,?,?,?)",
+                     ("v12-test", position_parts(board)[0], 14, 1, json.dumps(old)))
+    engine = Engine([])
+    assert asyncio.run(cached(engine, board, 12))["depth"] == 14
+    assert engine.calls == 0
+    board.push_uci("e2e4")
+    assert pv_hint(engine.identity, position_parts(board)[0])["pv"][0] == "c7c5"
+
+
+def test_singleflight_waiter_cancel_does_not_cancel_owner(client):
+    async def run():
+        started, release = asyncio.Event(), asyncio.Event()
+
+        class Slow(Engine):
+            async def evaluate(self, board, depth, multipv, **kwargs):
+                self.calls += 1
+                started.set()
+                await release.wait()
+                return value(12)
+
+        owner, other = Slow([]), Engine([])
+        first = asyncio.create_task(cached(owner, chess.Board(), 12))
+        await started.wait()
+        second = asyncio.create_task(cached(other, chess.Board(), 12))
+        await asyncio.sleep(0)
+        second.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await second
+        release.set()
+        assert (await first)["depth"] == 12
+        assert owner.calls == 1 and other.calls == 0
+    asyncio.run(run())

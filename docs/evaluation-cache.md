@@ -48,12 +48,12 @@ variation, keeping one hint per engine/position. They record the parent depth,
 rank, distance and remaining moves. Hints are shown in batch diagnostics,
 not treated as independent child scores and not injected into Stockfish.
 UCI cannot restore the transposition table from a PV. Existing cache rows
-are not bulk expanded because their position keys are opaque; new saves and
-legacy promotions populate hints.
+are not bulk expanded because their position keys are opaque; new saves,
+legacy promotions and first hits on retained v11 rows populate hints.
 
 Migration v12 adds eval_pv_hints; it does not delete or rewrite v11 or older
 rows, reviews or training data. Disable "Искать в старом кэше" in Settings
-to stop consulting legacy rows for new jobs. To inspect sizes/counts and,
+to stop consulting legacy rows for new jobs. To inspect row counts and,
 only if desired, purge old rows, stop ChessLab and run from backend/:
 
     ../.venv/bin/python -m app.engine.cache_admin

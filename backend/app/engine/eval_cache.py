@@ -127,6 +127,7 @@ def index_pv(conn, identity, position, depth, value, board):
 
 
 def save(identity, position, depth, multipv, value, board=None):
+    stored = {**value, "pv_indexed": True} if board is not None else value
     with db() as conn:
         cursor = conn.execute(
             "INSERT INTO eval_cache_v2(engine_key,position_key,depth,multipv,value) "
@@ -134,9 +135,24 @@ def save(identity, position, depth, multipv, value, board=None):
             "SET value=excluded.value WHERE "
             "json_extract(excluded.value,'$.snapshot_complete')=1 AND "
             "coalesce(json_extract(eval_cache_v2.value,'$.snapshot_complete'),0)<>1",
-            (identity, position, depth, multipv, json.dumps(value)),
+            (identity, position, depth, multipv, json.dumps(stored)),
         )
         if cursor.rowcount:
+            index_pv(conn, identity, position, depth, value, board)
+
+
+def index_existing(identity, position, depth, multipv, value, board):
+    """Lazily index retained v11 values once when their real board is available."""
+    if value.get("pv_indexed") or value.get("snapshot_complete") is False:
+        return
+    with db() as conn:
+        updated = conn.execute(
+            "UPDATE eval_cache_v2 SET value=json_set(value,'$.pv_indexed',json('true')) "
+            "WHERE engine_key=? AND position_key=? AND depth=? AND multipv=? "
+            "AND coalesce(json_extract(value,'$.pv_indexed'),0)=0",
+            (identity, position, depth, multipv),
+        )
+        if updated.rowcount:
             index_pv(conn, identity, position, depth, value, board)
 
 
@@ -192,14 +208,15 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
 
     def hit(value, source):
         if observe:
-            observe({"source": "cache", "cache_source": source, "depth": value.get("depth")})
+            observe({"source": "cache", "cache_source": source, "depth": value.get("depth"),
+                     "completed_depth": completed_depth(value, required_lines)})
         return restrict(value, multipv)
 
     def remember(value):
         actual = completed_depth(value, required_lines)
         if actual > 0:
             local.remember(identity, position, actual, multipv, value)
-        if actual < depth:
+        if 0 < actual < depth:
             local.attempted[request] = value
 
     value = local.find_local(identity, position, depth, multipv)
@@ -214,6 +231,7 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
     )
     if row:
         value = json.loads(row["value"])
+        index_existing(identity, position, row["depth"], row["multipv"], value, board)
         local.remember(identity, position, row["depth"], row["multipv"], value)
         return hit(value, "sqlite")
     old = find_legacy(engine, board, depth, multipv, reversible, local)
@@ -243,7 +261,8 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
 
     def checkpoint(value):
         nonlocal latest
-        if completed_depth(value, required_lines) > completed_depth(latest or {}, required_lines):
+        actual = completed_depth(value, required_lines)
+        if actual > 0 and actual >= completed_depth(latest or {}, required_lines):
             latest = value
 
     def persist(value):
@@ -286,7 +305,7 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
                     engine.evaluate(board, depth, multipv, **kwargs),
                     (time_limit + 30) if time_limit else 300,
                 )
-            except (asyncio.CancelledError, TimeoutError):
+            except (asyncio.CancelledError, Exception):
                 if latest is not None:
                     persist(latest)
                 raise
