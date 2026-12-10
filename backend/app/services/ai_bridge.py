@@ -1,4 +1,5 @@
 import json
+from contextlib import nullcontext
 
 import chess
 import chess.pgn
@@ -128,10 +129,10 @@ def game_dossier(game_id):
     return "\n".join(text + instructions())
 
 
-def save_plan(plan):
+def save_plan(plan, connection=None):
     extra = ("weekly_focus", "custom_drills", "repertoire_updates", "sparring_tasks")
     content = plan.model_dump_json(exclude={k for k in extra if not getattr(plan, k)})
-    with db() as conn:
+    with (db() if connection is None else nullcontext(connection)) as conn:
         cur = conn.execute("INSERT OR IGNORE INTO prescriptions(content) VALUES(?)", (content,))
         if not cur.rowcount:
             return {

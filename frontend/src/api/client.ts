@@ -52,6 +52,10 @@ export function useData<T>(path: string) {
     }
   }, [path, revision])
   const refresh = useCallback(() => setRevision((x) => x + 1), [])
+  useEffect(() => {
+    window.addEventListener('coach-applied', refresh)
+    return () => window.removeEventListener('coach-applied', refresh)
+  }, [refresh])
   return { ...(state.path === path ? state : {}), refresh }
 }
 export function download(

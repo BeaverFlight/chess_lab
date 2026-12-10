@@ -1,3 +1,4 @@
+import { useCoachSources, askCoach } from '../components/CoachDrawer'
 import { Focus } from '../components/Focus'
 import { themeNames } from '../components/themes'
 import { useEffect, useRef, useState } from 'react'
@@ -27,16 +28,15 @@ export default function Training() {
     [size, setSize] = useState(10),
     [setName, setSetName] = useState(''),
     [replay, setReplay] = useState<number | null>(null)
-  const sets =
-    useData<
-      {
-        id: number
-        name: string
-        size: number
-        round: number
-        last_seconds: number | null
-      }[]
-    >('/puzzles/sets')
+  const sets = useData<
+    {
+      id: number
+      name: string
+      size: number
+      round: number
+      last_seconds: number | null
+    }[]
+  >('/puzzles/sets')
   const params = new URLSearchParams({
     theme,
     ignore_quarantine: String(ignore),
@@ -132,6 +132,16 @@ export default function Training() {
       setBusy(false)
     }
   }
+  const context = {
+    label: 'Текущая задача',
+    url:
+      '/coach/context/puzzle/' +
+      puzzle?.id +
+      '?played=' +
+      encodeURIComponent(moves.join(' ')),
+    preset: 'training',
+  }
+  useCoachSources(puzzle ? [context] : [])
   let replayFen = fen
   const refutation = answer?.played_uci
     ? [answer.played_uci, ...answer.refutation_pv]
@@ -160,6 +170,11 @@ export default function Training() {
           </select>
         }
       />
+      {puzzle && (
+        <button onClick={() => askCoach(context)}>
+          Спросить ИИ по этой задаче
+        </button>
+      )}
       <Focus />
       <section className="panel toolbar">
         <a className="btn" href="#sparring">

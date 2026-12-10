@@ -1,3 +1,4 @@
+import { askCoach } from './CoachDrawer'
 import { useState } from 'react'
 import { ScoreGrid } from './ScoreGrid'
 import { api, message } from '../api/client'
@@ -30,6 +31,21 @@ export function Audit({ d, query }: { d: Report; query: string }) {
         {d.causes.map((c) => (
           <article key={c.kind + c.theme} className="assignment">
             <h3>{c.theme}</h3>
+            <button
+              onClick={() =>
+                askCoach({
+                  label: c.theme,
+                  url:
+                    '/coach/context/analytics?' +
+                    query +
+                    '&theme=' +
+                    encodeURIComponent(c.theme),
+                  preset: 'training',
+                })
+              }
+            >
+              Разобрать причину с ИИ
+            </button>
             <p>
               {c.count} случаев · средняя потеря {c.average_loss} сп
             </p>

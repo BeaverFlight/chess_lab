@@ -23,12 +23,17 @@ router = APIRouter()
 
 @router.get("/settings")
 def get_settings() -> Settings:
-    return settings()
+    cfg = settings()
+    return cfg.model_copy(update={"llm_api_key": "••••••••" if cfg.llm_api_key else ""})
 
 
 @router.put("/settings")
 def update_settings(body: Settings) -> Settings:
-    return save_settings(body)
+    if body.llm_api_key == "••••••••":
+        previous = settings()
+        body = body.model_copy(update={"llm_api_key": previous.llm_api_key if body.llm_base_url == previous.llm_base_url else ""})
+    save_settings(body)
+    return get_settings()
 
 
 def filters(

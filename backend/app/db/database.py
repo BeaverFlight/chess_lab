@@ -6,8 +6,8 @@ from app.config import data_dir
 
 
 @contextmanager
-def db():
-    connection = sqlite3.connect(data_dir() / "chesslab.sqlite3", timeout=20)
+def db(filename="chesslab.sqlite3"):
+    connection = sqlite3.connect(data_dir() / filename, timeout=20)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys=ON")
     try:
@@ -22,7 +22,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 4:
+        if version > 5:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -60,10 +60,24 @@ def migrate():
         if version in (1, 2, 3):
             conn.execute("ALTER TABLE jobs ADD COLUMN telemetry TEXT")
             conn.execute("PRAGMA user_version=4")
+        if version < 5:
+            for statement in (directory / "v5.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    conn.execute(statement)
         from app.services.sparring import seed
 
         seed(conn)
         conn.execute("UPDATE jobs SET status='interrupted' WHERE status='running'")
+
+    with db("library.sqlite3") as library:
+        library.execute("PRAGMA journal_mode=WAL")
+        library.execute("BEGIN IMMEDIATE")
+        version = library.execute("PRAGMA user_version").fetchone()[0]
+        if version > 1:
+            raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
+        if not version:
+            library.execute("CREATE TABLE content_packs(name TEXT PRIMARY KEY, version INTEGER NOT NULL)")
+            library.execute("PRAGMA user_version=1")
 
 
 def rows(sql, params=()):

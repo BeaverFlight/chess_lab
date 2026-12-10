@@ -1,3 +1,4 @@
+import openingExample from './opening-example.json'
 import { Chess } from 'chess.js'
 import type { Branch } from '../types'
 export const emptyTree = (): Branch => ({
@@ -35,8 +36,7 @@ export function change(
     ),
   }
 }
-export const examplePgn =
-  '[Event "Сицилианская защита"]\n[Opening "Вариант Найдорфа"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 {Ход a6 берёт под контроль b5. Как белым закончить развитие?} *'
+export const examplePgn = openingExample.pgn
 export const example = new Chess()
 example.loadPgn(examplePgn)
 export function fenPgn(fen: string) {

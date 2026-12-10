@@ -1,5 +1,8 @@
 export type Side = 'white' | 'black'
 export interface Settings {
+  llm_model: string
+  llm_api_key: string
+  llm_base_url: string
   position_time_limit: number
   threads: number
   hash_mb: number
@@ -24,6 +27,7 @@ export interface Game {
   reviewed: number
 }
 export interface Branch {
+  bad?: boolean
   uci: string
   san: string
   comment: string
@@ -55,7 +59,26 @@ export interface Move {
   pv: string[]
   best: string | null
 }
+export interface BoardMark {
+  orig: string
+  dest?: string
+  brush: string
+}
+export interface GameNote {
+  history?: string[]
+  marks?: BoardMark[]
+  ply: number
+  comment?: string
+  badge?: string
+  author: string
+  summary_md?: string
+  takeaways?: string[]
+  arrows?: [string, string, string][]
+  highlights?: [string, string][]
+  variations?: { label: string; moves: string[]; comment: string }[]
+}
 export interface FullGame extends Game {
+  annotations: GameNote[]
   pgn: string
   scores: Record<Side, Scores>
   start_fen: string
@@ -142,19 +165,54 @@ export interface Job {
   completed_ids?: number[]
   telemetry?: {
     settings: {
-      engine_path: string; threads: number; workers: number; requested_threads: number
-      requested_workers: number; cpu_budget: number; hash_mb: number
-      quick_depth: number; deep_depth: number; multipv: number; quick_multipv: number
+      engine_path: string
+      threads: number
+      workers: number
+      requested_threads: number
+      requested_workers: number
+      cpu_budget: number
+      hash_mb: number
+      quick_depth: number
+      deep_depth: number
+      multipv: number
+      quick_multipv: number
       position_time_limit: number
     }
-    requested_games: number; skipped_games: number; elapsed: number
-    total_plies?: number; saved_plies?: number; truncated_searches?: number; cache_hits?: number
+    requested_games: number
+    skipped_games: number
+    elapsed: number
+    total_plies?: number
+    saved_plies?: number
+    truncated_searches?: number
+    cache_hits?: number
     workers: {
-      id: number; phase: string; game_id?: number; ply?: number; san?: string
-      done_plies?: number; total_plies?: number; phase_elapsed?: number; info_age?: number
-      target_depth?: number; multipv?: number; truncated_searches?: number; error?: string
-      engine?: { pid: number; name: string; path: string; threads: number | null; hash_mb: number | null }
-      search?: { source?: string; depth?: number; nps?: number; nodes?: number; time?: number }
+      id: number
+      phase: string
+      game_id?: number
+      ply?: number
+      san?: string
+      done_plies?: number
+      total_plies?: number
+      phase_elapsed?: number
+      info_age?: number
+      target_depth?: number
+      multipv?: number
+      truncated_searches?: number
+      error?: string
+      engine?: {
+        pid: number
+        name: string
+        path: string
+        threads: number | null
+        hash_mb: number | null
+      }
+      search?: {
+        source?: string
+        depth?: number
+        nps?: number
+        nodes?: number
+        time?: number
+      }
     }[]
   } | null
 }

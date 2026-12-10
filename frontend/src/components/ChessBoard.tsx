@@ -17,6 +17,8 @@ interface Props {
   last?: string
   tension?: boolean
   threat?: string
+  onDraw?: (shapes: { orig: string; dest?: string; brush: string }[]) => void
+  marks?: { orig: string; dest?: string; brush: string }[]
   hint?: string
 }
 export function ChessBoard({
@@ -25,12 +27,16 @@ export function ChessBoard({
   onMove,
   last,
   tension = false,
+  marks,
+  onDraw,
   hint,
   threat,
 }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const ground = useRef<Api>()
   const callback = useRef(onMove)
+  const drawCallback = useRef(onDraw)
+  drawCallback.current = onDraw
   callback.current = onMove
   const game = useMemo(() => new Chess(fen), [fen])
   const [promotion, setPromotion] = useState('')
@@ -63,6 +69,14 @@ export function ChessBoard({
             game.isAttacked(s, game.get(s)!.color === 'w' ? 'b' : 'w'),
         ).map((s) => ({ orig: s, brush: 'red' }))
       : []
+    if (marks)
+      shapes.push(
+        ...marks.map((m) => ({
+          ...m,
+          orig: m.orig as Key,
+          dest: m.dest as Key | undefined,
+        })),
+      )
     if (threat)
       shapes.push({
         orig: threat.slice(0, 2) as Key,
@@ -104,10 +118,30 @@ export function ChessBoard({
           },
         },
       },
-      drawable: { autoShapes: shapes },
+      drawable: {
+        autoShapes: shapes,
+        onChange: (drawn) =>
+          drawCallback.current?.(
+            drawn.map((s) => ({
+              orig: s.orig,
+              dest: s.dest,
+              brush: s.brush || 'green',
+            })),
+          ),
+      },
       premovable: { enabled: false },
     })
-  }, [fen, side, game, last, tension, hint, threat, !!onMove])
+  }, [
+    fen,
+    side,
+    game,
+    last,
+    tension,
+    hint,
+    threat,
+    JSON.stringify(marks),
+    !!onMove,
+  ])
   return (
     <div className="board-shell">
       <div

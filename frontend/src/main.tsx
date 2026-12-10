@@ -1,3 +1,4 @@
+import { CoachDrawer } from './components/CoachDrawer'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -194,6 +195,7 @@ function App() {
           <span>Лаборатория</span>
           <ChevronRight size={13} />
           <b>{label}</b>
+          <CoachDrawer key={route} />
           <span className="local">
             <HardDrive size={14} /> Локально
           </span>

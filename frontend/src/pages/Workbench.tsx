@@ -1,3 +1,5 @@
+import { askCoach, useCoachSources } from '../components/CoachDrawer'
+import { withNotes } from '../components/gameNotes'
 import { BookStats } from '../components/BookStats'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
@@ -12,7 +14,16 @@ import {
   Save,
 } from 'lucide-react'
 import { api, download, message, useData } from '../api/client'
-import { Branch, Chapter, FullGame, Live, Settings, Side } from '../types'
+import {
+  BoardMark,
+  GameNote,
+  Branch,
+  Chapter,
+  FullGame,
+  Live,
+  Settings,
+  Side,
+} from '../types'
 import { BlindNote } from '../components/BlindNote'
 import { ScoreGrid } from '../components/ScoreGrid'
 import { ChessBoard } from '../components/ChessBoard'
@@ -130,8 +141,8 @@ function Workbench({
   onReview?: () => void
   initial?: number
 }) {
-  const [root, setRoot] = useState(book.tree),
-    [path, setPath] = useState<number[]>(() => Array(initial).fill(0))
+  const [draft, setDraft] = useState<Branch>(),
+    [requestedPath, setPath] = useState<number[]>(() => Array(initial).fill(0))
   const [side, setSide] = useState<Side>(book.side),
     [tension, setTension] = useState(false),
     [live, setLive] = useState<Live | null>(null)
@@ -142,13 +153,93 @@ function Workbench({
   const [blind, setBlind] = useState(false)
   const [drill, setDrill] = useState(false)
   const config = useData<Settings>('/settings')
+  const [pending, setPending] = useState<GameNote[]>([])
+  const root = useMemo(
+    () =>
+      withNotes(
+        draft || book.tree,
+        [...(game?.annotations || []), ...pending],
+        book.fen,
+      ),
+    [draft, book.tree, game?.annotations, pending, book.fen],
+  )
+  const path = useMemo(() => {
+    let n = root
+    const valid: number[] = []
+    for (const i of requestedPath) {
+      if (!n.children[i]) break
+      valid.push(i)
+      n = n.children[i]
+    }
+    return valid
+  }, [requestedPath, root])
   const { game: pos, node } = useMemo(
     () => position(book.fen, root, path),
     [book.fen, root, path],
   )
   const fen = pos.fen(),
-    main = path.every((i) => i === 0),
+    main =
+      path.every((i) => i === 0) && (!game || path.length <= game.moves.length),
     annotation = main && path.length ? game?.moves[path.length - 1] : undefined
+  const history = pos.history({ verbose: true }).map((m) => m.lan)
+  const positionKey = history.join(' ')
+  const personal = game?.annotations.find(
+    (n) => n.author === 'user' && n.history?.join(' ') === positionKey,
+  )
+  const [drawings, setDrawings] = useState<{
+    key: string
+    marks: BoardMark[]
+  }>()
+  const personalMarks =
+    drawings?.key === positionKey ? drawings.marks : personal?.marks || []
+  const notes = (game?.annotations || []).filter(
+    (n) => n.author === 'coach' && n.ply === path.length && main,
+  )
+  const nextNotes = (game?.annotations || []).filter(
+    (n) => n.author === 'coach' && n.ply === path.length + 1 && main,
+  )
+  const shownNotes = notes.filter((n) => n.ply > 0)
+  const marksForMove = shownNotes.length ? shownNotes : nextNotes
+  function editGameNode(line: string[], comment: string) {
+    const key = line.join(' ')
+    setPending((previous) => [
+      ...previous.filter((n) => n.history?.join(' ') !== key),
+      { author: 'user', ply: line.length, history: line, comment },
+    ])
+    setDirty(true)
+  }
+  const fullSource = {
+    label: 'Досье всей партии для ИИ',
+    url: '/coach/context/game/' + game?.id,
+    preset: 'game',
+  }
+  const positionSource = {
+    label: 'Разобрать текущий ход с ИИ',
+    url:
+      '/coach/context/position?fen=' +
+      encodeURIComponent(fen) +
+      (game && main ? '&game_id=' + game.id + '&ply=' + path.length : ''),
+    preset: 'game',
+  }
+  const chapterSource = {
+    label: 'Обсудить главу и текущую ветку',
+    url: '/coach/context/study/' + book.id + '?fen=' + encodeURIComponent(fen),
+    preset: book.kind === 'repertoire' ? 'repertoire' : 'lesson',
+  }
+  const sources = game
+    ? [
+        fullSource,
+        positionSource,
+        {
+          ...fullSource,
+          label: 'Только ключевые моменты',
+          url: fullSource.url + '?mode=blunders',
+        },
+      ]
+    : book.id
+      ? [chapterSource, positionSource]
+      : [positionSource]
+  useCoachSources(sources)
   useEffect(() => {
     setSide(book.side)
   }, [book.side])
@@ -168,12 +259,14 @@ function Workbench({
       let index = node.children.findIndex((n) => n.uci === uci)
       if (index < 0) {
         index = node.children.length
-        setRoot(
-          change(root, path, (n) => ({
-            ...n,
-            children: [...n.children, { ...emptyTree(), uci, san: m.san }],
-          })),
-        )
+        if (game) editGameNode([...history, uci], '')
+        else
+          setDraft(
+            change(root, path, (n) => ({
+              ...n,
+              children: [...n.children, { ...emptyTree(), uci, san: m.san }],
+            })),
+          )
         setDirty(true)
       }
       setPath([...path, index])
@@ -306,6 +399,20 @@ function Workbench({
           <RepertoireDrill root={root} fen={book.fen} side={book.side} />
         </div>
       )}
+      {!blind && (
+        <div className="toolbar">
+          {sources.slice(0, game ? 2 : 1).map((s) => (
+            <button key={s.url} onClick={() => askCoach(s, true)}>
+              {s.label}
+            </button>
+          ))}
+          {game && (
+            <button onClick={() => askCoach(fullSource)}>
+              Применить ответ ИИ
+            </button>
+          )}
+        </div>
+      )}
       <div className="workbench" hidden={drill}>
         <div>
           <div className="board-caption">
@@ -321,6 +428,30 @@ function Workbench({
               side={side}
               onMove={move}
               last={node.uci}
+              onDraw={(marks) => {
+                setDrawings({ key: positionKey, marks })
+                setDirty(true)
+              }}
+              marks={
+                !blind
+                  ? [
+                      ...personalMarks,
+                      ...marksForMove.flatMap((n) =>
+                        (n.arrows || []).map(([orig, dest, brush]) => ({
+                          orig,
+                          dest,
+                          brush,
+                        })),
+                      ),
+                      ...marksForMove.flatMap((n) =>
+                        (n.highlights || []).map(([orig, brush]) => ({
+                          orig,
+                          brush,
+                        })),
+                      ),
+                    ]
+                  : undefined
+              }
               tension={!blind && tension}
               hint={blind ? undefined : live?.pv[0]}
               threat={blind ? undefined : live?.threat_move}
@@ -462,6 +593,59 @@ function Workbench({
           )}
         </div>
         <aside className="stack">
+          {!blind &&
+            game?.annotations
+              .filter((n) => n.ply === 0 && n.summary_md)
+              .map((n, i) => (
+                <section key={i} className="panel">
+                  <h3>Итог тренера</h3>
+                  <p>{n.summary_md}</p>
+                  {n.takeaways?.map((t, k) => <p key={k}>{t}</p>)}
+                </section>
+              ))}
+          {!blind &&
+            shownNotes.map((n, i) => (
+              <section className="panel" key={i}>
+                <h3>{n.badge || 'Комментарий к ходу'}</h3>
+                <p>{n.comment}</p>
+                <button onClick={() => setPath(Array(n.ply - 1).fill(0))}>
+                  Позиция до хода со стрелками
+                </button>
+                {n.variations?.map((v, j) => (
+                  <button
+                    key={j}
+                    onClick={() => {
+                      const anchor = Array(n.ply - 1).fill(0)
+                      const parent = position(book.fen, root, anchor).node
+                      const child = parent.children.findIndex(
+                        (c) => c.uci === v.moves[0],
+                      )
+                      if (child >= 0) setPath([...anchor, child])
+                    }}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </section>
+            ))}
+          {!main && game && (
+            <button
+              onClick={() =>
+                setPath(
+                  Array(
+                    Math.min(
+                      path.findIndex((i) => i !== 0) < 0
+                        ? path.length
+                        : path.findIndex((i) => i !== 0),
+                      game.moves.length,
+                    ),
+                  ).fill(0),
+                )
+              }
+            >
+              Вернуться в главную линию
+            </button>
+          )}
           {book.kind === 'repertoire' && (
             <BookStats fen={fen} side={book.side} comment={node.comment} />
           )}
@@ -500,7 +684,19 @@ function Workbench({
           )}
           <section className="panel">
             <h2>Дерево вариантов</h2>
-            <MoveTree root={root} path={path} choose={setPath} start={offset} />
+            <MoveTree
+              badges={
+                blind
+                  ? []
+                  : game?.annotations
+                      .filter((n) => n.author === 'coach')
+                      .map((n) => n.ply)
+              }
+              root={root}
+              path={path}
+              choose={setPath}
+              start={offset}
+            />
             {!blind && game && onReview && (
               <>
                 <Batch ids={[game.id]} onDone={onReview} />
@@ -535,15 +731,39 @@ function Workbench({
               value={node.comment}
               placeholder="Идея хода или вопрос к тренеру…"
               onChange={(e) => {
-                setRoot(
-                  change(root, path, (n) => ({
-                    ...n,
-                    comment: e.target.value,
-                  })),
-                )
+                if (game) editGameNode(history, e.target.value)
+                else
+                  setDraft(
+                    change(root, path, (n) => ({
+                      ...n,
+                      comment: e.target.value,
+                    })),
+                  )
                 setDirty(true)
               }}
             />
+            {game && (
+              <button
+                onClick={async () => {
+                  try {
+                    await api('/games/' + game.id + '/annotation', 'PUT', {
+                      history,
+                      comment: node.comment,
+                      marks: personalMarks,
+                    })
+                    onReview?.()
+                    setDirty(
+                      pending.some((n) => n.history?.join(' ') !== positionKey),
+                    )
+                    setNotice('Позиция и вариант сохранены в партии')
+                  } catch (e) {
+                    setNotice(message(e))
+                  }
+                }}
+              >
+                Сохранить заметку и вариант в партии
+              </button>
+            )}
             <label>
               Название главы
               <input

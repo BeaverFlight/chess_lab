@@ -17,6 +17,7 @@ def read_chapter(pgn):
 
 def tree(node):
     return {
+        "bad": chess.pgn.NAG_MISTAKE in node.nags,
         "uci": node.move.uci() if node.move else "",
         "san": node.san() if node.move else "",
         "comment": node.comment,
@@ -69,7 +70,7 @@ def position_key(board):
     return " ".join(board.fen().split()[:4])
 
 
-def deviations(username):
+def deviations(username, game_id=None):
     if not username:
         raise ValueError("Укажите своё шахматное имя в настройках")
     book = defaultdict(set)
@@ -79,6 +80,8 @@ def deviations(username):
         while stack:
             node, board = stack.pop()
             for child in node.variations:
+                if chess.pgn.NAG_MISTAKE in child.nags:
+                    continue
                 if board.turn == (line["side"] == "white"):
                     book[line["side"], position_key(board)].add(child.move.uci())
                 following = board.copy(stack=False)
@@ -87,9 +90,9 @@ def deviations(username):
     result = []
     seen = set()
     query = """SELECT m.*,g.white,g.black FROM moves m JOIN games g ON g.id=m.game_id
-               WHERE (m.side='white' AND g.white=? COLLATE NOCASE) OR
-               (m.side='black' AND g.black=? COLLATE NOCASE) ORDER BY g.played DESC,m.ply"""
-    for move in rows(query, (username, username)):
+               WHERE ((m.side='white' AND g.white=? COLLATE NOCASE) OR
+               (m.side='black' AND g.black=? COLLATE NOCASE)) AND (? IS NULL OR g.id=?) ORDER BY g.played DESC,m.ply"""
+    for move in rows(query, (username, username, game_id, game_id)):
         game_id = move["game_id"]
         if game_id in seen:
             continue

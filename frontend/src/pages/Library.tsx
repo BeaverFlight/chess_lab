@@ -1,3 +1,4 @@
+import { useCoachSources } from '../components/CoachDrawer'
 import { useState } from 'react'
 import { Plus, ScanLine, BookOpen } from 'lucide-react'
 import { api, message, useData } from '../api/client'
@@ -23,6 +24,13 @@ export default function Library({ repertoire }: { repertoire: boolean }) {
   const [side, setSide] = useState<Side>('white'),
     [note, status] = useState(''),
     [radar, setRadar] = useState<Deviation[]>()
+  useCoachSources(
+    (data || []).map((c) => ({
+      label: c.title,
+      url: '/coach/context/study/' + c.id,
+      preset: repertoire ? 'repertoire' : 'lesson',
+    })),
+  )
   async function add() {
     try {
       const c = await api<Chapter>('/studies', 'POST', {

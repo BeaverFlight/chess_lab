@@ -1,3 +1,4 @@
+import { useCoachSources, askCoach } from '../components/CoachDrawer'
 import { Audit } from '../components/Audit'
 import { useState } from 'react'
 import {
@@ -81,6 +82,12 @@ export default function Analytics() {
     days,
     ...(n ? { last_n: n } : {}),
   }).toString()
+  const context = {
+    label: 'Текущая выборка',
+    url: '/coach/context/analytics?' + query,
+    preset: 'training',
+  }
+  useCoachSources([context])
   const { data: d, error } = useData<Report>('/analytics?' + query)
   return (
     <>
@@ -90,6 +97,7 @@ export default function Analytics() {
         action={<Category value={cat} set={setCat} />}
       />
       <section className="panel toolbar">
+        <button onClick={() => askCoach(context)}>Обсудить выборку с ИИ</button>
         <label>
           Сторона{' '}
           <select value={side} onChange={(e) => setSide(e.target.value)}>

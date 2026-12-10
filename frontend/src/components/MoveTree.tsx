@@ -4,10 +4,12 @@ export function MoveTree({
   path,
   choose,
   start,
+  badges,
 }: {
   root: Branch
   path: number[]
   choose: (v: number[]) => void
+  badges?: number[]
   start: number
 }) {
   const chips = []
@@ -35,6 +37,9 @@ export function MoveTree({
           {Math.floor(ply / 2) + 1}
           {ply % 2 ? '…' : '.'} {next.san}
           {next.comment ? ' •' : ''}
+          {i === 0 && trail.every((n) => n === 0) && badges?.includes(depth + 1)
+            ? ' · ИИ'
+            : ''}
         </button>,
       )
     }

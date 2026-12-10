@@ -25,6 +25,9 @@ class Settings(BaseModel):
             or ("/usr/games/stockfish" if Path("/usr/games/stockfish").exists() else "stockfish")
         )
     )
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
     quick_depth: int = Field(10, ge=1, le=24)
     deep_depth: int = Field(16, ge=2, le=32)
     workers: int = Field(1, ge=1, le=4)

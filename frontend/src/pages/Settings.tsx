@@ -56,7 +56,12 @@ export default function Settings() {
               ['threads', 'Потоков на движок', 1, 8],
               ['hash_mb', 'Память хэша, МБ', 16, 1024],
               ['multipv', 'Число вариантов при уточнении', 1, 5],
-              ['position_time_limit', 'Лимит поиска позиции, сек (0 — без мягкого лимита)', 0, 120],
+              [
+                'position_time_limit',
+                'Лимит поиска позиции, сек (0 — без мягкого лимита)',
+                0,
+                120,
+              ],
               ['quarantine_days', 'Карантин задач, дней', 0, 365],
               ['workers', 'Процессы пакетного анализа', 1, 4],
             ] as const
@@ -75,7 +80,41 @@ export default function Settings() {
               />
             </label>
           ))}
-          <small>Первый проход использует MultiPV 1. Лимит применяется к каждому поиску отдельно; при его достижении глубина может быть ниже заданной. Изменения действуют для новых заданий.</small>
+          <small>
+            Первый проход использует MultiPV 1. Лимит применяется к каждому
+            поиску отдельно; при его достижении глубина может быть ниже
+            заданной. Изменения действуют для новых заданий.
+          </small>
+          <h2>Прямое подключение ИИ-тренера</h2>
+          <label>
+            Адрес API
+            <input
+              type="url"
+              placeholder="http://localhost:11434/v1"
+              value={form.llm_base_url}
+              onChange={(e) => set({ ...form, llm_base_url: e.target.value })}
+            />
+          </label>
+          <label>
+            Модель
+            <input
+              value={form.llm_model}
+              onChange={(e) => set({ ...form, llm_model: e.target.value })}
+            />
+          </label>
+          <label>
+            Ключ API
+            <input
+              type="password"
+              autoComplete="off"
+              value={form.llm_api_key}
+              onChange={(e) => set({ ...form, llm_api_key: e.target.value })}
+            />
+          </label>
+          <small>
+            Для локальной Ollama достаточно адреса и имени установленной модели.
+            Для Gemini укажите адрес его OpenAI-совместимого API.
+          </small>
           <button className="primary">Сохранить настройки</button>
           <Notice text={note} />
         </form>

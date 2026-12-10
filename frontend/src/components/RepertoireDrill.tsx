@@ -25,6 +25,17 @@ export function RepertoireDrill({
   const { node, game } = position(fen, root, path)
   function move(uci: string) {
     const index = node.children.findIndex((n) => n.uci === uci)
+    if (
+      index >= 0 &&
+      (node.children[index].comment.includes('[STOP]') ||
+        node.children[index].bad)
+    ) {
+      setNote(
+        'В этой главе: ' +
+          (node.children[index].comment || 'Избегайте этого хода'),
+      )
+      return
+    }
     if (index < 0) {
       setNote('В этой главе записан другой ход. Попробуйте ещё раз.')
       return
@@ -42,7 +53,9 @@ export function RepertoireDrill({
         onMove={completed ? undefined : move}
         last={node.uci}
       />
-      {note.startsWith('В этой главе') && <StopRule comment={node.comment} />}
+      {note.startsWith('В этой главе') && (
+        <StopRule comment={note.includes('[STOP]') ? note : node.comment} />
+      )}
       <Notice text={completed ? 'Линия пройдена' : note} />
       <div className="toolbar">
         <button

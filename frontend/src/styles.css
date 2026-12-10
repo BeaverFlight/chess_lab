@@ -850,3 +850,10 @@ input::file-selector-button {
   border-radius: 5px;
   color: #ffcebc;
 }
+
+.coach-drawer { margin:0 0 0 auto; width:min(540px,100vw); height:100dvh; max-height:none; max-width:100vw; padding:24px; background:#1b211f; color:#e6ede7; border:0; border-left:1px solid #3b4540; overflow:auto }
+.coach-drawer::backdrop { background:#080c0a99 }
+.coach-drawer header { margin-bottom:20px }
+.coach-drawer fieldset { border:0; padding:0; min-width:0 }
+.coach-drawer textarea { width:100% }
+.coach-drawer .patch-action { display:flex; flex-direction:row; align-items:center; gap:10px; margin-bottom:12px }
