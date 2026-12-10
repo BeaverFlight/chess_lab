@@ -47,6 +47,11 @@ def _values(item):
         if key in JSON_FIELDS and not isinstance(value, str):
             value = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
         result[key] = value
+    if "pgn" in item:
+        from app.services.master_games import validate_seed
+
+        validate_seed(item)
+        return result
     board = chess.Board(item["fen"])
     if not board.is_valid():
         raise ValueError(f"Некорректный FEN в сиде: {item.get('slug') or item.get('external_id')}")

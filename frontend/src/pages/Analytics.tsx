@@ -10,6 +10,7 @@ import {
   LineChart,
   PolarAngleAxis,
   PolarGrid,
+  Pie, PieChart,
   PolarRadiusAxis,
   Radar,
   RadarChart,
@@ -242,9 +243,20 @@ function Heatmap({ data }: { data: HeatmapReport }) {
   )
 }
 
+function LossChart({data}:{data:DeepPatterns}) {
+  const colors=['#e28c78','#eab85c','#9a87cd','#6dabc3','#8bb084','#b8869c','#888']
+  const groups=Object.entries(data.loss_autopsy).map(([key,count])=>({key,name:autopsyNames[key] || key,count}))
+  const n=groups.reduce((sum,g)=>sum+g.count,0)
+  return <section className="panel"><h2>Аутопсия поражений · n={n}</h2>{n ? <>
+    <ResponsiveContainer width="100%" height={200}><PieChart><Pie data={groups} nameKey="name" dataKey="count" innerRadius={42} outerRadius={75} label={({value})=>value}>
+      {groups.map((g,i)=><Cell key={g.key} fill={colors[i % colors.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>
+    {groups.map(g=><div key={g.key}><strong>{g.name} · {g.count} ({Math.round(100*g.count/n)}%)</strong><p>{data.autopsy_examples[g.key]?.map(id=><a key={id} href={'#game/'+id}>Партия №{id}　</a>)}</p></div>)}</> :
+    <Empty title="Поражений с анализом нет" />}</section>
+}
+
 const autopsyNames: Record<string, string> = {
   opening_collapse: 'Дебютный провал', time_loss: 'Цейтнот', blown_win: 'Упущенная победа',
-  early_resign: 'Ранняя сдача', single_blunder: 'Одиночный зевок', positional_outplay: 'Позиционное переигрывание',
+  unclassified: 'Без однозначного диагноза', early_resign: 'Ранняя сдача', single_blunder: 'Одиночный зевок', positional_outplay: 'Позиционное переигрывание',
 }
 
 function ErrorsTab({ query }: { query: string }) {
@@ -266,7 +278,7 @@ function ErrorsTab({ query }: { query: string }) {
         <div className="spread"><h2>Тепловая карта решений</h2><div className="toolbar"><select aria-label="Режим карты" value={mode} onChange={(e) => setMode(e.target.value)}><option value="blunders">Зевки</option><option value="bishop">Слон</option><option value="knight">Конь</option></select><select aria-label="Сторона карты" value={side} onChange={(e) => setSide(e.target.value)}><option value="white">Белые</option><option value="black">Чёрные</option></select></div></div>
         {heat.data ? <Heatmap data={heat.data} /> : <Loading error={heat.error} />}
       </section>
-      {deep.data && <section className="panel"><h2>Аутопсия поражений</h2>{Object.entries(deep.data.loss_autopsy).length ? Object.entries(deep.data.loss_autopsy).map(([key, count]) => <div className="stat-line" key={key}><span>{autopsyNames[key] || key}</span><b>{count}</b></div>) : <Empty title="Поражений с анализом нет" />}</section>}
+      {deep.data && <LossChart data={deep.data} />}
     </>
   )
 }

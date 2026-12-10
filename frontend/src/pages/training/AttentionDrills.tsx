@@ -24,8 +24,8 @@ interface BlunderAnswer {
 const candidateBrushes = ['blue', 'purple', 'yellow'] as const
 const candidateColors = { blue: '#4f83d1', purple: '#a776c1', yellow: '#e0a42f' }
 
-function Blunders() {
-  const cards = useData<BlunderCard[]>('/training/blunders')
+export function Blunders( {cardId,onResult}: {cardId?:number;onResult?:()=>void} = {} ) {
+  const cards = useData<BlunderCard[]>('/training/blunders' + (cardId ? '?card_id='+cardId : ''))
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState<BlunderAnswer | null>(null)
   const [chosen, setChosen] = useState('')
@@ -38,6 +38,7 @@ function Blunders() {
     try {
       setAnswer(await api<BlunderAnswer>(`/training/blunders/${card.id}/attempt`, 'POST', { move }))
       setChosen(move)
+      onResult?.()
       setNote('')
     } catch (error) { setNote(message(error)) }
     finally { setBusy(false) }
@@ -65,7 +66,7 @@ function Blunders() {
       </div>
       {answer && <div className="notice"><strong>{answer.correct ? 'Позиция сохранена' : 'Этот ход наказывается'}</strong><p>{answer.explanation}</p></div>}
       {answer && !answer.correct && chosen && <AnimatedLine fen={card.fen} line={[chosen, ...answer.refutation]} title="Форсированное наказание" />}
-      <button className="primary" onClick={() => { setIndex((value) => value + 1); setAnswer(null); setChosen(''); setNote('') }}>Следующая позиция</button>
+      {!cardId && <button className="primary" onClick={() => { setIndex((value) => value + 1); setAnswer(null); setChosen(''); setNote('') }}>Следующая позиция</button>}
       <Notice text={note} />
       <section className="inline-generator"><h3>Карточки из моих партий</h3><PersonalGenerator onDone={cards.refresh} /></section>
     </>
@@ -95,8 +96,8 @@ const nullMoveFen = (fen: string) => {
   return parts.join(' ')
 }
 
-function Prophylaxis() {
-  const cards = useData<ProphylaxisCard[]>('/training/prophylaxis')
+export function Prophylaxis( {cardId,onResult}: {cardId?:number;onResult?:()=>void} = {} ) {
+  const cards = useData<ProphylaxisCard[]>('/training/prophylaxis' + (cardId ? '?card_id='+cardId : ''))
   const [index, setIndex] = useState(0)
   const [step, setStep] = useState(1)
   const [answer, setAnswer] = useState<ThreatAnswer | null>(null)
@@ -112,6 +113,7 @@ function Prophylaxis() {
       else {
         setAnswer(result)
         setStep(result.step)
+      if (result.step===3) onResult?.()
         setNote('')
       }
     } catch (error) { setNote(message(error)) }
@@ -133,7 +135,7 @@ function Prophylaxis() {
       {step >= 2 && answer?.threat_explanation && <div className="notice"><strong>Угроза: {answer.threat_san}</strong><p>{answer.threat_explanation}</p></div>}
       {step === 3 && answer && <div className="notice"><strong>{answer.correct ? 'Защита найдена' : 'Защита не найдена'}</strong><p>{answer.defense_explanation}</p><small>Допустимые ходы: {answer.defense_moves_uci?.join(', ')}</small></div>}
       {step === 3 && answer?.threat_uci && <AnimatedLine fen={nullMoveFen(card.fen)} line={[answer.threat_uci]} title="Что грозило после передачи хода" />}
-      <button className="primary" onClick={() => { setIndex((value) => value + 1); setStep(1); setAnswer(null); setNote('') }}>Следующая позиция</button>
+      {!cardId && <button className="primary" onClick={() => { setIndex((value) => value + 1); setStep(1); setAnswer(null); setNote('') }}>Следующая позиция</button>}
       <Notice text={note} />
       <section className="inline-generator"><h3>Угрозы из моих атак</h3><PersonalGenerator onDone={cards.refresh} /></section>
     </>

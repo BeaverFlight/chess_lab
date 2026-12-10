@@ -9,7 +9,9 @@ import { Exchanges } from './training/Exchanges'
 import { AttentionDrills } from './training/AttentionDrills'
 import { Vision } from './training/Vision'
 
+import { Arena } from './training/Arena'
 const modes = [
+  { id: 'arena', title: 'Спарринг', icon: ShieldCheck },
   { id: 'tactics', title: 'Тактика', icon: Crosshair },
   { id: 'woodpecker', title: 'Метод дятла', icon: Repeat2 },
   { id: 'endgames', title: 'Эндшпили', icon: Crown },
@@ -23,7 +25,7 @@ export default function Training() {
   const [mode, setMode] = useState<Mode>('tactics')
   return (
     <>
-      <Header title="Тренировка" description="Шесть режимов: от личных ошибок до слепого расчёта. Прогресс и сроки повторений хранятся локально." />
+      <Header title="Тренировка" description="От личных ошибок до спарринга в вашем дебюте. Прогресс и сроки повторений хранятся локально." />
       <Focus />
       <nav className="training-modes" aria-label="Режимы тренировки">
         {modes.map(({ id, title, icon: Icon }) => (
@@ -33,6 +35,7 @@ export default function Training() {
         ))}
       </nav>
       <div className="training-mode-content" key={mode}>
+        {mode === 'arena' && <Arena />}
         {mode === 'tactics' && <Tactics />}
         {mode === 'woodpecker' && <Woodpecker />}
         {mode === 'endgames' && <Endgames />}

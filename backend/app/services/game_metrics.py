@@ -25,7 +25,9 @@ def loss_autopsy(game, records, side):
     if (game["result"], side) not in {("0-1", "white"), ("1-0", "black")}:
         return None
     sign = 1 if side == "white" else -1
-    own = [r for r in records if r["side"] == side and r["cp_before"] is not None]
+    own = [r for r in records if r["side"] == side and r["cp_before"] is not None and r["cp"] is not None]
+    if not own:
+        return None
     chances = [
         _win_percent(sign * r[key])
         for r in records
@@ -51,6 +53,9 @@ def loss_autopsy(game, records, side):
     if "resign" in termination and (final_cp > -200 or _win_percent(final_cp) >= 25):
         return "early_resign"
     blunders = sum(r["loss"] >= 20 or r["cpl_loss"] >= 250 for r in own)
+    if blunders > 2:
+        # None of the six diagnoses describes repeated gross errors.
+        return None
     if 1 <= blunders <= 2:
         return "single_blunder"
     return "positional_outplay"
@@ -107,9 +112,7 @@ def derived_game(conn, game_id, username=""):
     ]
     peak, low = (max(chances), min(chances)) if chances else (None, None)
     lost = (game["result"], side) in {("0-1", "white"), ("1-0", "black")}
-    blown = bool(peak is not None and peak >= 80 and not lost and game["result"] != "*") or bool(
-        peak is not None and peak >= 80 and lost
-    )
+    blown = bool(peak is not None and peak >= 80 and (lost or game["result"] == "1/2-1/2"))
     values = {
         "pawn_structure": structure,
         "user_castled_ply": castled_ply,
@@ -136,8 +139,6 @@ def recompute_saved(username=""):
     with db() as conn:
         game_ids = [r[0] for r in conn.execute("SELECT id FROM games")]
         for game_id in game_ids:
-            game = conn.execute("SELECT start_fen FROM games WHERE id=?", (game_id,)).fetchone()
-            board = chess.Board(game[0])
             for row in conn.execute(
                 """SELECT m.*,r.cp,r.cp_before,r.mate,r.mate_before,r.pv,r.refutation_pv,
                 r.top_lines,r.cpl_loss,r.loss,r.critical_gap_cp
@@ -145,6 +146,9 @@ def recompute_saved(username=""):
                 WHERE m.game_id=? ORDER BY m.ply""",
                 (game_id,),
             ).fetchall():
+                board = chess.Board(row["fen"])
+                if row["cp_before"] is None or row["cp"] is None:
+                    continue
                 move = chess.Move.from_uci(row["uci"])
                 before = {
                     "cp": row["cp_before"],
@@ -152,8 +156,6 @@ def recompute_saved(username=""):
                     "pv": json.loads(row["pv"] or "[]"),
                     "top_lines": json.loads(row["top_lines"] or "[]"),
                 }
-                after_board = board.copy(stack=False)
-                after_board.push(move)
                 after = {
                     "cp": row["cp"],
                     "mate": row["mate"],
@@ -178,7 +180,6 @@ def recompute_saved(username=""):
                     ),
                 )
                 updated_reviews += 1
-                board.push(move)
             derived_game(conn, game_id, username)
             updated_games += 1
     return {"games": updated_games, "reviews": updated_reviews, "backfilled": 0}

@@ -15,8 +15,8 @@ def positions():
 
 
 @router.post("/replay")
-def replay(game_id: int, ply: int = Query(ge=0), side: Literal["white", "black"] = "white"):
-    return sparring.replay(game_id, ply, side)
+def replay(game_id: int, ply: int = Query(ge=0), side: Literal["white", "black"] = "white", elo: int = Query(1500, ge=1000, le=2000)):
+    return sparring.replay(game_id, ply, side, elo)
 
 
 @router.post("/{position_id}/start")

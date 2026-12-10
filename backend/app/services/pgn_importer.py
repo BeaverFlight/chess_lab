@@ -53,7 +53,7 @@ def time_control(value):
     return base, inc, group
 
 
-def store_game(conn, game, metadata):
+def store_game(conn, game, metadata, *, return_id=False):
     h, board = game.headers, game.board()
     start = board.fen()
     control = h.get("TimeControl", "?")
@@ -139,6 +139,8 @@ def store_game(conn, game, metadata):
             "INSERT INTO moves(game_id,ply,side,san,uci,fen,piece,phase,clock,spent) VALUES(?,?,?,?,?,?,?,?,?,?)",
             [(cur.lastrowid, *m) for m in moves],
         )
+    if return_id:
+        return conn.execute("SELECT id FROM games WHERE fingerprint=? OR url=?", (fingerprint,url)).fetchone()[0]
     return cur.rowcount
 
 

@@ -22,6 +22,8 @@ const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
 import Library from './pages/Library'
 import { Sparring } from './pages/Sparring'
+const MasterGames = lazy(() => import('./pages/MasterGames'))
+const Daily = lazy(() => import('./pages/Daily'))
 const Training = lazy(() => import('./pages/Training'))
 import Coach from './pages/Coach'
 import { Example, GameBoard, StudyBoard, Sandbox } from './pages/Workbench'
@@ -40,6 +42,7 @@ const groups = [
     items: [
       { id: 'repertoire', title: 'Мой репертуар', icon: BookMarked },
       { id: 'studies', title: 'Книги и этюды', icon: BookOpen },
+      { id: 'master-games', title: 'Партии мастеров', icon: BookOpen },
       { id: 'training', title: 'Тренировка', icon: Crosshair },
       { id: 'coach', title: 'ИИ-тренер', icon: MessagesSquare },
     ],
@@ -62,6 +65,7 @@ function App() {
   const active =
     (
       {
+        daily: 'training', sparring: 'training',
         game: 'games',
         import: 'games',
         chapter: 'studies',
@@ -109,6 +113,12 @@ function App() {
       break
     case 'sparring':
       content = <Sparring id={id} />
+      break
+    case 'master-games':
+      content = <MasterGames />
+      break
+    case 'daily':
+      content = <Daily />
       break
     case 'training':
       content = <Training />

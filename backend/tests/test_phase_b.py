@@ -136,3 +136,9 @@ def test_knight_heatmap_and_opening_eval_on_short_game(client):
     assert next(c for c in grid["cells"] if c["square"]=="g1")["count"]==1
     explorer = client.get("/api/analytics/opening-explorer?side=white&min_moves=0").json()
     assert explorer["moves"][0]["avg_eval_move10"] is None
+
+
+def test_repeated_blunders_are_not_labeled_positional():
+    game={"result":"0-1","termination":""}
+    row={"side":"white","ply":43,"cp_before":0,"cp":-350,"loss":30,"cpl_loss":350,"clock":90}
+    assert loss_autopsy(game,[row]*3,"white") is None

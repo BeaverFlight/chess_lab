@@ -49,6 +49,9 @@ export default function Settings() {
               onChange={(e) => set({ ...form, engine_path: e.target.value })}
             />
           </label>
+          <label>Отдельный UCI-движок для спарринга
+            <input value={form.sparring_engine_path} placeholder="По умолчанию — основной Stockfish" onChange={e => set({...form, sparring_engine_path:e.target.value})} />
+          </label>
           {(
             [
               ['quick_depth', 'Глубина первого прохода', 1, 24],

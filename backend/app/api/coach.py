@@ -92,3 +92,12 @@ async def direct(body: PatchInput):
                 "Сервис модели не вернул ответ. Проверьте адрес, модель и ключ."
             ) from exc
     return {"text": answer}
+
+
+@router.get("/context/master/{lesson_id}", response_class=PlainTextResponse)
+def master_context(lesson_id: int, preset: str = "lesson"):
+    from app.services.master_games import lesson
+    import json
+
+    game, stops, row = lesson(lesson_id)
+    return row["title"] + "\n\n" + str(game) + "\n\n" + json.dumps(stops,ensure_ascii=False) + ctx.contract(preset)

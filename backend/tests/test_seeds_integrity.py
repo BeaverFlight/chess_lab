@@ -122,3 +122,24 @@ def test_bundled_opening_example():
     source = Path(__file__).resolve().parents[2] / "frontend/src/components/opening-example.json"
     game = validated_game(json.loads(source.read_text())["pgn"])
     assert len(list(game.mainline_moves())) == 10
+
+
+def test_all_historical_games_and_stop_moves():
+    from app.services.master_games import validate_seed
+    games = seed("master_games")
+    assert len(games) == len({g["pgn"] for g in games}) == 16
+    assert sorted(Counter(g["collection"] for g in games).values()) == [4]*4
+    for g in games:
+        validate_seed(g)
+        assert g["white"] and g["black"] and g["year"]
+        assert all(s["question"] and s["hint"] and s["explanation"] for s in g["stops_json"])
+
+
+def test_all_sparring_openings():
+    templates = seed("sparring_tabiyas")
+    assert len({p["fen"] for p in templates}) == 12
+    for position in templates:
+        board = chess.Board(position["fen"])
+        assert board.is_valid() and not board.is_game_over()
+        assert position["side"] in ("white","black")
+        assert position["idea_md"] and position["stop_rules_json"]

@@ -25,6 +25,7 @@ class Settings(BaseModel):
             or ("/usr/games/stockfish" if Path("/usr/games/stockfish").exists() else "stockfish")
         )
     )
+    sparring_engine_path: str = ""
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = ""

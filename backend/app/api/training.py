@@ -69,8 +69,8 @@ async def play_endgame(lesson_id: int, body: SparMove):
 
 
 @router.get("/exchanges")
-def exchanges():
-    return training.exchange_list()
+def exchanges(card_id: int | None = None):
+    return training.exchange_list(card_id)
 
 
 @router.post("/exchanges/{drill_id}/attempt")
@@ -84,8 +84,8 @@ async def exchange_evaluate(drill_id: int):
 
 
 @router.get("/blunders")
-def blunders():
-    return training.blunder_list()
+def blunders(card_id: int | None = None):
+    return training.blunder_list(card_id)
 
 
 @router.post("/blunders/{drill_id}/attempt")
@@ -94,8 +94,8 @@ def blunder_attempt(drill_id: int, body: MoveAttempt):
 
 
 @router.get("/prophylaxis")
-def prophylaxis():
-    return training.prophylaxis_list()
+def prophylaxis(card_id: int | None = None):
+    return training.prophylaxis_list(card_id)
 
 
 @router.post("/prophylaxis/{drill_id}/attempt")

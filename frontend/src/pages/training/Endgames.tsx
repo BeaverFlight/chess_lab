@@ -33,10 +33,10 @@ interface EndgameRun {
 
 const goalNames = { mate: 'Поставьте мат', draw: 'Удержите ничью', win: 'Доведите перевес до +4 пешки' }
 
-export function Endgames() {
+export function Endgames( {cardId,onResult}: {cardId?:number;onResult?:()=>void} = {} ) {
   const lessons = useData<Lesson[]>('/training/endgames')
   const [category, setCategory] = useState('')
-  const [chosen, setChosen] = useState(0)
+  const [chosen, setChosen] = useState(cardId || 0)
   const [run, setRun] = useState<EndgameRun | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -55,7 +55,7 @@ export function Endgames() {
         move && run ? { move, run_id: run.run_id, ply: run.ply } : undefined,
       )
       setRun(next)
-      if (next.status !== 'playing') lessons.refresh()
+      if (next.status !== 'playing') {lessons.refresh();onResult?.()}
     } catch (error) {
       setNote(message(error))
     } finally {
@@ -85,13 +85,13 @@ export function Endgames() {
       <aside className="stack">
         <section className="panel form">
           <label>Категория
-            <select value={category} onChange={(event) => { setCategory(event.target.value); setRun(null) }}>
+            <select disabled={!!cardId} value={category} onChange={(event) => { setCategory(event.target.value); setRun(null) }}>
               <option value="">Все пять категорий</option>
               {categories.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
           <label>Урок · {filtered?.length}
-            <select value={position.id} onChange={(event) => { setChosen(Number(event.target.value)); setRun(null); setNote('') }}>
+            <select disabled={!!cardId} value={position.id} onChange={(event) => { setChosen(Number(event.target.value)); setRun(null); setNote('') }}>
               {filtered?.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.tier} · {lesson.title}</option>)}
             </select>
           </label>

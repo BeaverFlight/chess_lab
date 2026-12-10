@@ -4,9 +4,10 @@ import { api, message } from '../api/client'
 import { Job } from '../types'
 import { Notice } from './ui'
 export function Batch({
-  ids = [],
+  ids = [], label,
   onDone,
 }: {
+  label?: string
   ids?: number[]
   onDone: () => void
 }) {
@@ -89,7 +90,7 @@ export function Batch({
           ? 'Анализ ' + job.done + ' / ' + job.total
           : ids.length === 1
             ? 'Анализ партии'
-            : 'Анализ пакета'}
+            : (label || 'Анализ пакета')}
       </button>
       {(job?.status === 'interrupted' || job?.status === 'failed') && (
         <button onClick={() => start(true)}>Возобновить пакет</button>

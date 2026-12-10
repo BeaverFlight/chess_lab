@@ -94,6 +94,8 @@ async def play(lesson_id, run_id, ply, uci):
         raise KeyError("Сессия эндшпиля не найдена")
     if run["status"] != "playing" or len(run["moves"]) != ply:
         raise ValueError("Попытка уже обновлена")
+    original = run
+    run = {**original, "moves": list(original["moves"])}
     item = run["lesson"]
     board = chess.Board(item["fen"])
     for move in run["moves"]:
@@ -116,11 +118,14 @@ async def play(lesson_id, run_id, ply, uci):
         board.push(reply_move)
         run["moves"].append(reply)
         status = await _assess(run, board)
+    if RUNS.get(run_id) is not original:
+        raise ValueError("Попытка уже обновлена")
     run["status"] = status
     if status == "won":
         record_progress("endgame", lesson_id, True)
     elif status == "lost":
         record_progress("endgame", lesson_id, False)
+    RUNS[run_id] = run
     return {
         "run_id": run_id,
         "fen": board.fen(),

@@ -47,8 +47,12 @@ def get_puzzle(ref):
     return _library_puzzle(int(raw_id)) if prefix == "lib" else _personal_puzzle(int(raw_id))
 
 
-def record_progress(item_type, item_id, correct, score=100):
-    with db() as conn:
+def record_progress(item_type, item_id, correct, score=100, connection=None):
+    from contextlib import nullcontext
+
+    with (nullcontext(connection) if connection is not None else db()) as conn:
+        if not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
         old = conn.execute(
             "SELECT * FROM library_progress WHERE item_type=? AND item_id=?",
             (item_type, item_id),
@@ -77,6 +81,8 @@ def record_progress(item_type, item_id, correct, score=100):
                 now(),
             ),
         )
+        from app.services.daily import credit
+        credit(conn,item_type,item_id)
     return due
 
 
@@ -329,14 +335,14 @@ def db_rows(sql, args=()):
         return [dict(row) for row in conn.execute(sql, args)]
 
 
-def exchange_list():
+def exchange_list(card_id=None):
     coach_drills.sync()
     with drill_db() as conn:
         return [
             {**dict(row), "themes": json.loads(row["themes"])}
             for row in conn.execute(
                 """SELECT id,fen,side,candidate_move_uci,candidate_move_san,themes,source
-                FROM exchange_drills ORDER BY RANDOM() LIMIT 100"""
+                FROM exchange_drills WHERE (? IS NULL OR id=?) ORDER BY RANDOM() LIMIT 100""", (card_id,card_id)
             )
         ]
 
@@ -361,11 +367,11 @@ def exchange_attempt(drill_id, exchange, move):
     }
 
 
-def blunder_list():
+def blunder_list(card_id=None):
     coach_drills.sync()
     with drill_db() as conn:
         result = []
-        for row in conn.execute("SELECT * FROM blunder_drills ORDER BY RANDOM() LIMIT 100"):
+        for row in conn.execute("SELECT * FROM blunder_drills WHERE (? IS NULL OR id=?) ORDER BY RANDOM() LIMIT 100", (card_id,card_id)):
             candidates = [
                 {"uci": c["uci"], "san": c["san"]}
                 for c in json.loads(row["candidates_json"])
@@ -406,13 +412,13 @@ def blunder_attempt(drill_id, move):
     }
 
 
-def prophylaxis_list():
+def prophylaxis_list(card_id=None):
     coach_drills.sync()
     with drill_db() as conn:
         return [
             dict(row)
             for row in conn.execute(
-                "SELECT id,fen,side,source,source_game_id FROM prophylaxis_drills ORDER BY RANDOM() LIMIT 100"
+                "SELECT id,fen,side,source,source_game_id FROM prophylaxis_drills WHERE (? IS NULL OR id=?) ORDER BY RANDOM() LIMIT 100", (card_id,card_id)
             )
         ]
 
@@ -424,6 +430,9 @@ def prophylaxis_attempt(drill_id, step, move):
         raise KeyError("Задача профилактики не найдена")
     if step == 1:
         correct = move == row["threat_uci"]
+        if correct:
+            with db() as conn:
+                conn.execute("INSERT OR IGNORE INTO prophylaxis_steps VALUES(?)",(drill_id,))
         return {
             "correct": correct,
             "step": 2 if correct else 1,
@@ -433,7 +442,10 @@ def prophylaxis_attempt(drill_id, step, move):
         }
     defenses = json.loads(row["defense_moves_uci"])
     correct = move in defenses
-    record_progress("prophylaxis", drill_id, correct)
+    with db() as conn:
+        if not conn.execute("DELETE FROM prophylaxis_steps WHERE drill_id=?",(drill_id,)).rowcount:
+            raise ValueError("Сначала найдите угрозу соперника")
+        record_progress("prophylaxis", drill_id, correct, connection=conn)
     return {
         "correct": correct,
         "step": 3,

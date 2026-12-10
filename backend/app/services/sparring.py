@@ -31,7 +31,13 @@ GYM = [
         30,
         "Пройдите королём к ключевому полю пешки.",
     ),
-    ("Квадрат пешки", "8/8/P7/8/6k1/8/6K1/8 w - - 0 1", "win", 20, "Сосчитайте темпы до превращения."),
+    (
+        "Квадрат пешки",
+        "8/8/P7/8/6k1/8/6K1/8 w - - 0 1",
+        "win",
+        20,
+        "Сосчитайте темпы до превращения.",
+    ),
     (
         "Активный слон",
         "8/4bk2/Pp1p1p2/3Pp1p1/2P1P1P1/1P3K2/5B2/8 w - - 0 1",
@@ -96,12 +102,13 @@ def seed(conn):
         )
 
 
-def replay(game_id, ply, side):
+def replay(game_id, ply, side, elo=1500):
     game = required("SELECT * FROM games WHERE id=?", (game_id,))
     board = chess.Board(game["start_fen"])
     with db() as conn:
         moves = conn.execute(
-            "SELECT uci FROM moves WHERE game_id=? AND ply<=? ORDER BY ply", (game_id, ply)
+            "SELECT uci FROM moves WHERE game_id=? AND ply<=? ORDER BY ply",
+            (game_id, ply),
         ).fetchall()
         if len(moves) != ply:
             raise ValueError("Некорректный полуход")
@@ -112,23 +119,22 @@ def replay(game_id, ply, side):
         return {
             "id": conn.execute(
                 """INSERT INTO sparring_positions(title,kind,fen,side,bot_elo,goal,hint,game_id)
-                VALUES(?,'replay',?,?,1500,'win','Найдите способ реализовать перевес',?)""",
-                (f"Партия №{game_id} · полуход {ply}", board.fen(), side, game_id),
+                VALUES(?,'replay',?,?,?,'win','Найдите способ реализовать перевес',?)""",
+                (f"Партия №{game_id} · полуход {ply}", board.fen(), side, elo, game_id),
             ).lastrowid
         }
 
 
 async def bot(board, pos):
     config = settings()
-    async with UciEngine.open(config.engine_path, config.threads, config.hash_mb) as engine:
-        options = engine.protocol.options
-        if "UCI_Elo" not in options or "UCI_LimitStrength" not in options:
-            raise ValueError("Для спарринга нужен движок с поддержкой UCI_Elo")
-        elo = max(options["UCI_Elo"].min, min(options["UCI_Elo"].max, pos["bot_elo"]))
-        result = await engine.protocol.play(
-            board, chess.engine.Limit(time=0.22), options={"UCI_LimitStrength": True, "UCI_Elo": elo}
+    async with UciEngine.open(
+        config.sparring_engine_path or config.engine_path,
+        config.threads,
+        config.hash_mb,
+    ) as engine:
+        return await engine.sparring_move(
+            board, pos["bot_elo"], bool(config.sparring_engine_path)
         )
-        return result.move, elo
 
 
 async def start(position_id):
@@ -149,22 +155,32 @@ async def start(position_id):
             "INSERT INTO sparring_runs(id,position_id,moves,status) VALUES(?,?,?,?)",
             (run, position_id, json.dumps(moves), status),
         )
-    return dict(run_id=run, fen=board.fen(), ply=len(moves), status=status, effective_elo=elo)
+    return dict(
+        run_id=run, fen=board.fen(), ply=len(moves), status=status, effective_elo=elo
+    )
 
 
 async def assess(board, pos, moves):
     player = pos["side"] == "white"
     goal = pos["goal"]
     outcome = board.outcome(claim_draw=True)
+    if goal == "practice":
+        return "finished" if outcome or moves >= pos["move_limit"] else "playing"
     if outcome:
-        success = outcome.winner == player if goal != "draw" else outcome.winner in (None, player)
+        success = (
+            outcome.winner == player
+            if goal != "draw"
+            else outcome.winner in (None, player)
+        )
         return "won" if success else "lost"
     if moves < pos["move_limit"]:
         return "playing"
     if goal == "mate":
         return "lost"
     config = settings()
-    async with UciEngine.open(config.engine_path, config.threads, config.hash_mb) as engine:
+    async with UciEngine.open(
+        config.engine_path, config.threads, config.hash_mb
+    ) as engine:
         value = await engine.evaluate(board, config.deep_depth)
     score = value["cp"] * (1 if player else -1)
     return "won" if score >= (-50 if goal == "draw" else 300) else "lost"
@@ -173,7 +189,8 @@ async def assess(board, pos, moves):
 async def play(position_id, body):
     pos = required("SELECT * FROM sparring_positions WHERE id=?", (position_id,))
     run = required(
-        "SELECT * FROM sparring_runs WHERE id=? AND position_id=?", (body.run_id, position_id)
+        "SELECT * FROM sparring_runs WHERE id=? AND position_id=?",
+        (body.run_id, position_id),
     )
     line = json.loads(run["moves"])
     if run["status"] != "playing" or len(line) != body.ply:
@@ -207,7 +224,9 @@ async def play(position_id, body):
         if not changed:
             raise ValueError("Попытка уже обновлена")
         if status == "won":
-            conn.execute("UPDATE sparring_positions SET wins=wins+1 WHERE id=?", (position_id,))
+            conn.execute(
+                "UPDATE sparring_positions SET wins=wins+1 WHERE id=?", (position_id,)
+            )
     return dict(
         run_id=body.run_id,
         fen=board.fen(),
@@ -216,3 +235,74 @@ async def play(position_id, body):
         status=status,
         effective_elo=elo,
     )
+
+
+def tabiyas():
+    from app.db.database import library_db
+
+    with library_db() as conn:
+        return [
+            dict(r) for r in conn.execute("SELECT * FROM sparring_tabiyas ORDER BY id")
+        ]
+
+
+def prepare_tabiya(key, elo):
+    template = next((p for p in tabiyas() if p["id"] == key), None)
+    if not template:
+        raise KeyError("Табия не найдена")
+    hint = template["idea_md"] + " " + " ".join(json.loads(template["stop_rules_json"]))
+    with db() as conn:
+        return conn.execute(
+            """INSERT INTO sparring_positions(title,kind,fen,side,bot_elo,goal,move_limit,hint)
+            VALUES(?,'tabiya',?,?,?,'practice',18,?)""",
+            (template["title"], template["fen"], template["side"], elo, hint),
+        ).lastrowid
+
+
+def save_game(run_id):
+    from datetime import datetime, timezone
+    import chess.pgn
+    from app.services.pgn_importer import store_game
+
+    with db() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        run = conn.execute(
+            """SELECT r.*,p.title,p.fen,p.side,p.bot_elo FROM sparring_runs r
+            JOIN sparring_positions p ON p.id=r.position_id WHERE r.id=?""",
+            (run_id,),
+        ).fetchone()
+        if run is None:
+            raise KeyError("Спарринг не найден")
+        if run["saved_game_id"]:
+            return run["saved_game_id"]
+        if run["status"] == "playing":
+            raise ValueError("Завершите спарринг перед сохранением")
+        cfg = settings()
+        game = chess.pgn.Game()
+        board = chess.Board(run["fen"])
+        game.setup(board)
+        now = datetime.now().astimezone()
+        url = f"chesslab:sparring:{run_id}"
+        human, bot_name = cfg.username or "Игрок", "Бот ChessLab"
+        white, black = (
+            (human, bot_name) if run["side"] == "white" else (bot_name, human)
+        )
+        game.headers.update(
+            Event="Спарринг ChessLab",
+            Opening=run["title"],
+            Date=now.strftime("%Y.%m.%d"),
+            UTCDate=now.astimezone(timezone.utc).strftime("%Y.%m.%d"),
+            UTCTime=now.astimezone(timezone.utc).strftime("%H:%M:%S"),
+            White=white,
+            Black=black,
+            Link=url,
+        )
+        node = game
+        for uci in json.loads(run["moves"]):
+            node = node.add_main_variation(board.push_uci(uci))
+        game.headers["Result"] = board.result(claim_draw=True)
+        game_id = store_game(conn, game, {"url": url, "rated": False}, return_id=True)
+        conn.execute(
+            "UPDATE sparring_runs SET saved_game_id=? WHERE id=?", (game_id, run_id)
+        )
+        return game_id

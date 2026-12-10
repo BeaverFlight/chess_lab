@@ -1,3 +1,4 @@
+import { askCoach } from '../components/CoachDrawer'
 import { useState } from 'react'
 import { api, useData, message } from '../api/client'
 import { ChessBoard } from '../components/ChessBoard'
@@ -49,6 +50,19 @@ export function Sparring({ id }: { id?: string }) {
       setBusy(false)
     }
   }
+  async function finish(coach:boolean) {
+    if (!run) return
+    setBusy(true)
+    try {
+      const g=await api<{id:number}>('/sparring/runs/'+run.run_id+'/save','POST')
+      if (coach) askCoach({label:'Разбор спарринга',url:'/coach/context/game/'+g.id,preset:'game'})
+      else {
+        try {await api('/engine/jobs','POST',{ids:[g.id],only_unreviewed:true})}
+        catch(e) {setNote('Партия №'+g.id+' сохранена. '+message(e));return}
+        location.hash='game/'+g.id
+      }
+    } catch(e){setNote(message(e))} finally{setBusy(false)}
+  }
   return (
     <>
       <Header
@@ -87,6 +101,7 @@ export function Sparring({ id }: { id?: string }) {
             </label>
             <h2>
               {{
+                practice: 'Разыграйте табию за 18 ходов',
                 mate: 'Поставьте мат',
                 draw: 'Удержите ничью',
                 win: 'Реализуйте перевес',
@@ -95,11 +110,14 @@ export function Sparring({ id }: { id?: string }) {
             <p>{pos.hint}</p>
             <small>
               Лимит: {pos.move_limit} своих ходов · Успехов: {pos.wins}/
-              {pos.target_wins} · Сила бота: {run?.effective_elo ?? pos.bot_elo}
+              {pos.target_wins} · Сила бота: {run?.effective_elo ?? (run?.reply ? 'уровень движка' : 'запрошено '+pos.bot_elo)}
             </small>
             <button disabled={busy} onClick={() => play()}>
               {run ? 'Начать заново' : 'Начать спарринг'}
             </button>
+            {run && run.status !== 'playing' && <><p>Спарринг завершён · {run.ply} полуходов</p>
+              <button disabled={busy} onClick={()=>finish(false)}>Сохранить спарринг как партию и разобрать</button>
+              <button disabled={busy} onClick={()=>finish(true)}>Отправить в ИИ-тренер</button></>}
             <Notice
               text={
                 busy

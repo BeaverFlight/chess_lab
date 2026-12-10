@@ -13,9 +13,8 @@ import {
 } from 'lucide-react'
 import { useData } from '../api/client'
 import { Report, Game } from '../types'
-import { ChessBoard } from '../components/ChessBoard'
-import { example } from '../components/tree'
-import { Header, LinkButton, Loading, RowLink } from '../components/ui'
+import { PracticeOverview } from '../components/PracticeOverview'
+import { Header, Loading, RowLink } from '../components/ui'
 
 export function GameRows({
   games,
@@ -95,22 +94,7 @@ export default function Dashboard() {
         ))}
       </div>
       {stats.error && <Loading error={stats.error} />}
-      <section className="feature">
-        <div className="feature-copy">
-          <div className="eyebrow">
-            <i /> ДЕБЮТНАЯ ПОЗИЦИЯ <span> / B90</span>
-          </div>
-          <h2>Сицилианская защита</h2>
-          <p>
-            Вариант Найдорфа после 5…a6. Ход белых. Исследуйте продолжения на
-            доске и сохраните свой вариант.
-          </p>
-          <LinkButton to="example">Разобрать позицию</LinkButton>
-        </div>
-        <div className="feature-board">
-          <ChessBoard fen={example.fen()} last="a7a6" />
-        </div>
-      </section>
+      <PracticeOverview />
       <div className="dashboard-bottom">
         <section className="panel">
           <div className="spread">

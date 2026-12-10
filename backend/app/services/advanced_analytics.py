@@ -249,6 +249,7 @@ def deep_patterns(username, **selection):
     with db() as conn:
         games = analytics.selected_games(conn, username, **selection)
         own, _, by_game = _records(conn, games, username, selection.get("side", ""))
+    losses = [g for g in games if g["reviewed"] and (g["result"],by_game[g["id"]][0]) in {("0-1","white"),("1-0","black")}]
     stamina = defaultdict(list)
     for row in own:
         move_number = (row["ply"] + 1) // 2
@@ -275,7 +276,8 @@ def deep_patterns(username, **selection):
     return {
         "missed_motifs": [c for c in base["causes"] if c["kind"] == "missed_motifs"],
         "allowed_motifs": [c for c in base["causes"] if c["kind"] == "allowed_motifs"],
-        "loss_autopsy": dict(Counter(g["loss_autopsy_category"] for g in games if g["loss_autopsy_category"])),
+        "loss_autopsy": dict(Counter(g["loss_autopsy_category"] or "unclassified" for g in losses)),
+        "autopsy_examples": {category: [g["id"] for g in losses if (g["loss_autopsy_category"] or "unclassified")==category][:5] for category in {g["loss_autopsy_category"] or "unclassified" for g in losses}},
         "stamina_curve": [{"name": key, "n": len(stamina[key]), "value": _accuracy(stamina[key])} for key in ("1–10", "11–20", "21–30", "31–40", "40+")],
         "time_scatter": [{"spent_sec": r["spent"], "cpl_loss": r["cpl_loss"], "is_critical": (r["critical_gap_cp"] or 0) >= 150, "game_id": r["game_id"], "ply": r["ply"]} for r in own if r["spent"] is not None],
         "rolling_trend": rolling,

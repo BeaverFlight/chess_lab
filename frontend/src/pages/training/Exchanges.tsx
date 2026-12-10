@@ -28,8 +28,8 @@ interface Evaluation {
   best: { move: string; cp: number; mate: number | null; line: string }
 }
 
-export function Exchanges() {
-  const cards = useData<ExchangeCard[]>('/training/exchanges')
+export function Exchanges( {cardId,onResult}: {cardId?:number;onResult?:()=>void} = {} ) {
+  const cards = useData<ExchangeCard[]>('/training/exchanges' + (cardId ? '?card_id='+cardId : ''))
   const [index, setIndex] = useState(0)
   const [decision, setDecision] = useState<boolean | null>(null)
   const [answer, setAnswer] = useState<ExchangeAnswer | null>(null)
@@ -53,6 +53,7 @@ export function Exchanges() {
     try {
       const result = await api<ExchangeAnswer>(`/training/exchanges/${card.id}/attempt`, 'POST', { exchange: decision, move })
       setAnswer(result)
+      onResult?.()
     } catch (error) {
       setNote(message(error))
     } finally {
@@ -92,7 +93,7 @@ export function Exchanges() {
             catch (error) { setNote(message(error)) }
             finally { setBusy(false) }
           }}><Scale size={16} /> Сравнить со Stockfish</button>}
-          <button className="primary" onClick={() => reset(true)}>Следующая карточка</button>
+          {!cardId && <button className="primary" onClick={() => reset(true)}>Следующая карточка</button>}
         </div>
         <Notice text={note} />
       </section>

@@ -68,6 +68,19 @@ class UciEngine:
             finally:
                 transport.close()
 
+    async def sparring_move(self, board, requested_elo, custom=False):
+        options = self.protocol.options
+        overrides = {}
+        effective = None
+        if "UCI_Elo" in options and "UCI_LimitStrength" in options:
+            spec = options["UCI_Elo"]
+            effective = max(spec.min, min(spec.max, requested_elo))
+            overrides = {"UCI_LimitStrength": True, "UCI_Elo": effective}
+        elif not custom:
+            raise ValueError("Движок не поддерживает ограничение силы UCI")
+        result = await self.protocol.play(board, chess.engine.Limit(time=0.22), options=overrides)
+        return result.move, effective
+
     async def evaluate(self, board, depth, multipv=1, observe=None, time_limit=0):
         if board.is_game_over():
             outcome = board.outcome()

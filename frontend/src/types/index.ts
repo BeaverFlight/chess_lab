@@ -9,6 +9,7 @@ export interface Settings {
   multipv: number
   quarantine_days: number
   username: string
+  sparring_engine_path: string
   engine_path: string
   workers: number
   quick_depth: number
@@ -314,6 +315,7 @@ export interface StructureRow {
 export interface DeepPatterns {
   missed_motifs: Report['causes']
   allowed_motifs: Report['causes']
+  autopsy_examples: Record<string, number[]>
   loss_autopsy: Record<string, number>
   stamina_curve: Metric[]
   time_scatter: { spent_sec: number; cpl_loss: number; is_critical: boolean; game_id: number; ply: number }[]
