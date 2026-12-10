@@ -148,6 +148,7 @@ export interface Job {
       position_time_limit: number
     }
     requested_games: number; skipped_games: number; elapsed: number
+    total_plies?: number; saved_plies?: number; truncated_searches?: number; cache_hits?: number
     workers: {
       id: number; phase: string; game_id?: number; ply?: number; san?: string
       done_plies?: number; total_plies?: number; phase_elapsed?: number; info_age?: number

@@ -105,7 +105,9 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0):
     else:
         result = await engine.evaluate(board, depth, multipv)
     # Never reuse a search cut short by a time limit as a full-depth result.
-    if not time_limit or result.get("depth", 0) >= depth:
+    if result.get("depth", 0) >= depth and all(
+        line.get("depth", 0) >= depth for line in result.get("top_lines", [])
+    ):
         with db() as conn:
             conn.execute("INSERT OR REPLACE INTO eval_cache VALUES(?,?)", (key, json.dumps(result)))
     return result
@@ -130,7 +132,9 @@ async def review(game_id, engine, config, progress=None):
                 progress({"search_update": values})
         result = await cached(engine, board, depth, multipv, observe if progress else None,
                               getattr(config, "position_time_limit", 0))
-        if result.get("depth", 0) < depth:
+        if result.get("depth", 0) < depth or any(
+            line.get("depth", 0) < depth for line in result.get("top_lines", [])
+        ):
             update(truncated_search=True)
         return result
 
@@ -151,9 +155,13 @@ async def review(game_id, engine, config, progress=None):
             or row["psych_tags"] != "[]"
         ):
             board.pop()
-            before = await search(board, config.deep_depth, config.multipv, "deep_before")
+            deep_before = await search(board, config.deep_depth, config.multipv, "deep_before")
             board.push(move)
-            after = await search(board, config.deep_depth, config.multipv, "deep_after")
+            deep_after = await search(board, config.deep_depth, config.multipv, "deep_after")
+            # A timed-out refinement must not replace a deeper first-pass score.
+            if (deep_before["depth"] >= before["depth"] and
+                    deep_after["depth"] >= after["depth"]):
+                before, after = deep_before, deep_after
         update(phase="classify")
         result = grade(before, after, white, move.uci())
         board.pop()

@@ -35,6 +35,12 @@ def test_native_stockfish(client):
     client.post("/api/engine/jobs", json={"ids": [1]})
     job = events(client.get("/api/engine/jobs/1/events"))[-1]
     assert job["status"] == "complete" and job["done"] == 1
+    telemetry = job["telemetry"]
+    assert telemetry["settings"]["quick_depth"] == 5
+    assert telemetry["settings"]["quick_multipv"] == 1
+    assert telemetry["saved_plies"] == telemetry["total_plies"] == 4
+    assert telemetry["workers"][0]["engine"]["threads"] == 1
+    assert telemetry["workers"][0]["phase"] == "finished"
     game = client.get("/api/games/1").json()
     assert game["reviewed"] and game["moves"][-1]["mate"] == 0
     report = client.get("/api/analytics?min_moves=0").json()

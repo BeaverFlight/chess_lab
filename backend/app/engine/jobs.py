@@ -64,6 +64,7 @@ class BatchQueue:
         budget = cpu_budget()
         threads = min(config.threads, budget)
         workers = min(config.workers, len(selected), max(1, budget // threads))
+        selected_set = set(selected)
         self.telemetry = {
             "settings": {
                 **config.model_dump(exclude={"username", "quarantine_days"}),
@@ -72,6 +73,9 @@ class BatchQueue:
                 "quick_multipv": 1,
             },
             "requested_games": requested, "skipped_games": requested - len(selected),
+            "total_plies": sum(r["n"] for r in rows("SELECT game_id,count(*) AS n FROM moves GROUP BY game_id")
+                               if r["game_id"] in selected_set),
+            "saved_plies": 0, "truncated_searches": 0, "cache_hits": 0,
             "started": time.time(), "elapsed": 0,
             "workers": [{"id": i + 1, "phase": "starting", "phase_started": time.time()}
                         for i in range(workers)],
@@ -115,9 +119,12 @@ class BatchQueue:
                 if "search_update" in values:
                     w.setdefault("search", {}).update(values["search_update"])
                     w["last_info"] = time.time()
+                    if values["search_update"].get("source") == "cache":
+                        self.telemetry["cache_hits"] += 1
                 else:
                     if values.get("truncated_search"):
                         w["truncated_searches"] = w.get("truncated_searches", 0) + 1
+                        self.telemetry["truncated_searches"] += 1
                     w.update(values)
             try:
                 async with UciEngine.open(config.engine_path, threads, config.hash_mb) as engine:
@@ -133,6 +140,7 @@ class BatchQueue:
                         try:
                             await review(game_id, engine, config, progress)
                             completed.append(game_id)
+                            self.telemetry["saved_plies"] += w.get("total_plies", 0)
                             log.info("ChessLab batch %s: game %s complete (%s/%s)",
                                      job, game_id, len(completed), len(ids))
                         except asyncio.CancelledError:

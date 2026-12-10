@@ -105,17 +105,22 @@ export function Batch({
           <h3>Диагностика пакета №{job.id}</h3>
           <p>Выбрано: {t.requested_games} · Пропущено разобранных: {t.skipped_games} ·
             Успешно: {job.completed_ids?.length ?? 0}/{job.total} · Время: {Math.round(t.elapsed)} с</p>
+          <p>Сохранено полуходов: {t.saved_plies ?? 0}/{t.total_plies ?? '—'} ·
+            Попаданий в кэш: {t.cache_hits ?? 0} · Поисков ниже цели: {t.truncated_searches ?? 0}</p>
+          {!!t.truncated_searches && <p>Часть оценок получена на меньшей глубине: учитывайте это при интерпретации статистики.</p>}
+          {job.status !== 'running' && <small>Последний снимок задания, движки больше не работают в этом пакете.</small>}
           <p>План: {t.settings.workers} движков × {t.settings.threads} UCI-потоков
             ({t.settings.requested_workers} × {t.settings.requested_threads} запрошено);
             доступно логических CPU: {t.settings.cpu_budget}. Хэш: {t.settings.hash_mb} МБ на движок.</p>
           <p>Глубина: {t.settings.quick_depth}/{t.settings.deep_depth} · MultiPV: 1/{t.settings.multipv} ·
             Лимит поиска: {t.settings.position_time_limit || 'без мягкого лимита'} {t.settings.position_time_limit ? 'с' : ''}.
             Настройки зафиксированы при старте.</p>
+          <small>Путь к движку: {t.settings.engine_path}</small>
           {t.workers.map((w) => (
             <div className="panel" key={w.id} style={{ marginTop: 8 }}>
               <strong>Движок {w.id} · {phases[w.phase] || w.phase}</strong>
               {w.engine && <p>{w.engine.name} · PID {w.engine.pid} · Threads: {w.engine.threads ?? 'не поддерживается'} · Hash: {w.engine.hash_mb ?? 'не поддерживается'} МБ</p>}
-              {w.engine && <small>Параметры отправлены через UCI, ответ readyok получен. Системные потоки ОС могут отличаться.</small>}
+              {w.engine && <small>Параметры применены через UCI configure, ответ readyok получен. Системные потоки ОС могут отличаться.</small>}
               {w.game_id != null && <p>Партия №{w.game_id} · Полуходы: {w.done_plies ?? 0}/{w.total_plies ?? 0} · {w.san ?? ''}</p>}
               {!!w.total_plies && <progress max={w.total_plies} value={w.done_plies ?? 0} />}
               {w.phase.includes('_') && <p>Глубина {w.search?.depth ?? '—'}/{w.target_depth} · MultiPV {w.multipv} ·
@@ -133,7 +138,7 @@ export function Batch({
           error ||
           job?.errors[0] ||
           (job?.status === 'complete'
-            ? 'Завершено партий: ' + job.done
+            ? 'Завершено партий: ' + (job.completed_ids?.length ?? job.done)
             : job?.status === 'interrupted'
               ? 'Предыдущий анализ был прерван'
               : '')
