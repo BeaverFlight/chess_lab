@@ -107,13 +107,16 @@ type Evidence = {
   game_id: number
   ply: number
   san: string
+  uci: string
   best: string
+  best_san: string
   fen: string
   cpl_loss: number
 }
 type Losses = {
   count: number
   average_loss: number | null
+  avg_win_loss: number | null
   examples: Evidence[]
 }
 export interface Report extends Scores {
@@ -260,4 +263,61 @@ export interface Plan {
   created: string
   summary: string
   tasks: { title: string; instruction: string; fen?: string | null }[]
+}
+
+export interface Overview extends Report {
+  practical_win_pct: number | null
+  critical_accuracy: number | null
+  calm_accuracy: number | null
+  blunders_per_game: number | null
+  radar: { axis: string; user: number | null; opponents: number | null }[]
+  growth_levers: (Report['causes'][number] & { impact: number })[]
+}
+export interface CompareReport {
+  metrics: { field: string; label: string; a: number | null; b: number | null; delta: number | null }[]
+  radar: { axis: string; a: number | null; b: number | null; delta: number | null }[]
+  motifs: { kind: string; theme: string; a: number; b: number; delta: number }[]
+  small_sample: boolean
+  games_a: number
+  games_b: number
+}
+export interface HeatmapReport {
+  cells: {
+    square: string
+    count: number
+    avg_accuracy: number | null
+    avg_cpl_loss: number | null
+    examples: Evidence[]
+  }[]
+}
+export interface OpeningExplorer {
+  fen: string
+  moves: {
+    uci: string
+    san: string
+    games: number
+    win: number
+    draw: number
+    loss: number
+    avg_eval_move10: number | null
+    competitive_acc: number | null
+    strict_acc: number | null
+  }[]
+}
+export interface StructureRow {
+  name: string
+  games: number
+  score_pct: number
+  strict_acc: number | null
+  blunders_per_game: number
+}
+export interface DeepPatterns {
+  missed_motifs: Report['causes']
+  allowed_motifs: Report['causes']
+  loss_autopsy: Record<string, number>
+  stamina_curve: Metric[]
+  time_scatter: { spent_sec: number; cpl_loss: number; is_critical: boolean; game_id: number; ply: number }[]
+  rolling_trend: { game_id: number; played: string; value: number | null; n: number }[]
+  king_safety: { castling_type: string; opposite_castling: boolean; games: number; score_pct: number; strict_acc: number | null }[]
+  opponent_groups: { name: string; games: number; score_pct: number; strict_acc: number | null }[]
 }

@@ -1,0 +1,11 @@
+ALTER TABLE reviews ADD COLUMN critical_gap_cp INTEGER;
+ALTER TABLE games ADD COLUMN pawn_structure TEXT NOT NULL DEFAULT '';
+ALTER TABLE games ADD COLUMN user_castled_ply INTEGER;
+ALTER TABLE games ADD COLUMN castling_type TEXT NOT NULL DEFAULT 'none';
+ALTER TABLE games ADD COLUMN opposite_castling INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE games ADD COLUMN game_volatility REAL;
+ALTER TABLE games ADD COLUMN game_character TEXT NOT NULL DEFAULT '';
+ALTER TABLE games ADD COLUMN sharpness REAL;
+ALTER TABLE games ADD COLUMN elo_diff INTEGER;
+ALTER TABLE games ADD COLUMN loss_autopsy_category TEXT;
+PRAGMA user_version=6;

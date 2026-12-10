@@ -37,7 +37,7 @@ def test_native_stockfish(client):
     assert job["status"] == "complete" and job["done"] == 1
     telemetry = job["telemetry"]
     assert telemetry["settings"]["quick_depth"] == 5
-    assert telemetry["settings"]["quick_multipv"] == 1
+    assert telemetry["settings"]["quick_multipv"] == 2
     assert telemetry["saved_plies"] == telemetry["total_plies"] == 4
     assert telemetry["workers"][0]["engine"]["threads"] == 1
     assert telemetry["workers"][0]["phase"] == "finished"

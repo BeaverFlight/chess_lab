@@ -70,7 +70,8 @@ class BatchQueue:
                 **config.model_dump(exclude={"username", "quarantine_days"}),
                 "requested_threads": config.threads, "requested_workers": config.workers,
                 "threads": threads, "workers": workers, "cpu_budget": budget,
-                "quick_multipv": 1,
+                "quick_multipv": 2,
+                "deep_multipv": 3,
             },
             "requested_games": requested, "skipped_games": requested - len(selected),
             "total_plies": sum(r["n"] for r in rows("SELECT game_id,count(*) AS n FROM moves GROUP BY game_id")
@@ -86,9 +87,9 @@ class BatchQueue:
                 (len(selected), json.dumps(selected), json.dumps(self.telemetry)),
             ).lastrowid
         self.job = job
-        log.info("ChessLab batch %s: %s games; %s engines x %s UCI threads; hash %s MiB; depth %s/%s; MultiPV 1/%s; limit %ss",
+        log.info("ChessLab batch %s: %s games; %s engines x %s UCI threads; hash %s MiB; depth %s/%s; MultiPV 2/3; limit %ss",
                  job, len(selected), workers, threads, config.hash_mb, config.quick_depth,
-                 config.deep_depth, config.multipv, config.position_time_limit)
+                 config.deep_depth, config.position_time_limit)
         self.task = asyncio.create_task(self.run(job, selected, config, threads, workers))
         return {"id": job}
 

@@ -23,6 +23,7 @@ from app.schemas.patch import (
     Wood,
 )
 from app.services import ai_bridge, analytics, repertoire
+from app.services import advanced_analytics
 from app.services.ai_patcher import normalize
 
 PRESETS = {
@@ -126,7 +127,9 @@ def move_facts(m):
         chess.Move.from_uci(t) for t in json.loads(m["refutation_pv"] or "[]")
     )
     lines = json.loads(m["top_lines"] or "[]")
-    gap = abs(lines[0]["cp"] - lines[1]["cp"]) if len(lines) > 1 else None
+    gap = m.get("critical_gap_cp")
+    if gap is None:
+        gap = abs(lines[0]["cp"] - lines[1]["cp"]) if len(lines) > 1 else None
     sign = 1 if m["side"] == "white" else -1
     chances = [
         round(win_percent(sign * m[k]), 1) if m[k] is not None else "—"
@@ -182,7 +185,9 @@ async def game_context(game_id, mode):
     important = []
     for m in moves:
         lines = json.loads(m["top_lines"] or "[]")
-        gap = abs(lines[0]["cp"] - lines[1]["cp"]) if len(lines) > 1 else 0
+        gap = m["critical_gap_cp"]
+        if gap is None:
+            gap = abs(lines[0]["cp"] - lines[1]["cp"]) if len(lines) > 1 else 0
         if (
             m["ply"] in marked
             or gap >= 150
@@ -270,6 +275,7 @@ def analytics_context(selection, theme):
             "games": data["games"],
             "causes": [c for c in data["causes"] if c["theme"] == theme],
         }
+    data["phase_b"] = advanced_analytics.phase_b_context(settings().username, selection)
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)
 
 
