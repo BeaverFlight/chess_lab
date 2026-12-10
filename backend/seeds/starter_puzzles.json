@@ -1,0 +1,5071 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "external_id": "lichess:000lC",
+      "fen": "3r3r/pQNk1ppp/1qnR1n2/1B6/8/8/PPP3PP/5R1K b - - 0 19",
+      "line_uci": [
+        "d7d6",
+        "b7b6",
+        "a7b6"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1304,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19...Kxd6 20. Qxb6 axb6"
+    },
+    {
+      "external_id": "lichess:002Z9",
+      "fen": "4r1k1/1p2R1p1/p2p2Pp/P1pP4/8/1R3p2/1P1q3P/5B1K w - - 0 35",
+      "line_uci": [
+        "e7e8"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1231,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Rxe8#"
+    },
+    {
+      "external_id": "lichess:002bK",
+      "fen": "8/7p/4k3/pb1p1pPB/1n1P3P/N1p1P3/4K3/8 w - - 2 43",
+      "line_uci": [
+        "a3b5",
+        "c3c2",
+        "e2d2"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1068,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43. Nxb5 c2 44. Kd2"
+    },
+    {
+      "external_id": "lichess:005wJ",
+      "fen": "r3kb1r/ppqN1ppp/4pn2/1Q3b2/3P4/8/PP2PPPP/RNB1KB1R b KQkq - 0 9",
+      "line_uci": [
+        "c7c1"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1364,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 9...Qxc1#"
+    },
+    {
+      "external_id": "lichess:00B8m",
+      "fen": "3b4/3P4/pp2Pk2/5Q2/P6p/8/8/7K b - - 0 43",
+      "line_uci": [
+        "f6f5",
+        "e6e7",
+        "d8e7",
+        "d7d8q",
+        "e7d8"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1275,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43...Kxf5 44. e7 Bxe7 45. d8=Q Bxd8"
+    },
+    {
+      "external_id": "lichess:00BJm",
+      "fen": "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19",
+      "line_uci": [
+        "c6e7",
+        "g8h8",
+        "e7d5"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1142,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19. Nxe7+ Kh8 20. Nxd5"
+    },
+    {
+      "external_id": "lichess:00Er4",
+      "fen": "r3k2r/p1bN2pp/2p1Rp2/3p3b/3P1q2/2N4P/PPPQ1PP1/R5K1 b kq - 0 16",
+      "line_uci": [
+        "e8d7",
+        "d2f4",
+        "c7f4"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1187,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16...Kxd7 17. Qxf4 Bxf4"
+    },
+    {
+      "external_id": "lichess:00HEx",
+      "fen": "R7/5pk1/4pn1p/8/3NP3/5P2/6PP/2rB2K1 b - - 0 31",
+      "line_uci": [
+        "c1d1",
+        "g1f2",
+        "d1d4"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 906,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...Rxd1+ 32. Kf2 Rxd4"
+    },
+    {
+      "external_id": "lichess:00IF1",
+      "fen": "1k6/p1p5/P2p4/3P4/1PK2r1p/4P3/8/4B3 w - - 0 58",
+      "line_uci": [
+        "e3f4",
+        "h4h3",
+        "e1g3"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1284,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 58. exf4 h3 59. Bg3"
+    },
+    {
+      "external_id": "lichess:00InW",
+      "fen": "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 w - - 0 47",
+      "line_uci": [
+        "f2f3",
+        "h2g1",
+        "f3f4",
+        "h3h2",
+        "f5g3"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1455,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 47. Kxf3 Kg1 48. Kxf4 h2 49. Ng3"
+    },
+    {
+      "external_id": "lichess:00LI0",
+      "fen": "r2qk2r/pp1n1ppp/4pn2/3N2B1/1b1P4/4QN1P/PPb1BPP1/R4RK1 b kq - 0 12",
+      "line_uci": [
+        "f6d5",
+        "g5d8",
+        "d5e3"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1289,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 12...Nxd5 13. Bxd8 Nxe3"
+    },
+    {
+      "external_id": "lichess:00QQS",
+      "fen": "2r3k1/1p3ppp/4p3/Q7/3q4/P1B5/1Pr2PPP/R5K1 w - - 0 23",
+      "line_uci": [
+        "c3d4",
+        "c2c1",
+        "a5e1"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1685,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23. Bxd4 Rc1+ 24. Qe1"
+    },
+    {
+      "external_id": "lichess:00d6g",
+      "fen": "r7/1p4pk/2p1n3/p2p1nPp/7P/3P1P1B/PP6/2K4R w - - 0 24",
+      "line_uci": [
+        "h3f5",
+        "g7g6",
+        "f5e6"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 948,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Bxf5+ g6 25. Bxe6"
+    },
+    {
+      "external_id": "lichess:00hbV",
+      "fen": "8/pk1r2R1/1p2b3/8/2P2N2/1P6/1K6/8 w - - 22 61",
+      "line_uci": [
+        "f4e6",
+        "d7g7",
+        "e6g7"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1043,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 61. Nxe6 Rxg7 62. Nxg7"
+    },
+    {
+      "external_id": "lichess:00hxr",
+      "fen": "r4rk1/pp3pBp/4p3/3p2qB/Q1p5/2PbP3/PP1N1P1P/R3K2R b KQ - 0 15",
+      "line_uci": [
+        "g5h5",
+        "a4d1",
+        "h5d1",
+        "a1d1",
+        "g8g7"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1720,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 15...Qxh5 16. Qd1 Qxd1+ 17. Rxd1 Kxg7"
+    },
+    {
+      "external_id": "lichess:00i7t",
+      "fen": "4r2k/p4r1p/2pp1b2/2p5/5P2/3P2R1/PqPB2PP/4RK2 w - - 0 22",
+      "line_uci": [
+        "e1e8",
+        "f7f8",
+        "e8f8"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 927,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Rxe8+ Rf8 23. Rxf8#"
+    },
+    {
+      "external_id": "lichess:00kS9",
+      "fen": "4r1k1/1ppbrppB/7p/p2P4/3q1P2/P4P2/1P1Q2PP/3RR2K b - - 6 26",
+      "line_uci": [
+        "g8h7",
+        "e1e7",
+        "d4d2",
+        "d1d2",
+        "e8e7"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1481,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26...Kxh7 27. Rxe7 Qxd2 28. Rxd2 Rxe7"
+    },
+    {
+      "external_id": "lichess:00u0R",
+      "fen": "3r2k1/1p2R3/7p/P4rpB/8/2n3P1/1q4PP/3R2K1 w - - 2 33",
+      "line_uci": [
+        "d1d8",
+        "f5f8",
+        "h5f7",
+        "g8h8",
+        "d8f8"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1436,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33. Rxd8+ Rf8 34. Bf7+ Kh8 35. Rxf8+"
+    },
+    {
+      "external_id": "lichess:01Amq",
+      "fen": "4r1k1/4Pp2/pQ3b1p/6pP/q1p5/P4P2/5BPK/8 w - - 3 32",
+      "line_uci": [
+        "b6f6",
+        "c4c3",
+        "f2d4",
+        "a4d4",
+        "f6d4"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1720,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32. Qxf6 c3 33. Bd4 Qxd4 34. Qxd4"
+    },
+    {
+      "external_id": "lichess:01M89",
+      "fen": "8/2p5/1p2B3/p7/5r2/P4p2/1PP1N2k/1K4R1 b - - 2 59",
+      "line_uci": [
+        "f3e2",
+        "g1e1",
+        "f4f1",
+        "b1c1",
+        "f1e1"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1175,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 59...fxe2 60. Re1 Rf1 61. Kc1 Rxe1+"
+    },
+    {
+      "external_id": "lichess:01PQE",
+      "fen": "8/kb5R/2pp1p2/4qP2/3pPN2/1QbP4/B1P5/2K5 b - - 2 38",
+      "line_uci": [
+        "e5f4",
+        "c1b1",
+        "f4f1"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1104,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38...Qxf4+ 39. Kb1 Qf1#"
+    },
+    {
+      "external_id": "lichess:01Z2n",
+      "fen": "r6k/6p1/p6r/1p1Qp3/7n/2P1qP1b/PP3R1P/3RN2K w - - 0 34",
+      "line_uci": [
+        "d5a8",
+        "h8h7",
+        "a8e4",
+        "e3e4",
+        "f3e4"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1416,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34. Qxa8+ Kh7 35. Qe4+ Qxe4 36. fxe4"
+    },
+    {
+      "external_id": "lichess:01gcG",
+      "fen": "2r2rk1/pp3ppp/8/q2p4/3nn3/P1P2B2/2QB1PPP/R1R3K1 w - - 0 17",
+      "line_uci": [
+        "c3d4",
+        "c8c2",
+        "d2a5"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1424,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17. cxd4 Rxc2 18. Bxa5"
+    },
+    {
+      "external_id": "lichess:021U1",
+      "fen": "r7/bp6/4kNQ1/1b2Pp1p/p2R1P1N/P1q5/5KPP/7R b - - 6 31",
+      "line_uci": [
+        "a7d4"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1601,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...Bxd4#"
+    },
+    {
+      "external_id": "lichess:02N7B",
+      "fen": "rn1k1bn1/ppN1p1p1/4bp2/7r/7p/3P4/PPP2PqP/R1BQK2R w KQ - 1 12",
+      "line_uci": [
+        "c7e6",
+        "d8c8",
+        "d1h5"
+      ],
+      "themes": [
+        "hangingPiece"
+      ],
+      "rating": 1656,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 12. Nxe6+ Kc8 13. Qxh5"
+    },
+    {
+      "external_id": "lichess:002Uy",
+      "fen": "8/8/1p6/k7/P7/1KR4r/8/8 b - - 27 64",
+      "line_uci": [
+        "h3c3",
+        "b3c3",
+        "a5a4",
+        "c3b2",
+        "a4b4"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1666,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 64...Rxc3+ 65. Kxc3 Kxa4 66. Kb2 Kb4"
+    },
+    {
+      "external_id": "lichess:0039T",
+      "fen": "1r5r/p3kp2/4p2p/4P3/R4Pp1/6P1/P1P4P/4K2R b K - 2 25",
+      "line_uci": [
+        "b8b1",
+        "e1f2",
+        "b1h1",
+        "a4a7",
+        "e7f8"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1092,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Rb1+ 26. Kf2 Rxh1 27. Rxa7+ Kf8"
+    },
+    {
+      "external_id": "lichess:004LZ",
+      "fen": "8/7R/5p2/p7/7P/2p5/3k2N1/1K6 b - - 0 48",
+      "line_uci": [
+        "c3c2",
+        "b1a2",
+        "c2c1q",
+        "h7d7",
+        "d2e2"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1215,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 48...c2+ 49. Ka2 c1=Q 50. Rd7+ Ke2"
+    },
+    {
+      "external_id": "lichess:0071K",
+      "fen": "3N1r2/R7/kp6/p2pPp1Q/2pP2P1/2q5/2P5/2K5 b - - 1 38",
+      "line_uci": [
+        "a6a7",
+        "h5h7",
+        "a7a6"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1132,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38...Kxa7 39. Qh7+ Ka6"
+    },
+    {
+      "external_id": "lichess:00Cqg",
+      "fen": "3r2k1/pp4bp/4qpp1/3Pp3/8/4Q2P/4B1P1/2rR3K w - - 0 27",
+      "line_uci": [
+        "d5e6",
+        "d8d1",
+        "e2d1",
+        "c1d1",
+        "h1h2"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1633,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. dxe6 Rdxd1+ 28. Bxd1 Rxd1+ 29. Kh2"
+    },
+    {
+      "external_id": "lichess:00Erm",
+      "fen": "3r4/6k1/1p1pr1p1/p1p2p2/P1P1p1P1/1P1n4/3R1PBP/4R1K1 w - - 1 30",
+      "line_uci": [
+        "d2d3",
+        "e4d3",
+        "e1e6",
+        "d3d2",
+        "g2f3"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1402,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. Rxd3 exd3 31. Rxe6 d2 32. Bf3"
+    },
+    {
+      "external_id": "lichess:00G81",
+      "fen": "3r4/5k2/p4Pp1/2K3Pp/2R5/P7/8/8 b - - 0 51",
+      "line_uci": [
+        "d8c8",
+        "c5d4",
+        "c8c4",
+        "d4c4",
+        "h5h4"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1488,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 51...Rc8+ 52. Kd4 Rxc4+ 53. Kxc4 h4"
+    },
+    {
+      "external_id": "lichess:00Gvr",
+      "fen": "8/1b4p1/1k3pPp/4K2P/4PP2/8/8/8 w - - 0 47",
+      "line_uci": [
+        "e5e6",
+        "b7e4",
+        "e6f7"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1301,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 47. Ke6 Bxe4 48. Kf7"
+    },
+    {
+      "external_id": "lichess:00HGG",
+      "fen": "8/pp6/2p1kpp1/3p2P1/3P1P1p/1P3K2/P1P4P/8 b - - 0 31",
+      "line_uci": [
+        "f6g5",
+        "f3g4",
+        "g5f4",
+        "g4f4",
+        "e6f6"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1682,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...fxg5 32. Kg4 gxf4 33. Kxf4 Kf6"
+    },
+    {
+      "external_id": "lichess:00O3h",
+      "fen": "5k2/R3Rp2/6p1/1p5p/1P1r3K/2n5/7P/8 w - - 8 44",
+      "line_uci": [
+        "h4g5",
+        "c3e4",
+        "g5h6"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1192,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Kg5 Ne4+ 45. Kh6"
+    },
+    {
+      "external_id": "lichess:00R4l",
+      "fen": "r1b5/R4pkp/3p2p1/2pPr3/2P5/1P1B4/5PPP/R5K1 b - - 0 24",
+      "line_uci": [
+        "a8a7",
+        "a1a7",
+        "e5e1",
+        "d3f1",
+        "c8f5"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1563,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24...Rxa7 25. Rxa7 Re1+ 26. Bf1 Bf5"
+    },
+    {
+      "external_id": "lichess:00XZR",
+      "fen": "8/2p5/p1n5/1pP1p2k/1P1p4/P2P3q/5P2/R4KR1 w - - 0 35",
+      "line_uci": [
+        "f1e2",
+        "e5e4",
+        "g1h1",
+        "e4d3",
+        "e2d2"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1663,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Ke2 e4 36. Rh1 exd3+ 37. Kd2"
+    },
+    {
+      "external_id": "lichess:00ZSZ",
+      "fen": "3r4/6pp/pNnNpk2/1p6/3p1R2/8/PPP2PPK/8 b - - 5 32",
+      "line_uci": [
+        "f6e5",
+        "d6f7",
+        "e5f4",
+        "f7d8",
+        "c6d8"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1039,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Ke5 33. Nf7+ Kxf4 34. Nxd8 Nxd8"
+    },
+    {
+      "external_id": "lichess:00ZsF",
+      "fen": "r2qk2r/bpp5/p5n1/3P4/4P3/6Bb/PP4BK/R2Q1R2 w kq - 0 21",
+      "line_uci": [
+        "g2h3",
+        "d8d7",
+        "f1f5"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1645,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21. Bxh3 Qd7 22. Rf5"
+    },
+    {
+      "external_id": "lichess:00kWx",
+      "fen": "8/8/1p2pk2/p1p3P1/P1Pp3K/1P1P4/8/8 b - - 0 42",
+      "line_uci": [
+        "f6g6",
+        "h4g4",
+        "e6e5"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1186,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 42...Kg6 43. Kg4 e5"
+    },
+    {
+      "external_id": "lichess:00liA",
+      "fen": "8/3K4/r7/6k1/6p1/6Pp/3R3P/8 w - - 3 55",
+      "line_uci": [
+        "d2d5",
+        "g5g6",
+        "d5d6",
+        "a6d6",
+        "d7d6",
+        "g6f6",
+        "d6d5",
+        "f6f5",
+        "d5d4"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 950,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 55. Rd5+ Kg6 56. Rd6+ Rxd6+ 57. Kxd6 Kf6 58. Kd5 Kf5 59. Kd4"
+    },
+    {
+      "external_id": "lichess:00m6L",
+      "fen": "8/8/k6p/p4p1P/K1p1pP2/2P1P3/1P6/8 b - - 0 49",
+      "line_uci": [
+        "a6b6",
+        "a4a3",
+        "b6b5",
+        "a3a2",
+        "b5a4"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1353,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 49...Kb6 50. Ka3 Kb5 51. Ka2 Ka4"
+    },
+    {
+      "external_id": "lichess:0199s",
+      "fen": "r3qr1k/1p2b1p1/4p1Qp/2ppP3/p4P2/2P1P1P1/PP4P1/1K1R3R w - - 1 21",
+      "line_uci": [
+        "h1h6",
+        "g7h6",
+        "g6h6",
+        "h8g8",
+        "d1h1"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1510,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21. Rxh6+ gxh6 22. Qxh6+ Kg8 23. Rh1"
+    },
+    {
+      "external_id": "lichess:01Btz",
+      "fen": "2r1k2r/1p2bppp/1q1p4/p2Pp1P1/P4n1P/1N3P2/1PPQ4/2KR1B1R b k - 0 17",
+      "line_uci": [
+        "b6b3",
+        "f1b5",
+        "e8f8"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1458,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...Qxb3 18. Bb5+ Kf8"
+    },
+    {
+      "external_id": "lichess:01Jpm",
+      "fen": "5R2/8/p5pp/2B5/5b1P/P3p3/8/3K1k2 b - - 3 46",
+      "line_uci": [
+        "e3e2",
+        "d1c2",
+        "e2e1q",
+        "f8f4",
+        "f1g2"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1398,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 46...e2+ 47. Kc2 e1=Q 48. Rxf4+ Kg2"
+    },
+    {
+      "external_id": "lichess:01MaH",
+      "fen": "7k/p4pp1/8/1q1p3n/6B1/P7/2QB1PPb/5K2 w - - 1 30",
+      "line_uci": [
+        "g4e2",
+        "h5g3",
+        "f2g3"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1061,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. Be2 Ng3+ 31. fxg3"
+    },
+    {
+      "external_id": "lichess:01Me6",
+      "fen": "8/8/8/pK2k3/P7/8/8/8 w - - 2 60",
+      "line_uci": [
+        "b5a5",
+        "e5d6",
+        "a5b6",
+        "d6d7",
+        "b6b7"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1363,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 60. Kxa5 Kd6 61. Kb6 Kd7 62. Kb7"
+    },
+    {
+      "external_id": "lichess:01MiZ",
+      "fen": "r1b2rk1/p1p1q3/5n1p/2pp2p1/2Q1p3/2N2P2/PPP2KPP/4RB1R w - - 0 16",
+      "line_uci": [
+        "c3d5",
+        "f6g4",
+        "f2g1"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1564,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16. Nxd5 Ng4+ 17. Kg1"
+    },
+    {
+      "external_id": "lichess:01Pkt",
+      "fen": "8/p6p/6p1/1P2p3/Pk2K3/5P2/6PP/8 b - - 5 34",
+      "line_uci": [
+        "b4a4",
+        "e4e5",
+        "a4b5",
+        "f3f4",
+        "a7a5"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1021,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34...Kxa4 35. Kxe5 Kxb5 36. f4 a5"
+    },
+    {
+      "external_id": "lichess:01mMm",
+      "fen": "4rbk1/3n3p/3p2p1/3Pp3/2p1P1P1/P1q1BP2/7Q/4K2R w K - 0 27",
+      "line_uci": [
+        "e3d2",
+        "c3a1",
+        "e1e2",
+        "a1h1",
+        "h2h1"
+      ],
+      "themes": [
+        "defensiveMove"
+      ],
+      "rating": 1067,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Bd2 Qa1+ 28. Ke2 Qxh1 29. Qxh1"
+    },
+    {
+      "external_id": "lichess:007OE",
+      "fen": "8/pkp5/2p1p3/3p4/N2q4/1P4Q1/1PP3Pr/K2R4 b - - 0 29",
+      "line_uci": [
+        "d4d1",
+        "a1a2",
+        "h2h1",
+        "a4c5",
+        "b7b6"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1281,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29...Qxd1+ 30. Ka2 Rh1 31. Nc5+ Kb6"
+    },
+    {
+      "external_id": "lichess:00Bg0",
+      "fen": "8/3k4/3P1K2/p4R2/5r2/5P2/8/8 b - - 2 57",
+      "line_uci": [
+        "f4f5",
+        "f6f5",
+        "a5a4",
+        "f5e4",
+        "a4a3",
+        "e4d3",
+        "a3a2"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1607,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 57...Rxf5+ 58. Kxf5 a4 59. Ke4 a3 60. Kd3 a2"
+    },
+    {
+      "external_id": "lichess:00IDz",
+      "fen": "8/5P2/2p5/K2b3p/7N/P1k5/8/8 b - - 0 63",
+      "line_uci": [
+        "d5f7",
+        "a5b6",
+        "f7d5",
+        "b6c5",
+        "c3b3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1621,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 63...Bxf7 64. Kb6 Bd5 65. Kc5 Kb3"
+    },
+    {
+      "external_id": "lichess:00IbM",
+      "fen": "6k1/5rp1/Q2B3p/P1Pp4/1P6/2q1P2P/6P1/6K1 b - - 0 34",
+      "line_uci": [
+        "c3e1",
+        "g1h2",
+        "f7f1",
+        "a6f1",
+        "e1f1"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1629,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34...Qe1+ 35. Kh2 Rf1 36. Qxf1 Qxf1"
+    },
+    {
+      "external_id": "lichess:00JzT",
+      "fen": "8/7K/6p1/5p2/4p3/1k4P1/5P1P/8 b - - 0 44",
+      "line_uci": [
+        "g6g5",
+        "g3g4",
+        "f5f4"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1651,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44...g5 45. g4 f4"
+    },
+    {
+      "external_id": "lichess:00Wqc",
+      "fen": "4k3/5p2/3P4/p5p1/6Pp/1P2K2n/P7/2B5 b - - 1 33",
+      "line_uci": [
+        "h3f4",
+        "e3f3",
+        "h4h3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1632,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33...Nf4 34. Kf3 h3"
+    },
+    {
+      "external_id": "lichess:00gyK",
+      "fen": "5rk1/5pp1/3p3p/4p3/4N3/PR6/1p3PPP/6K1 b - - 1 33",
+      "line_uci": [
+        "f8c8",
+        "g2g3",
+        "c8c1"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1578,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33...Rc8 34. g3 Rc1+"
+    },
+    {
+      "external_id": "lichess:00i6P",
+      "fen": "1r2Rq1k/3P2p1/p6p/8/2P5/5P2/P4P1P/6K1 w - - 2 35",
+      "line_uci": [
+        "e8f8",
+        "b8f8",
+        "c4c5",
+        "f8d8",
+        "c5c6"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1327,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Rxf8+ Rxf8 36. c5 Rd8 37. c6"
+    },
+    {
+      "external_id": "lichess:00q7m",
+      "fen": "5k2/7q/8/1p3Q2/6P1/8/6K1/8 b - - 2 62",
+      "line_uci": [
+        "h7f5",
+        "g4f5",
+        "b5b4",
+        "g2f1",
+        "b4b3",
+        "f1e1",
+        "b3b2"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1300,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 62...Qxf5 63. gxf5 b4 64. Kf1 b3 65. Ke1 b2"
+    },
+    {
+      "external_id": "lichess:00xxi",
+      "fen": "5r2/7P/5K2/8/2P2k2/P7/8/8 w - - 1 69",
+      "line_uci": [
+        "f6g7",
+        "f8d8",
+        "h7h8q",
+        "d8h8",
+        "g7h8",
+        "f4e4",
+        "a3a4",
+        "e4d4",
+        "a4a5"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1415,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 69. Kg7 Rd8 70. h8=Q Rxh8 71. Kxh8 Ke4 72. a4 Kd4 73. a5"
+    },
+    {
+      "external_id": "lichess:012wC",
+      "fen": "r2q1rk1/pbpn1p1n/1p1bp2Q/8/8/1B1P1NN1/PPP2PPP/R3K2R w KQ - 1 13",
+      "line_uci": [
+        "g3h5",
+        "d8f6",
+        "h5f6"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1543,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 13. Nh5 Qf6 14. Nxf6+"
+    },
+    {
+      "external_id": "lichess:018FT",
+      "fen": "8/6k1/p7/4P3/2q3Q1/6PK/8/8 b - - 1 49",
+      "line_uci": [
+        "c4g4",
+        "h3g4",
+        "a6a5",
+        "g4f5",
+        "a5a4"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1451,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 49...Qxg4+ 50. Kxg4 a5 51. Kf5 a4"
+    },
+    {
+      "external_id": "lichess:019Qi",
+      "fen": "4k3/p1pp3p/1p3K2/8/5P2/8/8/8 w - - 5 45",
+      "line_uci": [
+        "f6g7",
+        "h7h5",
+        "f4f5",
+        "h5h4",
+        "f5f6"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1326,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 45. Kg7 h5 46. f5 h4 47. f6"
+    },
+    {
+      "external_id": "lichess:01ImN",
+      "fen": "8/8/p2K3p/5p1P/P3k3/2P5/8/8 b - - 1 43",
+      "line_uci": [
+        "f5f4",
+        "c3c4",
+        "f4f3",
+        "c4c5",
+        "f3f2",
+        "c5c6",
+        "f2f1q"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 934,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43...f4 44. c4 f3 45. c5 f2 46. c6 f1=Q"
+    },
+    {
+      "external_id": "lichess:01LtT",
+      "fen": "8/8/5kp1/1P2p1Rp/K6P/6P1/P7/1r6 b - - 4 57",
+      "line_uci": [
+        "e5e4",
+        "g5c5",
+        "e4e3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1054,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 57...e4 58. Rc5 e3"
+    },
+    {
+      "external_id": "lichess:01cVL",
+      "fen": "8/8/5p2/1p1p1k1p/p1pP3P/P1P1K1P1/1P6/8 b - - 1 51",
+      "line_uci": [
+        "f5g4",
+        "e3f2",
+        "f6f5",
+        "f2g2",
+        "f5f4",
+        "g3f4",
+        "g4f4"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1521,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 51...Kg4 52. Kf2 f5 53. Kg2 f4 54. gxf4 Kxf4"
+    },
+    {
+      "external_id": "lichess:01eV6",
+      "fen": "8/8/8/p1k4p/P1p4P/2K2P2/8/8 w - - 1 40",
+      "line_uci": [
+        "f3f4",
+        "c5d5",
+        "f4f5",
+        "d5e5",
+        "c3c4",
+        "e5f5",
+        "c4b5",
+        "f5e6",
+        "b5a5"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1242,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 40. f4 Kd5 41. f5 Ke5 42. Kxc4 Kxf5 43. Kb5 Ke6 44. Kxa5"
+    },
+    {
+      "external_id": "lichess:01luH",
+      "fen": "2k5/p7/8/4P2p/2Q5/1PPqP1PK/7P/8 b - - 4 44",
+      "line_uci": [
+        "d3c4",
+        "b3c4",
+        "a7a5",
+        "h3h4",
+        "a5a4",
+        "h4h5",
+        "a4a3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1124,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44...Qxc4 45. bxc4 a5 46. Kh4 a4 47. Kxh5 a3"
+    },
+    {
+      "external_id": "lichess:01nyk",
+      "fen": "8/1k6/1P1Kp1p1/3pP3/7P/8/8/8 b - - 2 48",
+      "line_uci": [
+        "d5d4",
+        "d6e6",
+        "d4d3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1169,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 48...d4 49. Kxe6 d3"
+    },
+    {
+      "external_id": "lichess:0248u",
+      "fen": "8/8/8/p4p2/2pPkP2/2K5/1P6/8 w - - 1 38",
+      "line_uci": [
+        "c3c4",
+        "e4f4",
+        "d4d5",
+        "f4e5",
+        "c4c5",
+        "f5f4",
+        "d5d6",
+        "e5e6",
+        "c5c6"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1187,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38. Kxc4 Kxf4 39. d5 Ke5 40. Kc5 f4 41. d6 Ke6 42. Kc6"
+    },
+    {
+      "external_id": "lichess:027QT",
+      "fen": "rnb5/pp5p/1kp3p1/8/P2Q2r1/5P2/1P4PP/R1B2RK1 b - - 0 22",
+      "line_uci": [
+        "g4d4",
+        "c1e3",
+        "c6c5",
+        "e3d4",
+        "c5d4"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1105,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22...Rxd4 23. Be3 c5 24. Bxd4 cxd4"
+    },
+    {
+      "external_id": "lichess:02TLp",
+      "fen": "8/8/5p2/1p5p/2k1KP2/P7/7P/8 b - - 0 36",
+      "line_uci": [
+        "c4b3",
+        "e4f5",
+        "b3a3",
+        "f5f6",
+        "b5b4",
+        "f6e7",
+        "b4b3",
+        "f4f5",
+        "b3b2",
+        "f5f6",
+        "b2b1q"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1134,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36...Kb3 37. Kf5 Kxa3 38. Kxf6 b4 39. Ke7 b3 40. f5 b2 41. f6 b1=Q"
+    },
+    {
+      "external_id": "lichess:03G3I",
+      "fen": "8/8/p7/6p1/P1P5/8/5K1k/8 b - - 0 50",
+      "line_uci": [
+        "g5g4",
+        "c4c5",
+        "g4g3",
+        "f2f3",
+        "g3g2"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 957,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 50...g4 51. c5 g3+ 52. Kf3 g2"
+    },
+    {
+      "external_id": "lichess:046wz",
+      "fen": "8/8/1p6/3k1p2/pP2pP1p/P3P2P/1K4P1/8 b - - 1 41",
+      "line_uci": [
+        "d5c4",
+        "b2c2",
+        "b6b5",
+        "c2d2",
+        "c4b3"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 1054,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41...Kc4 42. Kc2 b5 43. Kd2 Kb3"
+    },
+    {
+      "external_id": "lichess:05psn",
+      "fen": "6k1/5p2/6p1/K1R2r1p/1P6/8/8/8 w - - 0 44",
+      "line_uci": [
+        "c5f5",
+        "g6f5",
+        "b4b5",
+        "f5f4",
+        "b5b6",
+        "g8g7",
+        "b6b7"
+      ],
+      "themes": [
+        "quietMove"
+      ],
+      "rating": 939,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Rxf5 gxf5 45. b5 f4 46. b6 Kg7 47. b7"
+    },
+    {
+      "external_id": "lichess:002KJ",
+      "fen": "r3k2r/ppq1bppp/4pn2/2Ppn3/1P4bP/2P2N2/P3BPP1/RNBQ1RK1 w kq - 3 11",
+      "line_uci": [
+        "f3e5",
+        "c7e5",
+        "e2g4"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1575,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 11. Nxe5 Qxe5 12. Bxg4"
+    },
+    {
+      "external_id": "lichess:004RF",
+      "fen": "5rk1/5ppp/1p6/1q3P1Q/2pp3P/6R1/6PK/8 w - - 0 31",
+      "line_uci": [
+        "g3g7",
+        "g8g7",
+        "f5f6",
+        "g7f6",
+        "h5b5"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1709,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31. Rxg7+ Kxg7 32. f6+ Kxf6 33. Qxb5"
+    },
+    {
+      "external_id": "lichess:008Y3",
+      "fen": "r5k1/1p1r1pp1/p3pnp1/2qN4/8/1Q5P/PP3PP1/3RR1K1 w - - 0 25",
+      "line_uci": [
+        "d5f6",
+        "g7f6",
+        "d1d7"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1085,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25. Nxf6+ gxf6 26. Rxd7"
+    },
+    {
+      "external_id": "lichess:009FS",
+      "fen": "r2qr1k1/p5bp/1pp1N1p1/8/2Q2p2/2P1n2P/PP3PP1/R1B1RNK1 b - - 0 18",
+      "line_uci": [
+        "e3c4",
+        "e6d8",
+        "e8e1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1725,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Nxc4 19. Nxd8 Rxe1"
+    },
+    {
+      "external_id": "lichess:009zR",
+      "fen": "3Q4/p1p2ppp/4k3/8/5P2/4P3/Prqn2PP/3R1RK1 b - - 0 22",
+      "line_uci": [
+        "d2f3",
+        "g1h1",
+        "c2g2"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1620,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22...Nf3+ 23. Kh1 Qxg2#"
+    },
+    {
+      "external_id": "lichess:009zS",
+      "fen": "r3r1k1/1p3p1p/p1p3p1/8/6bP/Q3b1P1/PP2B3/R3K2R b KQ - 0 20",
+      "line_uci": [
+        "g4e2",
+        "e1e2",
+        "e3c5",
+        "e2f3",
+        "c5a3"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1457,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20...Bxe2 21. Kxe2 Bc5+ 22. Kf3 Bxa3"
+    },
+    {
+      "external_id": "lichess:00AFG",
+      "fen": "r4rk1/5ppp/p3bp2/2q2N1Q/Ppp5/8/1PP2PPP/R2R2K1 w - - 0 22",
+      "line_uci": [
+        "f5h6",
+        "g7h6",
+        "h5c5"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1560,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Nh6+ gxh6 23. Qxc5"
+    },
+    {
+      "external_id": "lichess:00AdI",
+      "fen": "3r4/4kp1p/1PQ1p1p1/p3b3/1p2P2P/1P5K/6P1/8 b - - 2 36",
+      "line_uci": [
+        "d8d3",
+        "g2g3",
+        "d3g3",
+        "h3h2",
+        "g3c3"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1289,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36...Rd3+ 37. g3 Rxg3+ 38. Kh2 Rc3+"
+    },
+    {
+      "external_id": "lichess:00Bul",
+      "fen": "rnbqk2r/pp3ppp/5n2/4N3/2p5/2P5/P1PPQPPP/R1B1K2R w KQkq - 0 9",
+      "line_uci": [
+        "e5c6",
+        "c8e6",
+        "c6d8"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1191,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 9. Nc6+ Be6 10. Nxd8"
+    },
+    {
+      "external_id": "lichess:00DEc",
+      "fen": "8/p5pk/1p3b1p/3r3P/6P1/3nBN2/P4PK1/3R4 b - - 4 30",
+      "line_uci": [
+        "d3f4",
+        "e3f4",
+        "d5d1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1091,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Nf4+ 31. Bxf4 Rxd1"
+    },
+    {
+      "external_id": "lichess:00Dke",
+      "fen": "5bk1/2Q2p1p/5qp1/p7/P1Bp4/1P5P/2r2PP1/3R2K1 w - - 6 28",
+      "line_uci": [
+        "c4f7",
+        "g8g7",
+        "c7c2"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1498,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28. Bxf7+ Kg7 29. Qxc2"
+    },
+    {
+      "external_id": "lichess:00E29",
+      "fen": "r1b2rk1/4bppp/p1n5/3q4/Pp6/3B1N2/1B3PPP/R2Q1RK1 w - - 0 18",
+      "line_uci": [
+        "d3h7",
+        "g8h7",
+        "d1d5"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1016,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18. Bxh7+ Kxh7 19. Qxd5"
+    },
+    {
+      "external_id": "lichess:00EXS",
+      "fen": "r3r1k1/p2Q1p1p/1p2p1p1/8/1P1P4/P3P3/1B2Nb1q/2KR3R b - - 1 19",
+      "line_uci": [
+        "f2e3",
+        "c1b1",
+        "h2e2"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1548,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19...Bxe3+ 20. Kb1 Qxe2"
+    },
+    {
+      "external_id": "lichess:00Gt0",
+      "fen": "R7/4k3/5p2/3p2p1/4b2p/2K1PP1P/6P1/8 b - - 0 47",
+      "line_uci": [
+        "d5d4",
+        "c3d4",
+        "e4a8"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1052,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 47...d4+ 48. Kxd4 Bxa8"
+    },
+    {
+      "external_id": "lichess:00Kia",
+      "fen": "5r1k/4n2p/1p4p1/pP5Q/P2pB2K/6P1/2P4P/4q3 w - - 0 38",
+      "line_uci": [
+        "h5e5",
+        "h8g8",
+        "e4d5",
+        "e7d5",
+        "e5e1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1717,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38. Qe5+ Kg8 39. Bd5+ Nxd5 40. Qxe1"
+    },
+    {
+      "external_id": "lichess:00Lh9",
+      "fen": "4r3/7P/1p4Q1/1b4B1/1k4n1/8/1P2n1P1/4R2K b - - 3 41",
+      "line_uci": [
+        "e2g3",
+        "h1g1",
+        "e8e1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1316,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41...Ng3+ 42. Kg1 Rxe1#"
+    },
+    {
+      "external_id": "lichess:00Lt1",
+      "fen": "r4k2/pp3p2/2pNR2p/5Qp1/1P3n2/2KP4/P1P2qPP/8 b - - 7 31",
+      "line_uci": [
+        "f4d5",
+        "c3b3",
+        "f2f5",
+        "d6f5",
+        "f7e6"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1688,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...Nd5+ 32. Kb3 Qxf5 33. Nxf5 fxe6"
+    },
+    {
+      "external_id": "lichess:00O37",
+      "fen": "r1q1r1k1/1p3pp1/n1p4p/p2pp2P/P3P3/2P2P2/1P1QBb2/R1BK3R w - - 0 24",
+      "line_uci": [
+        "e2a6",
+        "b7a6",
+        "d2f2"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1300,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Bxa6 bxa6 25. Qxf2"
+    },
+    {
+      "external_id": "lichess:00UHZ",
+      "fen": "6k1/6p1/pp2np1p/8/2r1NR1P/6P1/1PP5/1K6 w - - 2 33",
+      "line_uci": [
+        "e4f6",
+        "g7f6",
+        "f4c4"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1110,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33. Nxf6+ gxf6 34. Rxc4"
+    },
+    {
+      "external_id": "lichess:00Uo9",
+      "fen": "4Q3/4qppk/2p2b1p/1p2pP2/2r1B3/5P1P/6P1/5R1K w - - 4 34",
+      "line_uci": [
+        "e8e7",
+        "f6e7",
+        "f5f6",
+        "c4e4",
+        "f6e7"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1139,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34. Qxe7 Bxe7 35. f6+ Rxe4 36. fxe7"
+    },
+    {
+      "external_id": "lichess:00jCD",
+      "fen": "r4r1k/ppp1b1pp/3q1n2/6B1/8/1QN5/PPP2PPP/R4RK1 b - - 4 14",
+      "line_uci": [
+        "f6g4",
+        "g2g3",
+        "e7g5"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1331,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 14...Ng4 15. g3 Bxg5"
+    },
+    {
+      "external_id": "lichess:00kZF",
+      "fen": "r3r3/1p1n2pk/2p1p2p/2P5/1p2R3/P2Q1N1P/5PP1/q5K1 w - - 0 25",
+      "line_uci": [
+        "e4e1",
+        "h7h8",
+        "e1a1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1325,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25. Re1+ Kh8 26. Rxa1"
+    },
+    {
+      "external_id": "lichess:00sO1",
+      "fen": "3r4/ppk2pp1/2p1p3/4b3/P3n1P1/8/KPP2PN1/3rBR1R w - - 3 32",
+      "line_uci": [
+        "e1a5",
+        "b7b6",
+        "f1d1"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 901,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32. Ba5+ b6 33. Rxd1"
+    },
+    {
+      "external_id": "lichess:00yIS",
+      "fen": "7k/p5p1/5q1p/8/P1b5/3rQ1RP/6BK/8 w - - 7 43",
+      "line_uci": [
+        "e3e8",
+        "c4g8",
+        "g3d3"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1050,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43. Qe8+ Bg8 44. Rxd3"
+    },
+    {
+      "external_id": "lichess:00yPS",
+      "fen": "5k2/p3pp2/7p/2Qp1P2/6q1/8/2K5/8 w - - 0 44",
+      "line_uci": [
+        "c5c8",
+        "f8g7",
+        "f5f6",
+        "g7f6",
+        "c8g4"
+      ],
+      "themes": [
+        "discoveredAttack"
+      ],
+      "rating": 1019,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Qc8+ Kg7 45. f6+ Kxf6 46. Qxg4"
+    },
+    {
+      "external_id": "lichess:000Pw",
+      "fen": "6k1/5p1p/4p3/4q3/3n4/2Q3P1/PP1N1P1P/6K1 b - - 3 37",
+      "line_uci": [
+        "d4e2",
+        "g1f1",
+        "e2c3"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1540,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 37...Ne2+ 38. Kf1 Nxc3"
+    },
+    {
+      "external_id": "lichess:000rO",
+      "fen": "3R4/8/8/KB2b3/1p6/1P2k3/3p4/8 b - - 0 58",
+      "line_uci": [
+        "e5c7",
+        "a5b4",
+        "c7d8"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1110,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 58...Bc7+ 59. Kxb4 Bxd8"
+    },
+    {
+      "external_id": "lichess:0017R",
+      "fen": "r2qk2r/pp2ppbp/1n1p2p1/3P4/2n5/2NBBP1P/PP3P2/R2QK2R w KQkq - 0 13",
+      "line_uci": [
+        "d3c4",
+        "b6c4",
+        "d1a4",
+        "d8d7",
+        "a4c4"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1652,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 13. Bxc4 Nxc4 14. Qa4+ Qd7 15. Qxc4"
+    },
+    {
+      "external_id": "lichess:001wr",
+      "fen": "r4rk1/p3ppbp/Pp1q1np1/3PpbB1/2B5/2N2P2/1PPQ2PP/3RR1K1 b - - 0 18",
+      "line_uci": [
+        "d6c5",
+        "g1h1",
+        "c5c4"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1033,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Qc5+ 19. Kh1 Qxc4"
+    },
+    {
+      "external_id": "lichess:002IE",
+      "fen": "r3brk1/5pp1/p2qpn1p/P2pn3/2pP4/2P1PN2/5PPP/RB1QK2R w KQ - 0 17",
+      "line_uci": [
+        "d4e5",
+        "d6e7",
+        "e5f6"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1229,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17. dxe5 Qe7 18. exf6"
+    },
+    {
+      "external_id": "lichess:002Tf",
+      "fen": "r3kbnr/ppp1qppp/2n5/1B1pP3/5B2/4PQ2/PPP2PPP/RN2K2R b KQkq - 2 7",
+      "line_uci": [
+        "e7b4",
+        "b1c3",
+        "b4b2"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1561,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 7...Qb4+ 8. Nc3 Qxb2"
+    },
+    {
+      "external_id": "lichess:003Jb",
+      "fen": "6k1/Q2bqr1p/2rpp1pR/p7/Pp2P3/1B3P2/1PP3P1/2KR4 b - - 7 22",
+      "line_uci": [
+        "e7g5",
+        "c1b1",
+        "g5h6"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1025,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22...Qg5+ 23. Kb1 Qxh6"
+    },
+    {
+      "external_id": "lichess:003jH",
+      "fen": "rn3rk1/p5pp/3N4/4np1q/5Q2/1P6/PB1P1KP1/2R4R b - - 1 25",
+      "line_uci": [
+        "e5d3",
+        "f2e3",
+        "d3f4",
+        "h1h5",
+        "f4h5"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1144,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Nd3+ 26. Ke3 Nxf4 27. Rxh5 Nxh5"
+    },
+    {
+      "external_id": "lichess:003jb",
+      "fen": "r3kb1r/p4ppp/b3p3/2pq4/3Q4/4BN2/PPP2PPP/R3K2R w KQkq - 0 12",
+      "line_uci": [
+        "d4a4",
+        "a6b5",
+        "a4b5"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1067,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 12. Qa4+ Bb5 13. Qxb5+"
+    },
+    {
+      "external_id": "lichess:003jv",
+      "fen": "7R/1p2k2p/p2n2p1/4K3/8/6P1/P6P/8 b - - 11 37",
+      "line_uci": [
+        "d6f7",
+        "e5e4",
+        "f7h8"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1018,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 37...Nf7+ 38. Ke4 Nxh8"
+    },
+    {
+      "external_id": "lichess:003mh",
+      "fen": "4rk1r/1pp2p2/p2p3p/3N4/3P2q1/8/PPP5/1K2Q1NR w - - 2 24",
+      "line_uci": [
+        "e1e8",
+        "f8e8",
+        "d5f6",
+        "e8e7",
+        "f6g4"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1250,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Qxe8+ Kxe8 25. Nf6+ Ke7 26. Nxg4"
+    },
+    {
+      "external_id": "lichess:003o0",
+      "fen": "r1bqk2r/pp1nbppp/3p4/1B1p4/3P1B2/5N2/PPP2PPP/R2QK2R b KQkq - 3 9",
+      "line_uci": [
+        "d8a5",
+        "d1d2",
+        "a5b5"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1026,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 9...Qa5+ 10. Qd2 Qxb5"
+    },
+    {
+      "external_id": "lichess:0050w",
+      "fen": "5rk1/1p2p2p/p2p4/2pPb2R/2P1P3/1P1BKPrR/8/8 w - - 5 31",
+      "line_uci": [
+        "h3g3",
+        "e5g3",
+        "h5g5",
+        "g8f7",
+        "g5g3"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1104,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31. Rxg3+ Bxg3 32. Rg5+ Kf7 33. Rxg3"
+    },
+    {
+      "external_id": "lichess:005do",
+      "fen": "5r2/pp1k4/4p1b1/3pP1Np/3P1P1K/8/P7/2R5 w - - 8 43",
+      "line_uci": [
+        "c1c7",
+        "d7c7",
+        "g5e6",
+        "c7b6",
+        "e6f8"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1433,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43. Rc7+ Kxc7 44. Nxe6+ Kb6 45. Nxf8"
+    },
+    {
+      "external_id": "lichess:006wz",
+      "fen": "2r5/4ppkp/6p1/1p6/1P6/P3B3/1br2PPP/1R1R2K1 w - - 3 23",
+      "line_uci": [
+        "b1b2",
+        "c2b2",
+        "e3d4",
+        "f7f6",
+        "d4b2"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1426,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23. Rxb2 Rxb2 24. Bd4+ f6 25. Bxb2"
+    },
+    {
+      "external_id": "lichess:00761",
+      "fen": "3r2k1/1b4bR/p2P2p1/3p2N1/2p5/2P2N2/PP6/2K5 w - - 0 29",
+      "line_uci": [
+        "h7g7",
+        "g8g7",
+        "g5e6",
+        "g7g8",
+        "e6d8"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1343,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Rxg7+ Kxg7 30. Ne6+ Kg8 31. Nxd8"
+    },
+    {
+      "external_id": "lichess:008D5",
+      "fen": "r1bqk2r/pp3ppp/4p3/3pPn2/1b1P1P2/2N5/PP4PP/R1BQKB1R w KQkq - 3 10",
+      "line_uci": [
+        "d1a4",
+        "c8d7",
+        "a4b4"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1446,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 10. Qa4+ Bd7 11. Qxb4"
+    },
+    {
+      "external_id": "lichess:00Aas",
+      "fen": "3r1rk1/1p2q1pp/5p2/8/1P1n4/6Q1/PPBB1PPP/R4RK1 b - - 0 20",
+      "line_uci": [
+        "d4e2",
+        "g1h1",
+        "e2g3",
+        "f2g3",
+        "d8d2"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1128,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20...Ne2+ 21. Kh1 Nxg3+ 22. fxg3 Rxd2"
+    },
+    {
+      "external_id": "lichess:00Ea3",
+      "fen": "3r4/p5k1/1p1qpr1p/1Q1pn1p1/3P1pP1/1PP5/P5PP/4RRK1 w - - 0 30",
+      "line_uci": [
+        "d4e5",
+        "d6c5",
+        "b5c5",
+        "b6c5",
+        "e5f6"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1331,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. dxe5 Qc5+ 31. Qxc5 bxc5 32. exf6+"
+    },
+    {
+      "external_id": "lichess:00HzX",
+      "fen": "4r1k1/5pp1/7R/1p6/8/1PP3QP/2q2PP1/6K1 b - - 0 29",
+      "line_uci": [
+        "c2c1",
+        "g1h2",
+        "c1h6"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1607,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29...Qc1+ 30. Kh2 Qxh6"
+    },
+    {
+      "external_id": "lichess:00Myw",
+      "fen": "r1b3rk/2q2p2/1n2p2n/p2pP1NP/P1pP1QP1/1pP5/1P3PB1/R3R1K1 w - - 5 27",
+      "line_uci": [
+        "f4f6",
+        "g8g7",
+        "f6h6"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1405,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Qf6+ Rg7 28. Qxh6+"
+    },
+    {
+      "external_id": "lichess:00Nf5",
+      "fen": "r1bq1rk1/pp2bppp/2pp1n2/8/5P2/2N2N2/PBPPB1PP/R2Q1RK1 b - - 6 11",
+      "line_uci": [
+        "d8b6",
+        "g1h1",
+        "b6b2",
+        "a1b1",
+        "b2a3"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1581,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 11...Qb6+ 12. Kh1 Qxb2 13. Rb1 Qa3"
+    },
+    {
+      "external_id": "lichess:00QCe",
+      "fen": "1k5r/n1r3pp/5p2/ppN5/5P2/8/2R3PP/1R4K1 w - - 4 29",
+      "line_uci": [
+        "c5a6",
+        "b8b7",
+        "a6c7"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1395,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Na6+ Kb7 30. Nxc7"
+    },
+    {
+      "external_id": "lichess:00SU7",
+      "fen": "2rqr1k1/B2b1ppp/5n2/8/7Q/3B4/P1P2PPP/R3R1K1 b - - 4 22",
+      "line_uci": [
+        "e8e1",
+        "a1e1",
+        "d8a5",
+        "e1a1",
+        "a5a7"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1584,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22...Rxe1+ 23. Rxe1 Qa5 24. Ra1 Qxa7"
+    },
+    {
+      "external_id": "lichess:00TV2",
+      "fen": "6k1/p1Q2p1p/4p1p1/3p4/1r6/7P/q4PP1/5RK1 w - - 0 27",
+      "line_uci": [
+        "c7c8",
+        "g8g7",
+        "c8c3",
+        "d5d4",
+        "c3b4"
+      ],
+      "themes": [
+        "fork"
+      ],
+      "rating": 1683,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Qc8+ Kg7 28. Qc3+ d4 29. Qxb4"
+    },
+    {
+      "external_id": "lichess:003S3",
+      "fen": "1r3k1r/pNqnppb1/6pn/2p3Np/7P/2P2Q2/PP3PP1/R1B1K2R w KQ - 3 16",
+      "line_uci": [
+        "g5e6",
+        "f8g8",
+        "e6c7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1319,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16. Ne6+ Kg8 17. Nxc7"
+    },
+    {
+      "external_id": "lichess:003nQ",
+      "fen": "6rk/pp6/2n5/3ppn1p/3p4/2P2P1q/PP3QNB/R5RK b - - 3 29",
+      "line_uci": [
+        "f5g3",
+        "f2g3",
+        "g8g3"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1286,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29...Ng3+ 30. Qxg3 Rxg3"
+    },
+    {
+      "external_id": "lichess:005Bm",
+      "fen": "4rk2/p4q2/1p3Q1b/8/1p5N/2P1p3/P3P3/2K5 w - - 1 44",
+      "line_uci": [
+        "h4g6",
+        "f8g8",
+        "f6h8"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1284,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Ng6+ Kg8 45. Qh8#"
+    },
+    {
+      "external_id": "lichess:006pe",
+      "fen": "r4r2/2q1Nb2/5Qpk/2n4p/pp5P/8/1PP2PP1/2KR3R w - - 0 29",
+      "line_uci": [
+        "e7f5",
+        "h6h7",
+        "f6g7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1612,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Nf5+ Kh7 30. Qg7#"
+    },
+    {
+      "external_id": "lichess:00734",
+      "fen": "r4bk1/2rqp2p/n1p3p1/3p1p2/3P1P1B/pP1BP3/P1Q2PRP/1KR5 w - - 1 27",
+      "line_uci": [
+        "d3f5",
+        "e7e6",
+        "f5g6"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1692,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Bxf5 e6 28. Bxg6"
+    },
+    {
+      "external_id": "lichess:009BH",
+      "fen": "3r3k/6p1/4Q3/4B3/1p3P2/4PKP1/3q4/8 w - - 18 52",
+      "line_uci": [
+        "e6h6",
+        "h8g8",
+        "h6g7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1400,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 52. Qh6+ Kg8 53. Qxg7#"
+    },
+    {
+      "external_id": "lichess:00C8e",
+      "fen": "8/5p1k/5Ppb/2p3P1/qp6/8/KB5Q/8 w - - 5 59",
+      "line_uci": [
+        "a2b1",
+        "a4d1",
+        "b2c1"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1559,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 59. Kb1 Qd1+ 60. Bc1"
+    },
+    {
+      "external_id": "lichess:00Dt6",
+      "fen": "5rk1/p4p1p/4p1p1/5nq1/8/5QPP/5PK1/1R1R4 b - - 7 35",
+      "line_uci": [
+        "f5h4",
+        "g2f1",
+        "h4f3"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1204,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Nh4+ 36. Kf1 Nxf3"
+    },
+    {
+      "external_id": "lichess:00F5G",
+      "fen": "2rqrbk1/pp3ppp/8/3p1N2/3NnnQ1/2P4P/PP3PP1/R4RK1 w - - 0 23",
+      "line_uci": [
+        "f5h6",
+        "g8h8",
+        "h6f7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1520,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23. Nh6+ Kh8 24. Nxf7+"
+    },
+    {
+      "external_id": "lichess:00KhM",
+      "fen": "5rk1/5ppp/1r6/3Qp3/2B1P3/2q3P1/3R1PKP/8 w - - 0 28",
+      "line_uci": [
+        "d5f7",
+        "f8f7",
+        "d2d8"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1331,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28. Qxf7+ Rxf7 29. Rd8#"
+    },
+    {
+      "external_id": "lichess:00LNH",
+      "fen": "1k2r3/pp2r2p/2pqbpp1/3n4/3P1p2/1B3N1P/PPQB1PP1/1K1RR3 b - - 3 22",
+      "line_uci": [
+        "e6f5",
+        "c2f5",
+        "g6f5"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1663,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22...Bf5 23. Qxf5 gxf5"
+    },
+    {
+      "external_id": "lichess:00M1q",
+      "fen": "2r3k1/2r3p1/p3pqQ1/1p1p4/nP1P4/2P4R/P4PPP/2R3K1 w - - 1 31",
+      "line_uci": [
+        "g6h7",
+        "g8f7",
+        "h3f3",
+        "f6f3",
+        "g2f3"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1493,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31. Qh7+ Kf7 32. Rf3 Qxf3 33. gxf3"
+    },
+    {
+      "external_id": "lichess:00Tdk",
+      "fen": "r6r/4kppp/2pNpnq1/p1P1n3/8/B3P3/PP1Q1PPP/3R1RK1 b - - 8 20",
+      "line_uci": [
+        "e5f3",
+        "g1h1",
+        "f3d2"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1040,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20...Nf3+ 21. Kh1 Nxd2"
+    },
+    {
+      "external_id": "lichess:00WG3",
+      "fen": "8/pk1r1Rp1/1p2p2p/4P1bP/4N3/8/PP6/1K1r1R2 w - - 5 34",
+      "line_uci": [
+        "f1d1",
+        "d7f7",
+        "e4d6",
+        "b7c7",
+        "d6f7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1043,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34. Rxd1 Rxf7 35. Nd6+ Kc7 36. Nxf7"
+    },
+    {
+      "external_id": "lichess:00XL2",
+      "fen": "2kr3r/ppp3pp/6q1/3Pnp2/1PPQp3/7P/P3NPP1/R4RK1 b - - 2 17",
+      "line_uci": [
+        "e5f3",
+        "g1h1",
+        "f3d4"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 999,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...Nf3+ 18. Kh1 Nxd4"
+    },
+    {
+      "external_id": "lichess:00XXM",
+      "fen": "3r2r1/Qpqkbp2/p1p1p2p/3nP3/8/2P1NP1N/PP6/1K1R3R w - - 4 26",
+      "line_uci": [
+        "c3c4",
+        "b7b6",
+        "a7c7",
+        "d7c7",
+        "c4d5"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1713,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26. c4 b6 27. Qxc7+ Kxc7 28. cxd5"
+    },
+    {
+      "external_id": "lichess:00aG8",
+      "fen": "1r3k2/p4ppp/2r5/5N2/P2P4/8/2P2PPP/3Q2K1 b - - 4 23",
+      "line_uci": [
+        "c6b6",
+        "g1f1",
+        "b6b1",
+        "d1b1",
+        "b8b1"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1637,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23...Rcb6 24. Kf1 Rb1 25. Qxb1 Rxb1+"
+    },
+    {
+      "external_id": "lichess:00blC",
+      "fen": "5r2/1Pk5/8/K2B4/8/1P6/8/8 b - - 2 47",
+      "line_uci": [
+        "f8f5",
+        "b7b8b",
+        "c7b8",
+        "a5b5",
+        "f5d5"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1027,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 47...Rf5 48. b8=B+ Kxb8 49. Kb5 Rxd5+"
+    },
+    {
+      "external_id": "lichess:00bns",
+      "fen": "6k1/1pp2ppp/p3n1q1/4PN2/2P2Q2/1P1rBP1P/r4P1K/4R3 w - - 6 31",
+      "line_uci": [
+        "f5e7",
+        "g8f8",
+        "e7g6"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 959,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31. Ne7+ Kf8 32. Nxg6+"
+    },
+    {
+      "external_id": "lichess:00byq",
+      "fen": "2r3k1/2r1bppp/3ppn2/qp6/4P3/1Q2B1P1/PP3PBP/1RR3K1 b - - 6 21",
+      "line_uci": [
+        "c7c1",
+        "b1c1",
+        "c8c1",
+        "e3c1",
+        "a5e1",
+        "g2f1",
+        "e1c1"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1173,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21...Rxc1+ 22. Rxc1 Rxc1+ 23. Bxc1 Qe1+ 24. Bf1 Qxc1"
+    },
+    {
+      "external_id": "lichess:00cy1",
+      "fen": "2rknb2/3q1pp1/p1pP3r/1pQ1P3/5P1p/1P4P1/PB4K1/3R4 w - - 0 28",
+      "line_uci": [
+        "c5b6",
+        "e8c7",
+        "d6c7"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1216,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28. Qb6+ Nc7 29. dxc7+"
+    },
+    {
+      "external_id": "lichess:00jPw",
+      "fen": "r3r1k1/ppp2R2/1b5Q/3PP2n/2B3bq/2N5/PP4PP/R6K b - - 0 18",
+      "line_uci": [
+        "h5g3"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1130,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Ng3#"
+    },
+    {
+      "external_id": "lichess:00l7Y",
+      "fen": "r1bq4/p3p1bk/2p3p1/3pn2p/8/2NB3P/PPPBQ1P1/5RK1 w - - 2 18",
+      "line_uci": [
+        "e2h5",
+        "h7g8",
+        "d3g6",
+        "e5g6",
+        "h5g6"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1578,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18. Qxh5+ Kg8 19. Bxg6 Nxg6 20. Qxg6"
+    },
+    {
+      "external_id": "lichess:00n3G",
+      "fen": "1k4r1/7p/1p4r1/pPp1qp2/P1Pp1R2/3Q1RNP/2P4K/8 b - - 5 32",
+      "line_uci": [
+        "g6g3",
+        "f3g3",
+        "e5f4"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1151,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Rxg3 33. Rxg3 Qxf4"
+    },
+    {
+      "external_id": "lichess:00o3m",
+      "fen": "2r2r2/1b4pk/p5qp/2p2p1Q/4pP2/2P1R2N/PP4PP/2R3K1 w - - 5 33",
+      "line_uci": [
+        "h3g5",
+        "g6g5",
+        "f4g5"
+      ],
+      "themes": [
+        "pin"
+      ],
+      "rating": 1518,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33. Ng5+ Qxg5 34. fxg5"
+    },
+    {
+      "external_id": "lichess:001Wz",
+      "fen": "6k1/5ppp/r1p5/p1n1rP2/8/2P2N1P/2P3P1/3R2K1 w - - 0 22",
+      "line_uci": [
+        "d1d8",
+        "e5e8",
+        "d8e8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1134,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Rd8+ Re8 23. Rxe8#"
+    },
+    {
+      "external_id": "lichess:003Tx",
+      "fen": "2r5/pR5p/5p1k/4p3/4R3/B4nPP/PP3P2/1K6 b - - 0 27",
+      "line_uci": [
+        "f3d2",
+        "b1a1",
+        "c8c1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1510,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27...Nd2+ 28. Ka1 Rc1#"
+    },
+    {
+      "external_id": "lichess:00Aq4",
+      "fen": "2k1r3/pppn1pp1/3b2b1/3B2Pp/5P2/3P3P/PPPR4/2K3NR b - - 0 18",
+      "line_uci": [
+        "e8e1",
+        "d2d1",
+        "d6f4",
+        "c1b1",
+        "e1d1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1523,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Re1+ 19. Rd1 Bxf4+ 20. Kb1 Rxd1#"
+    },
+    {
+      "external_id": "lichess:00Bg4",
+      "fen": "3r2k1/1q3ppp/p3p3/Qp1r4/7P/P4P2/1PP3P1/1K1R3R w - - 0 22",
+      "line_uci": [
+        "a5d8",
+        "d5d8",
+        "d1d8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1370,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Qxd8+ Rxd8 23. Rxd8#"
+    },
+    {
+      "external_id": "lichess:00IqI",
+      "fen": "r5k1/pp3ppp/2p5/4pb2/2n2q2/P1P2P2/1P1Q3P/3R1R1K w - - 0 23",
+      "line_uci": [
+        "d2d8",
+        "a8d8",
+        "d1d8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1409,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23. Qd8+ Rxd8 24. Rxd8#"
+    },
+    {
+      "external_id": "lichess:00MDG",
+      "fen": "3r2k1/4ppnp/pp4p1/2p5/4q3/3rP3/P2P1QPP/3R1RK1 w - - 0 29",
+      "line_uci": [
+        "f2f7",
+        "g8h8",
+        "f7f8",
+        "d8f8",
+        "f1f8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1054,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Qxf7+ Kh8 30. Qf8+ Rxf8 31. Rxf8#"
+    },
+    {
+      "external_id": "lichess:00NOI",
+      "fen": "3r4/2k2p1p/pp2pN2/2p5/3n4/6P1/PPP2PRP/2K5 b - - 0 23",
+      "line_uci": [
+        "d4e2",
+        "c1b1",
+        "d8d1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 964,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23...Ne2+ 24. Kb1 Rd1#"
+    },
+    {
+      "external_id": "lichess:00O9Z",
+      "fen": "5Q1R/5p1p/1b3qp1/p6k/P2P4/8/1P2rPPP/5RK1 b - - 8 32",
+      "line_uci": [
+        "f6f2",
+        "f1f2",
+        "e2e1",
+        "f2f1",
+        "b6d4",
+        "g1h1",
+        "e1f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1581,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Qxf2+ 33. Rxf2 Re1+ 34. Rf1 Bxd4+ 35. Kh1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:00RYH",
+      "fen": "1k5r/ppp1R2p/r4p2/5Q2/3p4/2qP4/2P2PPP/2K1R3 w - - 6 27",
+      "line_uci": [
+        "e7e8",
+        "h8e8",
+        "e1e8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1029,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Re8+ Rxe8 28. Rxe8#"
+    },
+    {
+      "external_id": "lichess:00Ycz",
+      "fen": "5k2/5r1p/pp2Q3/8/8/1P6/P1q2PPP/4R1K1 b - - 0 32",
+      "line_uci": [
+        "c2f2",
+        "g1h1",
+        "f2f1",
+        "e1f1",
+        "f7f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1108,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Qxf2+ 33. Kh1 Qf1+ 34. Rxf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:00ZKw",
+      "fen": "rn1q1r1k/ppp5/1b2pRQ1/6B1/8/2P5/PP4PP/RN5K b - - 0 18",
+      "line_uci": [
+        "d8d1",
+        "f6f1",
+        "f8f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 957,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Qd1+ 19. Rf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:00gH0",
+      "fen": "3r2k1/6pp/8/5Q2/2pP4/2q3P1/5RKP/8 w - - 0 36",
+      "line_uci": [
+        "f5f7",
+        "g8h8",
+        "f7f8",
+        "d8f8",
+        "f2f8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1349,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36. Qf7+ Kh8 37. Qf8+ Rxf8 38. Rxf8#"
+    },
+    {
+      "external_id": "lichess:00mJY",
+      "fen": "r1krR3/ppp2B2/5p1p/8/8/8/PPP2PPP/2K5 w - - 2 21",
+      "line_uci": [
+        "f7e6",
+        "c8b8",
+        "e8d8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1046,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21. Be6+ Kb8 22. Rxd8#"
+    },
+    {
+      "external_id": "lichess:00r1D",
+      "fen": "r4k1r/p3nppp/3Qp3/8/B7/P1q5/2b2PPP/3R1RK1 w - - 0 19",
+      "line_uci": [
+        "d6d8",
+        "a8d8",
+        "d1d8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1344,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19. Qd8+ Rxd8 20. Rxd8#"
+    },
+    {
+      "external_id": "lichess:00zkP",
+      "fen": "6k1/2R2qp1/7p/1pQ1B3/4pP2/8/4rPPP/r1R3K1 b - - 2 32",
+      "line_uci": [
+        "e2e1",
+        "c1e1",
+        "a1e1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1457,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Re1+ 33. Rxe1 Rxe1#"
+    },
+    {
+      "external_id": "lichess:014It",
+      "fen": "1k1rR3/p1p3pp/Pp3r2/3p4/Q2N4/8/1PPq1PPP/4R1K1 b - - 4 25",
+      "line_uci": [
+        "d2f2",
+        "g1h1",
+        "f2f1",
+        "e1f1",
+        "f6f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1419,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Qxf2+ 26. Kh1 Qf1+ 27. Rxf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:0175u",
+      "fen": "4r1k1/4qp2/3p3p/3P1np1/8/2Q5/1P3PPP/R2N1K2 b - - 3 30",
+      "line_uci": [
+        "e7e2",
+        "f1g1",
+        "e2e1",
+        "c3e1",
+        "e8e1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1247,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Qe2+ 31. Kg1 Qe1+ 32. Qxe1 Rxe1#"
+    },
+    {
+      "external_id": "lichess:01GBu",
+      "fen": "5r1k/3p2bp/p4pp1/qp1Pr3/8/1Q4B1/PP2RPPP/4R1K1 b - - 0 23",
+      "line_uci": [
+        "a5e1",
+        "e2e1",
+        "e5e1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1209,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23...Qxe1+ 24. Rxe1 Rxe1#"
+    },
+    {
+      "external_id": "lichess:01Pko",
+      "fen": "5rk1/b5pp/4p3/pp1N4/8/P2rP3/B5PP/2B2RK1 w - - 0 27",
+      "line_uci": [
+        "d5e7",
+        "g8h8",
+        "f1f8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1196,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Ne7+ Kh8 28. Rxf8#"
+    },
+    {
+      "external_id": "lichess:01XIa",
+      "fen": "2r3k1/p4ppp/qp3b2/3Q4/5PN1/P5P1/1Pr4P/3RR1K1 w - - 3 28",
+      "line_uci": [
+        "d5d8",
+        "c8d8",
+        "d1d8",
+        "f6d8",
+        "e1e8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1727,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28. Qd8+ Rxd8 29. Rxd8+ Bxd8 30. Re8#"
+    },
+    {
+      "external_id": "lichess:01Xgf",
+      "fen": "5r1k/p1p3p1/7p/4p1N1/2P2q2/1P5Q/P5PP/3R2K1 b - - 0 32",
+      "line_uci": [
+        "f4f2",
+        "g1h1",
+        "f2f1",
+        "d1f1",
+        "f8f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1199,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Qf2+ 33. Kh1 Qf1+ 34. Rxf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:01Zuf",
+      "fen": "6k1/pn4pp/8/qB1p4/3Pn1Q1/5N1P/5PPK/2r5 w - - 0 27",
+      "line_uci": [
+        "g4e6",
+        "g8h8",
+        "e6e8"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1459,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Qe6+ Kh8 28. Qe8#"
+    },
+    {
+      "external_id": "lichess:06iSh",
+      "fen": "3rr1k1/Qpp2pp1/2p4p/6N1/4q3/2P5/PP3PPP/R2R2K1 b - - 0 17",
+      "line_uci": [
+        "d8d1",
+        "a1d1",
+        "e4e1",
+        "d1e1",
+        "e8e1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1633,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...Rxd1+ 18. Rxd1 Qe1+ 19. Rxe1 Rxe1#"
+    },
+    {
+      "external_id": "lichess:07tSd",
+      "fen": "2r2rk1/p5pp/b3p3/2P1B3/3PQ3/6R1/P2q2PP/4R1K1 b - - 4 25",
+      "line_uci": [
+        "d2f2",
+        "g1h1",
+        "f2f1",
+        "e1f1",
+        "f8f1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1664,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Qf2+ 26. Kh1 Qf1+ 27. Rxf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:097wk",
+      "fen": "2r3k1/p2Q1p1p/1p2p1p1/4P3/q4P2/6P1/PP5P/1K1R4 b - - 9 30",
+      "line_uci": [
+        "a4c2",
+        "b1a1",
+        "c2c1",
+        "d1c1",
+        "c8c1"
+      ],
+      "themes": [
+        "backRankMate"
+      ],
+      "rating": 1610,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Qc2+ 31. Ka1 Qc1+ 32. Rxc1 Rxc1#"
+    },
+    {
+      "external_id": "lichess:000Zo",
+      "fen": "4r3/1k6/pp3P2/1b5p/3R1p2/P1R2P2/1P4PP/6K1 b - - 0 35",
+      "line_uci": [
+        "e8e1",
+        "g1f2",
+        "e1f1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1350,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Re1+ 36. Kf2 Rf1#"
+    },
+    {
+      "external_id": "lichess:000hf",
+      "fen": "r1bq3r/pp1nbkp1/2p1p2p/8/2BP4/1PN3P1/P3QP1P/3R1RK1 w - - 0 20",
+      "line_uci": [
+        "e2e6",
+        "f7f8",
+        "e6f7"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1386,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20. Qxe6+ Kf8 21. Qf7#"
+    },
+    {
+      "external_id": "lichess:001om",
+      "fen": "5r1k/pp4pp/5p2/1BbQp1r1/7K/7P/1PP3P1/3R3R b - - 3 26",
+      "line_uci": [
+        "c5f2",
+        "g2g3",
+        "f2g3"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1016,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26...Bf2+ 27. g3 Bxg3#"
+    },
+    {
+      "external_id": "lichess:001w5",
+      "fen": "1rb3k1/q4rP1/4p2p/3p3p/3P1P2/2P5/2QK3P/3R2R1 w - - 1 30",
+      "line_uci": [
+        "c2h7",
+        "g8h7",
+        "g7g8q"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1034,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. Qh7+ Kxh7 31. g8=Q#"
+    },
+    {
+      "external_id": "lichess:002Mm",
+      "fen": "rn1qrk2/ppp3pQ/3p1pP1/3Pp3/2P1P3/8/PP3PP1/R1B1K3 w Q - 3 17",
+      "line_uci": [
+        "h7h8",
+        "f8e7",
+        "h8g7"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 918,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17. Qh8+ Ke7 18. Qxg7#"
+    },
+    {
+      "external_id": "lichess:002X3",
+      "fen": "6k1/2q2p1p/4pPp1/4P3/p1pP1P2/r1P5/6QP/4B1K1 w - - 0 34",
+      "line_uci": [
+        "g2a8",
+        "c7b8",
+        "a8b8"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 914,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34. Qa8+ Qb8 35. Qxb8#"
+    },
+    {
+      "external_id": "lichess:002p5",
+      "fen": "r1bqr1k1/pp1nbpp1/2p5/3n2P1/2BP4/P7/1PQNNPP1/R3K2R w KQ - 1 14",
+      "line_uci": [
+        "c2h7",
+        "g8f8",
+        "h7h8"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 908,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 14. Qh7+ Kf8 15. Qh8#"
+    },
+    {
+      "external_id": "lichess:004X6",
+      "fen": "1r4k1/p4ppp/2Q5/3pq3/8/P6P/2PR1PP1/1R4K1 b - - 0 26",
+      "line_uci": [
+        "b8b1",
+        "d2d1",
+        "b1d1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1152,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26...Rxb1+ 27. Rd1 Rxd1#"
+    },
+    {
+      "external_id": "lichess:005nD",
+      "fen": "3rk2r/2qn2p1/p1Q1p3/3n3p/8/8/PP4PP/5R1K w k - 0 24",
+      "line_uci": [
+        "c6e6",
+        "d5e7",
+        "e6f7"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1089,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Qxe6+ Ne7 25. Qf7#"
+    },
+    {
+      "external_id": "lichess:006HV",
+      "fen": "1r6/5k2/2Q1pNp1/p5Pp/1p2P2P/2P4R/KP3P2/3q4 b - - 0 31",
+      "line_uci": [
+        "b4b3",
+        "a2a3",
+        "d1a1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1132,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...b3+ 32. Ka3 Qa1#"
+    },
+    {
+      "external_id": "lichess:007jz",
+      "fen": "2r3k1/3R2r1/4p1Q1/7p/ppq4P/2b1P1P1/P4P2/3R2K1 w - - 1 30",
+      "line_uci": [
+        "d7d8",
+        "c8d8",
+        "d1d8"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1606,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. Rd8+ Rxd8 31. Rxd8#"
+    },
+    {
+      "external_id": "lichess:007ku",
+      "fen": "r1bq3Q/1np3p1/p5k1/1p1Pp3/1Pn2BP1/2b2P2/P3K3/R4N2 w - - 0 36",
+      "line_uci": [
+        "h8h5",
+        "g6f6",
+        "f4g5"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1681,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36. Qh5+ Kf6 37. Bg5#"
+    },
+    {
+      "external_id": "lichess:009IO",
+      "fen": "3r4/4kp1r/p2Np1p1/3bP3/P2n4/8/1P3RPP/5RK1 w - - 5 26",
+      "line_uci": [
+        "f2f7",
+        "h7f7",
+        "f1f7"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1134,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26. Rxf7+ Rxf7 27. Rxf7#"
+    },
+    {
+      "external_id": "lichess:009f8",
+      "fen": "8/1p4p1/pb2pp1p/3n1k2/3P4/P3BN1P/1P2KPP1/8 w - - 1 27",
+      "line_uci": [
+        "f3h4",
+        "f5e4",
+        "f2f3"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1149,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Nh4+ Ke4 28. f3#"
+    },
+    {
+      "external_id": "lichess:00Cwz",
+      "fen": "1r5r/5pk1/4p3/3p2PP/N1nP4/n1P5/P3B3/K1R4R b - - 0 34",
+      "line_uci": [
+        "b8b1",
+        "c1b1",
+        "a3c2"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1461,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34...Rb1+ 35. Rxb1 Nc2#"
+    },
+    {
+      "external_id": "lichess:00EEp",
+      "fen": "3k2q1/p2p3p/1p1P4/2p5/2P2Q1K/8/P5b1/5R2 w - - 3 37",
+      "line_uci": [
+        "f4f8",
+        "g8f8",
+        "f1f8"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1665,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 37. Qf8+ Qxf8 38. Rxf8#"
+    },
+    {
+      "external_id": "lichess:00HZC",
+      "fen": "4r1k1/pp1qn3/2p4R/6p1/3P2r1/3Q2P1/PP3P1P/6K1 w - - 0 32",
+      "line_uci": [
+        "d3h7",
+        "g8f8",
+        "h6f6"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1548,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32. Qh7+ Kf8 33. Rf6#"
+    },
+    {
+      "external_id": "lichess:00IUW",
+      "fen": "8/2p1r1kp/5pp1/3P3r/4P3/2N1QbPq/PPP2R1P/5RK1 b - - 4 23",
+      "line_uci": [
+        "h3g3",
+        "h2g3",
+        "h5h1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1708,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23...Qxg3+ 24. hxg3 Rh1#"
+    },
+    {
+      "external_id": "lichess:00KHR",
+      "fen": "8/6pk/1Q1p2n1/4p3/2P3P1/P2PPK1P/1B6/4q3 b - - 2 35",
+      "line_uci": [
+        "g6h4",
+        "f3e4",
+        "e1h1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1447,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Nh4+ 36. Ke4 Qh1#"
+    },
+    {
+      "external_id": "lichess:00KYU",
+      "fen": "3r1k2/p2n3p/1p2Bpp1/2r2N2/4q3/6QP/P5P1/5R1K w - - 2 41",
+      "line_uci": [
+        "g3d6",
+        "f8e8",
+        "d6e7"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1289,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41. Qd6+ Ke8 42. Qe7#"
+    },
+    {
+      "external_id": "lichess:00MFe",
+      "fen": "7k/p5pp/2r2q2/2p4Q/8/8/P5PP/3r1R1K w - - 0 30",
+      "line_uci": [
+        "h5e8",
+        "f6f8",
+        "e8f8"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1253,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30. Qe8+ Qf8 31. Qxf8#"
+    },
+    {
+      "external_id": "lichess:00MIY",
+      "fen": "6k1/3R3p/1p5q/3P4/3QP1pN/6P1/PPr3B1/5K2 b - - 0 25",
+      "line_uci": [
+        "h6c1",
+        "d4d1",
+        "c1d1"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1496,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Qc1+ 26. Qd1 Qxd1#"
+    },
+    {
+      "external_id": "lichess:00NUS",
+      "fen": "4rk2/pbp2pp1/1p1N4/3P1q2/QPBP4/1KP2P2/P5r1/R3R3 b - - 0 25",
+      "line_uci": [
+        "f5c2",
+        "b3a3",
+        "c2b2"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1244,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25...Qc2+ 26. Ka3 Qb2#"
+    },
+    {
+      "external_id": "lichess:00NUc",
+      "fen": "6k1/2P3pp/1P6/4b3/3p4/Br5P/4prP1/R5RK b - - 0 30",
+      "line_uci": [
+        "b3h3",
+        "g2h3",
+        "f2h2"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1514,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Rxh3+ 31. gxh3 Rh2#"
+    },
+    {
+      "external_id": "lichess:00PvX",
+      "fen": "8/n7/P7/K2k4/P7/7P/5PP1/8 b - - 1 53",
+      "line_uci": [
+        "d5c5",
+        "f2f3",
+        "a7c6"
+      ],
+      "themes": [
+        "mateIn2"
+      ],
+      "rating": 1679,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 53...Kc5 54. f3 Nc6#"
+    },
+    {
+      "external_id": "lichess:001wR",
+      "fen": "6nr/p4p1p/k1p5/1p6/1QN5/2P1P3/4KPqP/8 w - - 0 27",
+      "line_uci": [
+        "b4a5",
+        "a6b7",
+        "c4d6",
+        "b7b8",
+        "a5d8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1163,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27. Qa5+ Kb7 28. Nd6+ Kb8 29. Qd8#"
+    },
+    {
+      "external_id": "lichess:0048x",
+      "fen": "6k1/7p/4p1p1/QP2Pp2/P1pq4/5bR1/7K/6R1 b - - 0 39",
+      "line_uci": [
+        "d4h4",
+        "g3h3",
+        "h4f2",
+        "g1g2",
+        "f2g2"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1521,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 39...Qh4+ 40. Rh3 Qf2+ 41. Rg2 Qxg2#"
+    },
+    {
+      "external_id": "lichess:004kB",
+      "fen": "4rr1k/p1Qn2pp/3p1q2/8/8/2P5/PP3PPP/RN3RK1 b - - 0 16",
+      "line_uci": [
+        "f6f2",
+        "f1f2",
+        "e8e1",
+        "f2f1",
+        "e1f1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1206,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16...Qxf2+ 17. Rxf2 Re1+ 18. Rf1 Rexf1#"
+    },
+    {
+      "external_id": "lichess:00BrZ",
+      "fen": "r6r/pp2kb2/3p1p2/1N1Pp3/3bP3/P2B2P1/1P1Q2PP/7K b - - 7 28",
+      "line_uci": [
+        "h8h2",
+        "h1h2",
+        "a8h8",
+        "d2h6",
+        "h8h6"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1380,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28...Rxh2+ 29. Kxh2 Rh8+ 30. Qh6 Rxh6#"
+    },
+    {
+      "external_id": "lichess:00F6y",
+      "fen": "2k3r1/pppb1prp/1q6/8/Q7/2P1R1P1/P4P1P/4R1K1 w - - 4 24",
+      "line_uci": [
+        "e3e8",
+        "d7e8",
+        "e1e8",
+        "g8e8",
+        "a4e8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 937,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Re8+ Bxe8 25. Rxe8+ Rxe8 26. Qxe8#"
+    },
+    {
+      "external_id": "lichess:00GuD",
+      "fen": "1n5k/6p1/p2q1rPp/1ppB4/8/3P4/PPP1rPQ1/2K4R w - - 0 26",
+      "line_uci": [
+        "h1h6",
+        "g7h6",
+        "g6g7",
+        "h8h7",
+        "g7g8q"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1109,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26. Rxh6+ gxh6 27. g7+ Kh7 28. g8=Q#"
+    },
+    {
+      "external_id": "lichess:00Gv1",
+      "fen": "3R4/1pp1r1kp/4r1p1/p1P5/5Q2/P4PPq/1P5P/3R2K1 b - - 3 32",
+      "line_uci": [
+        "e6e1",
+        "d1e1",
+        "e7e1",
+        "g1f2",
+        "h3f1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 974,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Re1+ 33. Rxe1 Rxe1+ 34. Kf2 Qf1#"
+    },
+    {
+      "external_id": "lichess:00Ivf",
+      "fen": "8/2p4r/1p3k2/p2PR1p1/P1P2pP1/1P3P1r/4R1K1/8 b - - 0 46",
+      "line_uci": [
+        "h3h2",
+        "g2f1",
+        "h2h1",
+        "f1f2",
+        "h7h2"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1637,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 46...Rh2+ 47. Kf1 Rh1+ 48. Kf2 R7h2#"
+    },
+    {
+      "external_id": "lichess:00J1t",
+      "fen": "r1qr3k/pp3pb1/1np1p3/8/3P3P/2N2PR1/PP1Q2P1/2KR4 w - - 0 23",
+      "line_uci": [
+        "d2g5",
+        "d8g8",
+        "g5h5",
+        "g7h6",
+        "h5h6"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1692,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23. Qg5 Rg8 24. Qh5+ Bh6+ 25. Qxh6#"
+    },
+    {
+      "external_id": "lichess:00JR7",
+      "fen": "r5k1/pp2q1p1/2p1p2p/3nP1pP/3P2P1/2PQ1r2/PPB5/R5K1 w - - 0 24",
+      "line_uci": [
+        "d3h7",
+        "g8f7",
+        "c2g6",
+        "f7f8",
+        "h7h8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1452,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Qh7+ Kf7 25. Bg6+ Kf8 26. Qh8#"
+    },
+    {
+      "external_id": "lichess:00Kbj",
+      "fen": "8/8/6p1/PR3p2/1P3k1P/8/r5P1/7K b - - 0 39",
+      "line_uci": [
+        "f4g3",
+        "b5d5",
+        "a2a1",
+        "d5d1",
+        "a1d1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1421,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 39...Kg3 40. Rd5 Ra1+ 41. Rd1 Rxd1#"
+    },
+    {
+      "external_id": "lichess:00Kyy",
+      "fen": "Q7/8/8/5k2/8/5pr1/5r2/R6K b - - 0 50",
+      "line_uci": [
+        "g3h3",
+        "h1g1",
+        "f2g2",
+        "g1f1",
+        "h3h1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1274,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 50...Rh3+ 51. Kg1 Rg2+ 52. Kf1 Rh1#"
+    },
+    {
+      "external_id": "lichess:00NHK",
+      "fen": "r1b2rk1/1p2b1p1/pq2p1P1/3pn3/1P1P4/P1N1P3/6P1/R2QK2R w KQ - 0 18",
+      "line_uci": [
+        "h1h8",
+        "g8h8",
+        "d1h5",
+        "h8g8",
+        "h5h7"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1675,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18. Rh8+ Kxh8 19. Qh5+ Kg8 20. Qh7#"
+    },
+    {
+      "external_id": "lichess:00Pr6",
+      "fen": "r1b2rk1/p4ppp/2p5/6q1/6P1/3p1Q1P/PPP5/1K2RR2 w - - 0 18",
+      "line_uci": [
+        "f3f7",
+        "f8f7",
+        "e1e8",
+        "f7f8",
+        "f1f8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1394,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18. Qxf7+ Rxf7 19. Re8+ Rf8 20. Rfxf8#"
+    },
+    {
+      "external_id": "lichess:00QHM",
+      "fen": "6k1/pp3rpp/4Nb2/4p3/1r6/6PK/PP5P/2R5 w - - 0 29",
+      "line_uci": [
+        "c1c8",
+        "f6d8",
+        "c8d8",
+        "f7f8",
+        "d8f8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 904,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Rc8+ Bd8 30. Rxd8+ Rf8 31. Rxf8#"
+    },
+    {
+      "external_id": "lichess:00QW1",
+      "fen": "8/3r1ppp/4p3/k3P3/pR2R2P/2P5/3r1PP1/2K5 b - - 5 31",
+      "line_uci": [
+        "d2d1",
+        "c1b2",
+        "d7d2",
+        "b2a3",
+        "d1a1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 973,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31...Rd1+ 32. Kb2 R7d2+ 33. Ka3 Ra1#"
+    },
+    {
+      "external_id": "lichess:00d5g",
+      "fen": "2b2r1k/pp4p1/2p5/4r3/2B5/1P6/P4pK1/5R2 w - - 5 33",
+      "line_uci": [
+        "f1h1",
+        "c8h3",
+        "h1h3",
+        "e5h5",
+        "h3h5"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1108,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33. Rh1+ Bh3+ 34. Rxh3+ Rh5 35. Rxh5#"
+    },
+    {
+      "external_id": "lichess:00gJf",
+      "fen": "7r/2N2p1p/p2p4/1p6/3B2b1/8/P3k2P/2RR3K b - - 3 35",
+      "line_uci": [
+        "g4f3",
+        "h1g1",
+        "h8g8",
+        "d4g7",
+        "g8g7"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1068,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Bf3+ 36. Kg1 Rg8+ 37. Bg7 Rxg7#"
+    },
+    {
+      "external_id": "lichess:00hdN",
+      "fen": "2kr3r/2p2p2/p4q2/1p6/P2PQ3/1PP3pP/6P1/3RR1K1 b - - 0 28",
+      "line_uci": [
+        "f6f2",
+        "g1h1",
+        "h8h3",
+        "g2h3",
+        "f2h2"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1163,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28...Qf2+ 29. Kh1 Rxh3+ 30. gxh3 Qh2#"
+    },
+    {
+      "external_id": "lichess:00j3i",
+      "fen": "5rk1/R5p1/5q1p/8/3p2Q1/1P6/P3rPPP/5RK1 b - - 3 38",
+      "line_uci": [
+        "f6f2",
+        "f1f2",
+        "e2e1",
+        "f2f1",
+        "e1f1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1456,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38...Qxf2+ 39. Rxf2 Re1+ 40. Rf1 Rexf1#"
+    },
+    {
+      "external_id": "lichess:00noA",
+      "fen": "8/1b4p1/p3p1Pr/1p1p4/3N4/2PBk3/PP5r/1K3R2 w - - 21 42",
+      "line_uci": [
+        "f1f3",
+        "e3d2",
+        "d4b3",
+        "d2e1",
+        "f3f1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1367,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 42. Rf3+ Kd2 43. Nb3+ Ke1 44. Rf1#"
+    },
+    {
+      "external_id": "lichess:00ueM",
+      "fen": "2kr4/2pR4/2P1K1P1/8/8/4n3/p7/8 w - - 0 50",
+      "line_uci": [
+        "d7d8",
+        "c8d8",
+        "g6g7",
+        "a2a1q",
+        "g7g8q"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1704,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 50. Rxd8+ Kxd8 51. g7 a1=Q 52. g8=Q#"
+    },
+    {
+      "external_id": "lichess:00wUm",
+      "fen": "5rk1/pR1Q1ppp/4N3/3p1n2/8/7P/q4rP1/4R1K1 w - - 0 29",
+      "line_uci": [
+        "d7f7",
+        "f8f7",
+        "b7b8",
+        "f7f8",
+        "b8f8"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1510,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Qxf7+ Rxf7 30. Rb8+ Rf8 31. Rxf8#"
+    },
+    {
+      "external_id": "lichess:01BeL",
+      "fen": "8/6QR/pr5p/6p1/5p1k/q6P/2P2PPK/8 b - - 7 39",
+      "line_uci": [
+        "a3g3",
+        "f2g3",
+        "f4g3",
+        "h2g1",
+        "b6b1"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1680,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 39...Qg3+ 40. fxg3+ fxg3+ 41. Kg1 Rb1#"
+    },
+    {
+      "external_id": "lichess:01DhL",
+      "fen": "1r4k1/2q3p1/p3R2p/b2p4/2pP3N/6P1/1rQ1RPP1/6K1 w - - 0 32",
+      "line_uci": [
+        "e6e8",
+        "b8e8",
+        "e2e8",
+        "g8f7",
+        "c2g6"
+      ],
+      "themes": [
+        "mateIn3"
+      ],
+      "rating": 1377,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32. Re8+ Rxe8 33. Rxe8+ Kf7 34. Qg6#"
+    },
+    {
+      "external_id": "lichess:0000D",
+      "fen": "5rk1/1p3ppp/pq1Q1b2/8/8/1P3N2/P4PPP/3R2K1 b - - 3 27",
+      "line_uci": [
+        "f8d8",
+        "d6d8",
+        "f6d8"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1460,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27...Rd8 28. Qxd8+ Bxd8"
+    },
+    {
+      "external_id": "lichess:0008Q",
+      "fen": "8/5R2/1p2P3/p4r2/P6p/1P3Pk1/4K3/8 b - - 2 64",
+      "line_uci": [
+        "f5e5",
+        "e2f1",
+        "e5e6"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1393,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 64...Re5+ 65. Kf1 Rxe6"
+    },
+    {
+      "external_id": "lichess:000Sa",
+      "fen": "2Q2bk1/5p1p/p5p1/2p3P1/4B3/7P/qPr2P2/2K4R w - - 0 33",
+      "line_uci": [
+        "e4c2",
+        "a2a1",
+        "c2b1"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1563,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 33. Bxc2 Qa1+ 34. Bb1"
+    },
+    {
+      "external_id": "lichess:000Vc",
+      "fen": "8/8/4k1p1/2KpP2P/5P2/8/8/8 b - - 0 53",
+      "line_uci": [
+        "g6h5",
+        "f4f5",
+        "e6e5",
+        "f5f6",
+        "e5f6"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1569,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 53...gxh5 54. f5+ Kxe5 55. f6 Kxf6"
+    },
+    {
+      "external_id": "lichess:000o3",
+      "fen": "8/2p5/3k2p1/1p1P1p2/1P3P2/3K2Pp/7P/8 w - - 2 44",
+      "line_uci": [
+        "d3d4",
+        "g6g5",
+        "f4g5"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 959,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Kd4 g5 45. fxg5"
+    },
+    {
+      "external_id": "lichess:000pA",
+      "fen": "5rk1/5pp1/7p/3p4/1KpPn3/4PPP1/1P2N1P1/r4R1R b - - 0 24",
+      "line_uci": [
+        "f8b8"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 975,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24...Rb8#"
+    },
+    {
+      "external_id": "lichess:001cr",
+      "fen": "8/3B2pp/p5k1/6P1/1ppp1K2/8/1P6/8 w - - 0 39",
+      "line_uci": [
+        "d7e8"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1559,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 39. Be8#"
+    },
+    {
+      "external_id": "lichess:001m3",
+      "fen": "7r/6k1/2b1Rp2/8/P1N3p1/5nP1/5P2/Q4K2 b - - 0 38",
+      "line_uci": [
+        "h8h1",
+        "f1e2",
+        "h1a1"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1452,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38...Rh1+ 39. Ke2 Rxa1"
+    },
+    {
+      "external_id": "lichess:001xl",
+      "fen": "8/4R3/p4kpp/3B4/5q2/8/5P1P/6K1 w - - 6 41",
+      "line_uci": [
+        "e7f7",
+        "f6e5",
+        "f7f4"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1163,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41. Rf7+ Ke5 42. Rxf4"
+    },
+    {
+      "external_id": "lichess:002CP",
+      "fen": "r5k1/pp4pp/4p1q1/4p3/3n4/P3Q1P1/1PP4P/2KR1R2 b - - 5 24",
+      "line_uci": [
+        "g6c2"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 923,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24...Qxc2#"
+    },
+    {
+      "external_id": "lichess:002Hv",
+      "fen": "8/8/8/6p1/5N2/3p3P/5kP1/3K4 b - - 0 56",
+      "line_uci": [
+        "g5f4",
+        "h3h4",
+        "f2g2",
+        "h4h5",
+        "f4f3",
+        "d1d2",
+        "f3f2"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1621,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 56...gxf4 57. h4 Kxg2 58. h5 f3 59. Kd2 f2"
+    },
+    {
+      "external_id": "lichess:003IM",
+      "fen": "8/5kp1/p3pb2/8/6Pp/1P4qP/P2R2Q1/7K b - - 3 34",
+      "line_uci": [
+        "g3e1",
+        "g2g1",
+        "e1d2"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1096,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34...Qe1+ 35. Qg1 Qxd2"
+    },
+    {
+      "external_id": "lichess:003IX",
+      "fen": "8/3pk3/R7/1R2PK1p/2PPn1r1/8/8/8 b - - 0 43",
+      "line_uci": [
+        "e4g3"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1706,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 43...Ng3#"
+    },
+    {
+      "external_id": "lichess:003if",
+      "fen": "8/1q3kpp/1P2p3/4Q3/5P2/4B2P/2r3PK/8 w - - 1 44",
+      "line_uci": [
+        "e5h5",
+        "f7e7",
+        "e3c5",
+        "c2c5",
+        "h5c5"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1700,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. Qh5+ Ke7 45. Bc5+ Rxc5 46. Qxc5+"
+    },
+    {
+      "external_id": "lichess:0040n",
+      "fen": "r7/p2k1pp1/p1p1pn2/3p4/3P4/P3PQp1/1PP2P1R/2K5 b - - 0 20",
+      "line_uci": [
+        "g3h2",
+        "f3h3",
+        "f6g4"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1331,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20...gxh2 21. Qh3 Ng4"
+    },
+    {
+      "external_id": "lichess:0048h",
+      "fen": "4r3/p5k1/2R4p/2Pp4/1P1pr1P1/P6P/8/3R3K b - - 0 35",
+      "line_uci": [
+        "e4e1",
+        "d1e1",
+        "e8e1",
+        "h1g2",
+        "d4d3"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1175,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Re1+ 36. Rxe1 Rxe1+ 37. Kg2 d3"
+    },
+    {
+      "external_id": "lichess:004Ao",
+      "fen": "4qk2/1b3R2/p7/1p2Q3/4P2P/P2P3K/2r5/3R4 b - - 0 41",
+      "line_uci": [
+        "e8f7",
+        "e5h8",
+        "f8e7"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1711,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41...Qxf7 42. Qh8+ Ke7"
+    },
+    {
+      "external_id": "lichess:004JD",
+      "fen": "3r4/R7/2p5/p1P2p2/1p4k1/nP2K3/P3NP2/8 b - - 4 41",
+      "line_uci": [
+        "a3c2"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1306,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 41...Nc2#"
+    },
+    {
+      "external_id": "lichess:004Lu",
+      "fen": "8/p1p1k2p/4P3/2PP1p1P/1r3r2/5B2/P3RK2/8 w - - 4 39",
+      "line_uci": [
+        "d5d6",
+        "c7d6",
+        "c5d6",
+        "e7d6",
+        "e6e7"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1100,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 39. d6+ cxd6 40. cxd6+ Kxd6 41. e7"
+    },
+    {
+      "external_id": "lichess:004XI",
+      "fen": "8/3k1p2/4p3/p2p4/3P1P2/q3P1rP/7r/1QR2K2 w - - 2 35",
+      "line_uci": [
+        "b1b7",
+        "d7e8",
+        "c1c8"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 982,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Qb7+ Ke8 36. Rc8#"
+    },
+    {
+      "external_id": "lichess:004d8",
+      "fen": "8/4kr2/R2p4/1p1Pp3/5pp1/3K1P2/PPP5/8 w - - 0 40",
+      "line_uci": [
+        "a6a7",
+        "e7f6",
+        "a7f7",
+        "f6f7",
+        "f3g4"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1608,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 40. Ra7+ Kf6 41. Rxf7+ Kxf7 42. fxg4"
+    },
+    {
+      "external_id": "lichess:004mT",
+      "fen": "5Q2/8/1bk1p1p1/5p2/3p4/5qPK/7P/8 w - - 2 52",
+      "line_uci": [
+        "f8a8",
+        "c6d6",
+        "a8f3"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1354,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 52. Qa8+ Kd6 53. Qxf3"
+    },
+    {
+      "external_id": "lichess:004u0",
+      "fen": "4r1k1/ppq3pp/2p2p2/4r3/4p1Q1/P5RP/1P3PP1/3R2K1 w - - 4 35",
+      "line_uci": [
+        "d1d7",
+        "c7d7",
+        "g4d7"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1327,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Rd7 Qxd7 36. Qxd7"
+    },
+    {
+      "external_id": "lichess:007Rn",
+      "fen": "4r1k1/p4p1p/1p6/6B1/3P2n1/P4Q2/1P4P1/7K b - - 0 34",
+      "line_uci": [
+        "e8e1",
+        "f3f1",
+        "e1f1"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 990,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 34...Re1+ 35. Qf1 Rxf1#"
+    },
+    {
+      "external_id": "lichess:007eS",
+      "fen": "6k1/p4p2/1p5p/4r3/P3B3/1P2KP2/2P3PP/8 b - - 1 29",
+      "line_uci": [
+        "f7f5",
+        "g2g4",
+        "f5e4"
+      ],
+      "themes": [
+        "endgame"
+      ],
+      "rating": 1186,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29...f5 30. g4 fxe4"
+    },
+    {
+      "external_id": "lichess:00Bp0",
+      "fen": "1r2kr2/pp3p1p/2b1p3/4N3/2P1n3/1N1B4/P3KP1P/6R1 w - - 5 22",
+      "line_uci": [
+        "e5c6",
+        "b7c6",
+        "d3e4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1230,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Nxc6 bxc6 23. Bxe4"
+    },
+    {
+      "external_id": "lichess:00EbJ",
+      "fen": "r2q1rk1/ppp2ppp/2nbb3/6N1/6n1/2NPB3/PPP1BPPP/R2QK2R b KQ - 6 9",
+      "line_uci": [
+        "g4e3",
+        "f2e3",
+        "d8g5"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1201,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 9...Nxe3 10. fxe3 Qxg5"
+    },
+    {
+      "external_id": "lichess:00SyL",
+      "fen": "1rb2rk1/4bppp/p1n1p3/1pq1P3/7N/P5P1/1PQ2PBP/R1B2RK1 w - - 2 16",
+      "line_uci": [
+        "c2c5",
+        "e7c5",
+        "g2c6"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1182,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16. Qxc5 Bxc5 17. Bxc6"
+    },
+    {
+      "external_id": "lichess:01U3J",
+      "fen": "r3q1k1/p5b1/1pp3p1/3n1pB1/Qnb1p3/2N1PP1P/PP4BN/3R2K1 w - - 2 25",
+      "line_uci": [
+        "c3d5",
+        "c6d5",
+        "a4b4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1361,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25. Nxd5 cxd5 26. Qxb4"
+    },
+    {
+      "external_id": "lichess:01XK2",
+      "fen": "3r1rk1/pp3pp1/2p2b1p/4p3/4Pnb1/2P2NN1/PP2BP1K/R1B1R3 b - - 3 19",
+      "line_uci": [
+        "f4e2",
+        "g3e2",
+        "g4f3"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1391,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19...Nxe2 20. Nxe2 Bxf3"
+    },
+    {
+      "external_id": "lichess:01lh4",
+      "fen": "r4rk1/pp1b1ppp/2n1pq2/1B1p1n2/Qb1P4/2N1B3/PP2NPPP/R4RK1 w - - 8 13",
+      "line_uci": [
+        "b5c6",
+        "d7c6",
+        "a4b4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1207,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 13. Bxc6 Bxc6 14. Qxb4"
+    },
+    {
+      "external_id": "lichess:01o3H",
+      "fen": "r4rk1/BRp2pp1/3b3p/2P5/5P2/6P1/P6P/3R2K1 b - - 0 23",
+      "line_uci": [
+        "a8a7",
+        "b7a7",
+        "d6c5",
+        "g1f1",
+        "c5a7"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1331,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 23...Rxa7 24. Rxa7 Bxc5+ 25. Kf1 Bxa7"
+    },
+    {
+      "external_id": "lichess:01q7V",
+      "fen": "2r3k1/p4ppp/R1B1b3/2P5/4p3/2b1P3/4KPPP/2R5 b - - 7 26",
+      "line_uci": [
+        "e6c4",
+        "e2d1",
+        "c4a6",
+        "c1c3",
+        "c8c6"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1187,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 26...Bc4+ 27. Kd1 Bxa6 28. Rxc3 Rxc6"
+    },
+    {
+      "external_id": "lichess:028i6",
+      "fen": "r4rk1/p4ppp/b4b2/3q4/8/PN2P2P/R1P1NPP1/3Q1RK1 b - - 3 18",
+      "line_uci": [
+        "d5d1",
+        "f1d1",
+        "a6e2"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1356,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18...Qxd1 19. Rxd1 Bxe2"
+    },
+    {
+      "external_id": "lichess:02yVL",
+      "fen": "1q3rk1/p1p2pp1/brpp1b1p/4p3/Q1P1P3/3P1N1P/P2N1PP1/1R2R1K1 w - - 4 15",
+      "line_uci": [
+        "b1b6",
+        "a7b6",
+        "a4a6",
+        "b8a8",
+        "a6a8"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1734,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 15. Rxb6 axb6 16. Qxa6 Qa8 17. Qxa8"
+    },
+    {
+      "external_id": "lichess:030TT",
+      "fen": "r3r1k1/pp3pp1/2pq2p1/3p4/3Pn3/5NQ1/PPP2PPP/4RRK1 w - - 6 17",
+      "line_uci": [
+        "e1e4",
+        "d5e4",
+        "g3d6"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1557,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17. Rxe4 dxe4 18. Qxd6"
+    },
+    {
+      "external_id": "lichess:031pC",
+      "fen": "r2q1rk1/pppb1ppp/1b3n2/4B3/2Q5/2N5/PPP3PP/2KR1B1R w - - 1 13",
+      "line_uci": [
+        "e5f6",
+        "d8f6",
+        "d1d7"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1343,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 13. Bxf6 Qxf6 14. Rxd7"
+    },
+    {
+      "external_id": "lichess:03HWv",
+      "fen": "r2q1r2/2p1k1p1/p1n1p1Qp/3p2P1/3b3P/PP1B1N2/5P2/R4RK1 w - - 0 25",
+      "line_uci": [
+        "f3d4",
+        "c6d4",
+        "g6g7",
+        "f8f7",
+        "g7d4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1692,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 25. Nxd4 Nxd4 26. Qxg7+ Rf7 27. Qxd4"
+    },
+    {
+      "external_id": "lichess:04tJF",
+      "fen": "5r1k/pp5p/n1q5/3Q1Bp1/4P3/2P2P2/P6P/6RK b - - 0 28",
+      "line_uci": [
+        "c6d5",
+        "e4d5",
+        "f8f5"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1475,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28...Qxd5 29. exd5 Rxf5"
+    },
+    {
+      "external_id": "lichess:05DNW",
+      "fen": "6rk/8/4r2p/2ppNq2/Pb1p1P2/1P1P3P/4R2Q/5R1K b - - 2 38",
+      "line_uci": [
+        "e6e5",
+        "e2e5",
+        "f5d3"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1485,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 38...Rxe5 39. Rxe5 Qxd3"
+    },
+    {
+      "external_id": "lichess:05mhB",
+      "fen": "3b2k1/2B2p2/4pn1p/p1p3p1/P1P5/1P3RNP/5PPK/3r4 w - - 2 35",
+      "line_uci": [
+        "c7d8",
+        "d1d8",
+        "f3f6"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 926,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35. Bxd8 Rxd8 36. Rxf6"
+    },
+    {
+      "external_id": "lichess:05uc2",
+      "fen": "8/5p2/rNn1pk2/p1P3p1/Rr1PK1P1/4P3/5P2/7R b - - 4 36",
+      "line_uci": [
+        "a6b6",
+        "c5b6",
+        "b4a4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1601,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36...Raxb6 37. cxb6 Rxa4"
+    },
+    {
+      "external_id": "lichess:06FGL",
+      "fen": "2k3r1/pppn2Bp/4b3/2p2p2/1b2P3/5PRB/PPP2P1P/2KN4 b - - 1 17",
+      "line_uci": [
+        "f5f4",
+        "h3e6",
+        "f4g3",
+        "f2g3",
+        "g8g7"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1501,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...f4 18. Bxe6 fxg3 19. fxg3 Rxg7"
+    },
+    {
+      "external_id": "lichess:06QTl",
+      "fen": "r4rk1/1p3pp1/p2b1n1p/2p1N3/P3q1b1/2P2N2/1P4PP/R1B1QRK1 w - - 0 19",
+      "line_uci": [
+        "e1e4",
+        "f6e4",
+        "e5g4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1614,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 19. Qxe4 Nxe4 20. Nxg4"
+    },
+    {
+      "external_id": "lichess:06WUr",
+      "fen": "4rrk1/pp1b2pp/7q/2P1n3/4N3/3B3P/PP1Q2P1/R3R1K1 b - - 1 21",
+      "line_uci": [
+        "h6d2",
+        "e4d2",
+        "e5d3"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1720,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21...Qxd2 22. Nxd2 Nxd3"
+    },
+    {
+      "external_id": "lichess:06qRA",
+      "fen": "3q2k1/7p/p5pb/1p2Pp2/2r5/2N1P2P/PP1Q2P1/3R2K1 b - - 0 28",
+      "line_uci": [
+        "d8d2",
+        "d1d2",
+        "h6e3"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 1516,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 28...Qxd2 29. Rxd2 Bxe3+"
+    },
+    {
+      "external_id": "lichess:0AGou",
+      "fen": "r4r1k/ppp1n1p1/2n3q1/1B1pPpBb/3P4/P1P2N1P/5PP1/1R1Q1RK1 b - - 5 17",
+      "line_uci": [
+        "h5f3",
+        "d1f3",
+        "g6g5"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 956,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...Bxf3 18. Qxf3 Qxg5"
+    },
+    {
+      "external_id": "lichess:0BCoD",
+      "fen": "2r2k2/2q2p2/3p2p1/4pn1r/1p2Q3/1N3P2/PPPR4/2K4R w - - 0 31",
+      "line_uci": [
+        "h1h5",
+        "g6h5",
+        "e4f5"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 968,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 31. Rxh5 gxh5 32. Qxf5"
+    },
+    {
+      "external_id": "lichess:0Gj4x",
+      "fen": "6k1/pp3ppp/4p3/4P3/bq1PpN2/6P1/nP1Q1P1P/2rB1RK1 w - - 6 21",
+      "line_uci": [
+        "d2b4",
+        "a2b4",
+        "d1a4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 988,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 21. Qxb4 Nxb4 22. Bxa4"
+    },
+    {
+      "external_id": "lichess:0HJOY",
+      "fen": "r5k1/P4p1p/2rbp3/3pPp2/1p6/7P/5PP1/RR3K2 w - - 0 36",
+      "line_uci": [
+        "e5d6",
+        "c6d6",
+        "b1b4"
+      ],
+      "themes": [
+        "capturingDefender"
+      ],
+      "rating": 913,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 36. exd6 Rxd6 37. Rxb4"
+    },
+    {
+      "external_id": "lichess:00DII",
+      "fen": "2rr2k1/p5p1/1p5p/2pq1p1P/8/P4QR1/5PP1/4R1K1 w - - 0 32",
+      "line_uci": [
+        "e1e8",
+        "g8f7",
+        "f3d5",
+        "d8d5",
+        "e8c8"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1637,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32. Re8+ Kf7 33. Qxd5+ Rxd5 34. Rxc8"
+    },
+    {
+      "external_id": "lichess:00Htd",
+      "fen": "rnbqk2r/1p3ppp/p4b2/2PQ4/8/2N2N2/PP2PPPP/R3KB1R b KQkq - 0 9",
+      "line_uci": [
+        "f6c3",
+        "b2c3",
+        "d8d5"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 943,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 9...Bxc3+ 10. bxc3 Qxd5"
+    },
+    {
+      "external_id": "lichess:00Nte",
+      "fen": "r4k2/8/2p3Bb/4p1R1/3q4/PQ6/2K2P2/1N6 b - - 0 30",
+      "line_uci": [
+        "d4f2",
+        "b1d2",
+        "h6g5",
+        "b3f3",
+        "f2f3"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1689,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Qxf2+ 31. Nd2 Bxg5 32. Qf3+ Qxf3"
+    },
+    {
+      "external_id": "lichess:00QnO",
+      "fen": "1k1r1r2/pp4p1/6q1/2Qp4/5NP1/2P4p/PPN4P/R4R1K b - - 0 30",
+      "line_uci": [
+        "g6e4",
+        "h1g1",
+        "f8f4"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1538,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 30...Qe4+ 31. Kg1 Rxf4"
+    },
+    {
+      "external_id": "lichess:00WzS",
+      "fen": "r2qk2r/2pn1p1n/pp1p2Bp/3Pp1b1/PPP1P3/2N1B3/3N2PP/R2Q1RK1 b kq - 0 17",
+      "line_uci": [
+        "g5e3",
+        "g1h1",
+        "f7g6"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1451,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 17...Bxe3+ 18. Kh1 fxg6"
+    },
+    {
+      "external_id": "lichess:00bnu",
+      "fen": "2Q2rk1/3R1p1p/p3p1p1/1p4q1/5P2/P1N5/BPP3bP/2K4R b - - 0 20",
+      "line_uci": [
+        "g5f4",
+        "c1b1",
+        "f8c8"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1636,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 20...Qxf4+ 21. Kb1 Rxc8"
+    },
+    {
+      "external_id": "lichess:00km1",
+      "fen": "1R3rk1/p4ppp/3bpn2/3p4/q2P4/2N3P1/P3PP1P/2B2RK1 w - - 0 18",
+      "line_uci": [
+        "b8f8",
+        "g8f8",
+        "c3a4"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1397,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 18. Rxf8+ Kxf8 19. Nxa4"
+    },
+    {
+      "external_id": "lichess:00qIK",
+      "fen": "B4rk1/p3b1pp/1q2bp2/1p2p3/2p2P2/3PR1P1/PPPN3P/R1BQ2K1 b - - 0 16",
+      "line_uci": [
+        "b6e3",
+        "g1g2",
+        "f8a8"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1507,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16...Qxe3+ 17. Kg2 Rxa8"
+    },
+    {
+      "external_id": "lichess:0155R",
+      "fen": "4r1k1/pp2qR2/3p2pB/2nP4/P1P5/2P5/5QPP/4rRK1 b - - 0 24",
+      "line_uci": [
+        "e1f1",
+        "g1f1",
+        "e7f7",
+        "f2f7",
+        "g8f7"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1376,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24...Rxf1+ 25. Kxf1 Qxf7 26. Qxf7+ Kxf7"
+    },
+    {
+      "external_id": "lichess:01Qta",
+      "fen": "6r1/8/p1p1k3/P1B3Rr/1P2pp1P/2P5/7K/6R1 b - - 0 44",
+      "line_uci": [
+        "h5h4",
+        "h2g2",
+        "g8g5"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1162,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44...Rxh4+ 45. Kg2 Rxg5+"
+    },
+    {
+      "external_id": "lichess:01X6J",
+      "fen": "r1b1qknQ/6p1/6P1/p2p1NR1/5P2/1P2p3/P1P4P/4R2K b - - 0 32",
+      "line_uci": [
+        "e8e4",
+        "h1g1",
+        "c8f5"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1372,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 32...Qe4+ 33. Kg1 Bxf5"
+    },
+    {
+      "external_id": "lichess:01Xwq",
+      "fen": "5rk1/1p4p1/p1pqPRQR/4p3/P7/1P2P3/6PP/6K1 b - - 0 27",
+      "line_uci": [
+        "d6d1",
+        "g1f2",
+        "f8f6"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1366,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27...Qd1+ 28. Kf2 Rxf6+"
+    },
+    {
+      "external_id": "lichess:01ddN",
+      "fen": "8/1R5R/5bk1/8/1r5P/4r1PK/8/8 w - - 0 44",
+      "line_uci": [
+        "h4h5",
+        "g6f5",
+        "b7b4"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1392,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 44. h5+ Kf5 45. Rxb4"
+    },
+    {
+      "external_id": "lichess:01jhf",
+      "fen": "2kr2nr/ppp2ppp/3pb3/q7/7Q/PBNnB2P/1PP3P1/R4K1R w - - 0 16",
+      "line_uci": [
+        "b3e6",
+        "f7e6",
+        "c2d3"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1525,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 16. Bxe6+ fxe6 17. cxd3"
+    },
+    {
+      "external_id": "lichess:01ojd",
+      "fen": "3r1rk1/1pp2ppp/pb1p2N1/4p3/1P6/Pn1P3P/1BP2PP1/R4R1K w - - 0 22",
+      "line_uci": [
+        "g6e7",
+        "g8h8",
+        "c2b3"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1526,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 22. Ne7+ Kh8 23. cxb3"
+    },
+    {
+      "external_id": "lichess:01zpX",
+      "fen": "r3k2r/pp1q1ppp/8/3Qb3/8/2N5/PP3PPP/R3K2R b KQkq - 0 14",
+      "line_uci": [
+        "e5c3",
+        "b2c3",
+        "d7d5"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 940,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 14...Bxc3+ 15. bxc3 Qxd5"
+    },
+    {
+      "external_id": "lichess:021Un",
+      "fen": "rn2r1k1/pp1q1p2/2pQ2bp/4P3/5R2/2PB4/PP4PP/R5K1 w - - 9 24",
+      "line_uci": [
+        "d3g6",
+        "d7d6",
+        "g6f7",
+        "g8h8",
+        "e5d6"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1669,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Bxg6 Qxd6 25. Bxf7+ Kh8 26. exd6"
+    },
+    {
+      "external_id": "lichess:02Oaq",
+      "fen": "8/4k1p1/p4r1p/1p1p4/B2nN3/P7/1r3PPP/R2R2K1 b - - 0 35",
+      "line_uci": [
+        "d4e2",
+        "g1f1",
+        "d5e4"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1649,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 35...Ne2+ 36. Kf1 dxe4"
+    },
+    {
+      "external_id": "lichess:02X7P",
+      "fen": "rn2k2r/ppp2ppp/2q1bp2/1B1p4/3P4/1Pb1PN2/P1PQ1PPP/R3K2R w KQkq - 0 10",
+      "line_uci": [
+        "b5c6",
+        "b8c6",
+        "d2c3"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 903,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 10. Bxc6+ Nxc6 11. Qxc3"
+    },
+    {
+      "external_id": "lichess:02rcU",
+      "fen": "rn1B1rk1/3b1pbp/p2p2p1/1pp5/3Pn3/5N1P/PPBQNPP1/R3K2R b KQ - 0 15",
+      "line_uci": [
+        "e4d2",
+        "f3d2",
+        "f8d8"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1032,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 15...Nxd2 16. Nxd2 Rxd8"
+    },
+    {
+      "external_id": "lichess:03Fdm",
+      "fen": "r1bqk2r/pp3ppp/5b2/3Q4/8/2N1P3/PP3PPP/R3KB1R b KQkq - 0 11",
+      "line_uci": [
+        "f6c3",
+        "b2c3",
+        "d8d5"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1028,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 11...Bxc3+ 12. bxc3 Qxd5"
+    },
+    {
+      "external_id": "lichess:03WiF",
+      "fen": "r4qk1/pp2r2p/4p1PQ/3pRpP1/3P4/2P5/PP6/5RK1 b - - 0 27",
+      "line_uci": [
+        "f8h6",
+        "g5h6",
+        "h7g6"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1164,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 27...Qxh6 28. gxh6 hxg6"
+    },
+    {
+      "external_id": "lichess:03ney",
+      "fen": "2R2rk1/5ppp/3qpn2/n7/3P4/4rPPP/4N1B1/2Q2RK1 w - - 0 24",
+      "line_uci": [
+        "c8f8",
+        "d6f8",
+        "c1e3"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1143,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Rxf8+ Qxf8 25. Qxe3"
+    },
+    {
+      "external_id": "lichess:04H0e",
+      "fen": "4r1k1/pp2qppp/2p5/3N3P/3b2n1/1P2P3/1P1K2P1/R3R3 w - - 0 24",
+      "line_uci": [
+        "d5e7",
+        "e8e7",
+        "e3d4"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1126,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 24. Nxe7+ Rxe7 25. exd4"
+    },
+    {
+      "external_id": "lichess:065Vb",
+      "fen": "2r1r1k1/3R4/p1p1PppB/1p2q3/2n2N2/2P5/PP4PP/1K6 w - - 0 29",
+      "line_uci": [
+        "d7g7",
+        "g8h8",
+        "f4g6"
+      ],
+      "themes": [
+        "intermezzo"
+      ],
+      "rating": 1139,
+      "source": "starter",
+      "prompt": "Найдите лучший ход в позиции.",
+      "explanation": "Проверенная задача Lichess. Решение: 29. Rg7+ Kh8 30. Nxg6#"
+    }
+  ]
+}

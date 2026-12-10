@@ -215,7 +215,7 @@ def test_layers_and_private_settings(client, tmp_path):
     assert len(client.get("/api/games/1").json()["annotations"]) == 1
     with sqlite3.connect(tmp_path / "library.sqlite3") as c:
         assert c.execute("pragma journal_mode").fetchone()[0] == "wal"
-        assert c.execute("pragma user_version").fetchone()[0] == 1
+        assert c.execute("pragma user_version").fetchone()[0] == 2
         assert not c.execute(
             "select name from sqlite_master where name='games'"
         ).fetchone()
@@ -429,3 +429,39 @@ def test_upgrade_from_v4_preserves_review_and_clock(tmp_path, monkeypatch):
         json.loads(r["content"])["psych_tags"]
         for r in rows("SELECT content FROM game_annotations")
     ] == [["Автопилот"]]
+
+
+@pytest.mark.parametrize(
+    ("action_type", "path", "mode"),
+    [
+        ("create_exchange_drills", "exchanges", "exchange"),
+        ("create_blunder_drills", "blunders", "blunder_check"),
+        ("create_prophylaxis_drills", "prophylaxis", "prophylaxis"),
+    ],
+)
+def test_specialised_ai_drill_actions(client, action_type, path, mode):
+    fen = "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    text = envelope(
+        [
+            {
+                "type": action_type,
+                "items": [
+                    {
+                        "fen": fen,
+                        "moves": ["c3"],
+                        "themes": ["personal", "coach"],
+                        "prompt": "Найдите точное решение",
+                        "explanation": "Ход учитывает особенности позиции.",
+                    }
+                ],
+            }
+        ]
+    )
+    assert post(client, "preview", text)["actions"][0]["status"] == "ok"
+    assert not any(card["source"] == "coach" for card in client.get(f"/api/training/{path}").json())
+    applied = post(client, "apply", text, [0])
+    assert applied["actions"][0]["status"] == "ok"
+    assert rows("SELECT mode FROM puzzles WHERE source='coach'") == [{"mode": mode}]
+    assert any(card["source"] == "coach" for card in client.get(f"/api/training/{path}").json())
+    client.post(f"/api/coach/patch/{applied['id']}/undo").raise_for_status()
+    assert not rows("SELECT * FROM puzzles WHERE source='coach'")

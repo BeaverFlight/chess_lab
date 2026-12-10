@@ -1,5 +1,5 @@
 import { useData } from '../api/client'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Chessground } from 'chessground'
 import type { DrawShape } from 'chessground/draw'
 import type { Api } from 'chessground/api'
@@ -20,6 +20,10 @@ interface Props {
   onDraw?: (shapes: { orig: string; dest?: string; brush: string }[]) => void
   marks?: { orig: string; dest?: string; brush: string }[]
   hint?: string
+  moveFen?: string
+  blind?: boolean
+  numbered?: boolean
+  onArrow?: (orig: string, dest: string) => void
 }
 export function ChessBoard({
   fen,
@@ -31,14 +35,20 @@ export function ChessBoard({
   onDraw,
   hint,
   threat,
+  moveFen,
+  blind = false,
+  numbered = false,
+  onArrow,
 }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const ground = useRef<Api>()
   const callback = useRef(onMove)
+  const arrowOrigin = useRef<string>()
   const drawCallback = useRef(onDraw)
   drawCallback.current = onDraw
   callback.current = onMove
-  const game = useMemo(() => new Chess(fen), [fen])
+  const game = useMemo(() => new Chess(moveFen ?? fen), [fen, moveFen])
+  const displayGame = useMemo(() => new Chess(fen), [fen])
   const [promotion, setPromotion] = useState('')
   useLayoutEffect(() => {
     ground.current = Chessground(host.current!, {
@@ -53,7 +63,8 @@ export function ChessBoard({
   }, [])
   useLayoutEffect(() => {
     setPromotion('')
-  }, [fen])
+    arrowOrigin.current = undefined
+  }, [fen, side])
   useLayoutEffect(() => {
     const dests = new Map<Key, Key[]>()
     for (const move of game.moves({ verbose: true })) {
@@ -69,14 +80,12 @@ export function ChessBoard({
             game.isAttacked(s, game.get(s)!.color === 'w' ? 'b' : 'w'),
         ).map((s) => ({ orig: s, brush: 'red' }))
       : []
-    if (marks)
-      shapes.push(
-        ...marks.map((m) => ({
-          ...m,
-          orig: m.orig as Key,
-          dest: m.dest as Key | undefined,
-        })),
-      )
+    const markShapes: DrawShape[] = (marks ?? []).map((m) => ({
+      ...m,
+      orig: m.orig as Key,
+      dest: m.dest as Key | undefined,
+    }))
+    if (!numbered) shapes.push(...markShapes)
     if (threat)
       shapes.push({
         orig: threat.slice(0, 2) as Key,
@@ -93,7 +102,11 @@ export function ChessBoard({
       fen,
       orientation: side,
       turnColor: turn,
-      check: game.isCheck() ? turn : false,
+      check: displayGame.isCheck()
+        ? displayGame.turn() === 'w'
+          ? 'white'
+          : 'black'
+        : false,
       viewOnly: !onMove,
       lastMove: last
         ? [last.slice(0, 2) as Key, last.slice(2, 4) as Key]
@@ -120,6 +133,10 @@ export function ChessBoard({
       },
       drawable: {
         autoShapes: shapes,
+        // Numbered exercises keep every arrow in Chessground's user-shape list.
+        // Right-button drawing then reports the complete list instead of
+        // replacing arrows previously entered with two clicks or taps.
+        shapes: numbered ? markShapes : undefined,
         onChange: (drawn) =>
           drawCallback.current?.(
             drawn.map((s) => ({
@@ -135,21 +152,63 @@ export function ChessBoard({
     fen,
     side,
     game,
+    displayGame,
     last,
     tension,
     hint,
     threat,
     JSON.stringify(marks),
+    numbered,
     !!onMove,
   ])
+  function clickSquare(event: MouseEvent<HTMLDivElement>) {
+    if (!onArrow) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    let file = Math.floor(((event.clientX - rect.left) / rect.width) * 8)
+    let rank = Math.floor(((event.clientY - rect.top) / rect.height) * 8)
+    file = Math.max(0, Math.min(7, file))
+    rank = Math.max(0, Math.min(7, rank))
+    if (side === 'black') {
+      file = 7 - file
+      rank = 7 - rank
+    }
+    const square = String.fromCharCode(97 + file) + (8 - rank)
+    if (!arrowOrigin.current) {
+      arrowOrigin.current = square
+    } else {
+      onArrow(arrowOrigin.current, square)
+      arrowOrigin.current = undefined
+    }
+  }
   return (
-    <div className="board-shell">
+    <div className={'board-shell' + (blind ? ' blind-pieces' : '')}>
       <div
         ref={host}
         className="board"
         role="img"
         aria-label="Шахматная доска"
+        onClick={clickSquare}
       />
+      {numbered &&
+        marks
+          ?.filter((mark) => mark.dest)
+          .map((mark, index) => {
+            let x = mark.dest!.charCodeAt(0) - 97
+            let y = 8 - Number(mark.dest![1])
+            if (side === 'black') {
+              x = 7 - x
+              y = 7 - y
+            }
+            return (
+              <span
+                className="arrow-number"
+                key={`${mark.orig}-${mark.dest}-${index}`}
+                style={{ left: (x + 0.68) * 12.5 + '%', top: (y + 0.05) * 12.5 + '%' }}
+              >
+                {index + 1}
+              </span>
+            )
+          })}
       {tension && <Tension fen={fen} side={side} />}
       {promotion && (
         <div className="promotion">

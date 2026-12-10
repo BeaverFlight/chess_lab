@@ -1,28 +1,124 @@
-"""All positions shipped in the current endgame collection."""
+"""Every bundled position and solution is checked with python-chess."""
+
+import json
+from collections import Counter
+from pathlib import Path
 
 import chess
 import pytest
-from app.services.sparring import GYM
+
+SEEDS = Path(__file__).resolve().parents[1] / "seeds"
+THEMES = [
+    "hangingPiece",
+    "defensiveMove",
+    "quietMove",
+    "discoveredAttack",
+    "fork",
+    "pin",
+    "backRankMate",
+    "mateIn2",
+    "mateIn3",
+    "endgame",
+    "capturingDefender",
+    "intermezzo",
+]
 
 
-@pytest.mark.parametrize(
-    "title,fen,goal,limit,hint", GYM, ids=[item[0] for item in GYM]
-)
-def test_endgame_position(title, fen, goal, limit, hint):
-    position = chess.Board(fen)
-    assert position.is_valid() and not position.is_game_over()
-    assert goal in {"win", "draw", "mate"} and limit > 0 and hint
+def seed(name):
+    return json.loads((SEEDS / f"{name}.json").read_text("utf-8"))["items"]
+
+
+def push_line(board, line):
+    for uci in line:
+        move = chess.Move.from_uci(uci)
+        assert move in board.legal_moves, f"Illegal move {uci} at {board.fen()}"
+        board.push(move)
+
+
+def test_starter_puzzles():
+    items = seed("starter_puzzles")
+    assert len(items) == 300
+    assert len({item["external_id"] for item in items}) == 300
+    counts = Counter()
+    bands = Counter()
+    for item in items:
+        board = chess.Board(item["fen"])
+        assert board.is_valid() and not board.is_game_over()
+        assert 900 <= item["rating"] <= 1750
+        assert len(item["themes"]) == 1 and item["themes"][0] in THEMES
+        theme = item["themes"][0]
+        counts[theme] += 1
+        bands[(theme, min(4, (item["rating"] - 900) // 170))] += 1
+        push_line(board, item["line_uci"])
+        assert item["source"] == "starter" and item["prompt"] and item["explanation"]
+    assert counts == Counter({theme: 25 for theme in THEMES})
+    assert all(bands[(theme, band)] == 5 for theme in THEMES for band in range(5))
+
+
+def test_endgames():
+    items = seed("endgame_gym")
+    assert len(items) == 32
+    assert len({item["category"] for item in items}) == 5
+    for item in items:
+        board = chess.Board(item["fen"])
+        assert board.is_valid() and not board.is_game_over()
+        assert board.turn == (item["side"] == "white")
+        assert item["goal"] in {"win", "draw", "mate"}
+        assert item["move_limit"] > 0 and item["hint"] and item["ideal_plan_md"]
+        assert item["target_wins"] > 0
+
+
+def test_exchanges():
+    items = seed("exchange_drills")
+    assert len(items) >= 30
+    assert {item["should_exchange"] for item in items} == {0, 1}
+    for item in items:
+        board = chess.Board(item["fen"])
+        assert board.is_valid() and board.turn == (item["side"] == "white")
+        candidate = chess.Move.from_uci(item["candidate_move_uci"])
+        assert candidate in board.legal_moves and board.is_capture(candidate)
+        assert board.san(candidate) == item["candidate_move_san"]
+        assert item["best_moves_uci"]
+        for uci in item["best_moves_uci"]:
+            assert chess.Move.from_uci(uci) in board.legal_moves
+
+
+def test_blunders():
+    items = seed("blunder_drills")
+    assert len(items) >= 30
+    for item in items:
+        board = chess.Board(item["fen"])
+        assert board.is_valid() and board.turn == (item["side"] == "white")
+        candidates = item["candidates_json"]
+        assert len(candidates) == 3
+        assert item["safe_move_uci"] in {c["uci"] for c in candidates}
+        for candidate in candidates:
+            move = chess.Move.from_uci(candidate["uci"])
+            assert move in board.legal_moves
+            position = board.copy(stack=False)
+            position.push(move)
+            push_line(position, candidate["refutation"][:3])
+
+
+def test_prophylaxis():
+    items = seed("prophylaxis_drills")
+    assert len(items) >= 25
+    for item in items:
+        board = chess.Board(item["fen"])
+        assert board.is_valid() and board.turn == (item["side"] == "white")
+        null = board.copy(stack=False)
+        null.push(chess.Move.null())
+        threat = chess.Move.from_uci(item["threat_uci"])
+        assert threat in null.legal_moves
+        assert null.san(threat) == item["threat_san"]
+        assert item["defense_moves_uci"]
+        for uci in item["defense_moves_uci"]:
+            assert chess.Move.from_uci(uci) in board.legal_moves
 
 
 def test_bundled_opening_example():
-    import json
-    from pathlib import Path
-
     from app.services.ai_patcher import validated_game
 
-    source = (
-        Path(__file__).resolve().parents[2]
-        / "frontend/src/components/opening-example.json"
-    )
+    source = Path(__file__).resolve().parents[2] / "frontend/src/components/opening-example.json"
     game = validated_game(json.loads(source.read_text())["pgn"])
     assert len(list(game.mainline_moves())) == 10

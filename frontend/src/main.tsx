@@ -22,7 +22,7 @@ const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
 import Library from './pages/Library'
 import { Sparring } from './pages/Sparring'
-import Training from './pages/Training'
+const Training = lazy(() => import('./pages/Training'))
 import Coach from './pages/Coach'
 import { Example, GameBoard, StudyBoard, Sandbox } from './pages/Workbench'
 import './styles.css'
