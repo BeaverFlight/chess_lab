@@ -22,7 +22,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 3:
+        if version > 4:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -57,6 +57,9 @@ def migrate():
                     "UPDATE games SET white_elo=?,black_elo=?,termination=?,end_key=? WHERE id=?",
                     (*ratings, headers.get("Termination", ""), end_key, row["id"]),
                 )
+        if version in (1, 2, 3):
+            conn.execute("ALTER TABLE jobs ADD COLUMN telemetry TEXT")
+            conn.execute("PRAGMA user_version=4")
         from app.services.sparring import seed
 
         seed(conn)

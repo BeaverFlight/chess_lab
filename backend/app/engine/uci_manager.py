@@ -21,9 +21,10 @@ def pack(board, info):
 
 
 class UciEngine:
-    def __init__(self, protocol, identity):
+    def __init__(self, protocol, identity, runtime=None):
         self.protocol = protocol
         self.identity = identity
+        self.runtime = runtime or {}
 
     @classmethod
     @asynccontextmanager
@@ -34,13 +35,12 @@ class UciEngine:
         except (OSError, TimeoutError, chess.engine.EngineError) as exc:
             raise ValueError("Не удалось запустить UCI-движок. Проверьте путь в настройках.") from exc
         try:
-            await protocol.configure(
-                {
-                    k: v
-                    for k, v in {"Threads": threads, "Hash": hash_mb}.items()
-                    if k in protocol.options
-                }
-            )
+            configured = {
+                k: v for k, v in {"Threads": threads, "Hash": hash_mb}.items()
+                if k in protocol.options
+            }
+            await asyncio.wait_for(protocol.configure(configured), 15)
+            await asyncio.wait_for(protocol.ping(), 15)
             stat = Path(resolved).stat()
             identity = json.dumps(
                 [
@@ -53,7 +53,13 @@ class UciEngine:
                 ],
                 sort_keys=True,
             )
-            yield cls(protocol, identity)
+            yield cls(protocol, identity, {
+                "pid": transport.get_pid(),
+                "name": protocol.id.get("name", "UCI"),
+                "path": str(Path(resolved).resolve()),
+                "threads": configured.get("Threads"),
+                "hash_mb": configured.get("Hash"),
+            })
         finally:
             try:
                 await asyncio.wait_for(protocol.quit(), 3)
@@ -62,7 +68,7 @@ class UciEngine:
             finally:
                 transport.close()
 
-    async def evaluate(self, board, depth, multipv=1):
+    async def evaluate(self, board, depth, multipv=1, observe=None, time_limit=0):
         if board.is_game_over():
             outcome = board.outcome()
             sign = 0 if outcome.winner is None else (1 if outcome.winner else -1)
@@ -74,7 +80,21 @@ class UciEngine:
                 "top_lines": [],
                 "san": "",
             }
-        infos = await self.protocol.analyse(board, chess.engine.Limit(depth=depth), multipv=multipv)
+        limit = chess.engine.Limit(depth=depth, time=time_limit or None)
+        if observe is None:
+            infos = await self.protocol.analyse(board, limit, multipv=multipv)
+        else:
+            analysis = await self.protocol.analysis(board, limit, multipv=multipv)
+            with analysis:
+                async for info in analysis:
+                    if info.get("multipv", 1) == 1:
+                        observe({
+                            k: info[k] for k in
+                            ("depth", "seldepth", "nodes", "nps", "time", "hashfull")
+                            if k in info
+                        })
+                await analysis.wait()
+            infos = analysis.multipv
         lines = [pack(board, info) for info in infos]
         return {**lines[0], "top_lines": lines}
 

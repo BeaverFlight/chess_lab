@@ -66,7 +66,7 @@ def grade(before, after, white, played):
     )
 
 
-async def cached(engine, board, depth, multipv=1):
+async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0):
     # Positions with identical pieces can have different repetition histories.
     history = board.copy()
     reversible = []
@@ -84,25 +84,57 @@ async def cached(engine, board, depth, multipv=1):
     ).hexdigest()
     hit = one("SELECT value FROM eval_cache WHERE key=?", (key,))
     if hit:
-        return json.loads(hit["value"])
-    result = await engine.evaluate(board, depth, multipv)
-    with db() as conn:
-        conn.execute("INSERT OR REPLACE INTO eval_cache VALUES(?,?)", (key, json.dumps(result)))
+        value = json.loads(hit["value"])
+        if observe:
+            observe({"source": "cache", "depth": value.get("depth")})
+        return value
+    if observe:
+        observe({"source": "terminal" if board.is_game_over() else "engine"})
+        result = await engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit)
+        observe({"depth": result.get("depth")})
+    elif time_limit:
+        result = await engine.evaluate(board, depth, multipv, time_limit=time_limit)
+    else:
+        result = await engine.evaluate(board, depth, multipv)
+    # Never reuse a search cut short by a time limit as a full-depth result.
+    if not time_limit or result.get("depth", 0) >= depth:
+        with db() as conn:
+            conn.execute("INSERT OR REPLACE INTO eval_cache VALUES(?,?)", (key, json.dumps(result)))
     return result
 
 
-async def review(game_id, engine, config):
+async def review(game_id, engine, config, progress=None):
     game = required("SELECT * FROM games WHERE id=?", (game_id,))
     board = chess.Board(game["start_fen"])
     moves = rows("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game_id,))
     output = []
+    if not moves:
+        raise ValueError("В партии нет ходов")
+
+    def update(**values):
+        if progress:
+            progress(values)
+
+    async def search(board, depth, multipv, phase):
+        update(phase=phase, target_depth=depth, multipv=multipv, search={})
+        def observe(values):
+            if progress:
+                progress({"search_update": values})
+        result = await cached(engine, board, depth, multipv, observe if progress else None,
+                              getattr(config, "position_time_limit", 0))
+        if result.get("depth", 0) < depth:
+            update(truncated_search=True)
+        return result
+
+    update(phase="prepare", total_plies=len(moves), done_plies=0)
     for row in moves:
         move = chess.Move.from_uci(row["uci"])
-        before = await cached(engine, board, config.quick_depth)
+        update(ply=row["ply"], san=board.san(move))
+        before = await search(board, config.quick_depth, 1, "quick_before")
         motifs = detect(board, move)
         white = board.turn
         board.push(move)
-        after = await cached(engine, board, config.quick_depth)
+        after = await search(board, config.quick_depth, 1, "quick_after")
         first = grade(before, after, white, move.uci())
         if (
             first["loss"] >= 5
@@ -111,9 +143,10 @@ async def review(game_id, engine, config):
             or row["psych_tags"] != "[]"
         ):
             board.pop()
-            before = await cached(engine, board, config.deep_depth, config.multipv)
+            before = await search(board, config.deep_depth, config.multipv, "deep_before")
             board.push(move)
-            after = await cached(engine, board, config.deep_depth, config.multipv)
+            after = await search(board, config.deep_depth, config.multipv, "deep_after")
+        update(phase="classify")
         result = grade(before, after, white, move.uci())
         board.pop()
         allowed, missed, bad = causes(board, move, before, after, result)
@@ -137,6 +170,8 @@ async def review(game_id, engine, config):
                 **result,
             )
         )
+        update(done_plies=len(output))
+    update(phase="save")
     with db() as conn:
         columns = list(output[0])
         conn.executemany(

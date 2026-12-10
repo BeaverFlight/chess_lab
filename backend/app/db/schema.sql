@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 CREATE TABLE IF NOT EXISTS eval_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS jobs (
+ telemetry TEXT,
  selected_ids TEXT NOT NULL DEFAULT '[]',
  completed_ids TEXT NOT NULL DEFAULT '[]',
  id INTEGER PRIMARY KEY, status TEXT NOT NULL, total INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0,
@@ -88,4 +89,4 @@ CREATE TABLE woodpecker_rounds (
  PRIMARY KEY(set_id,round)
 );
 CREATE INDEX IF NOT EXISTS moves_position_fen ON moves(fen);
-PRAGMA user_version=3;
+PRAGMA user_version=4;
