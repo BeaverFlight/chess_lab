@@ -1,162 +1,149 @@
 {
-  "pack": "evaluation_drills",
   "version": 1,
   "items": [
     {
-      "slug": "eval-01",
-      "fen": "r1bq1rk1/pp3ppp/2n1pn2/2bp4/3P4/2PBPN2/PP1N1PPP/R2Q1RK1 b - - 0 9",
-      "line_uci": "c5d4 c3d4 c6b4",
-      "line_san": ["Bxd4", "cxd4", "Nb4"],
-      "best_move_uci": "c5d4",
-      "best_move_san": "Bxd4",
-      "correct_evaluation": 0,
-      "min_cp": 0,
-      "max_cp": 50,
-      "explanation": "Размен на d4 снимает пешечное напряжение. Чёрный слон возвращается на b6, позиция остаётся примерно равной.",
-      "factors_json": ["Пешечная структура", "Качество разменов", "Инициатива"]
+      "slug": "evaluation-001",
+      "fen": "3r3r/pQNk1ppp/1qnR1n2/1B6/8/8/PPP3PP/5R1K b - - 0 19",
+      "side": "black",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-02",
-      "fen": "r4rk1/pp1b1ppp/2n1pn2/q1pp4/3P1B2/2P1PN2/P1PN1PPP/R2Q1RK1 w - - 0 10",
-      "line_uci": "d2b3 a5c7 d4c5",
-      "line_san": ["Nb3", "Qc7", "dxc5"],
-      "best_move_uci": "d2b3",
-      "best_move_san": "Nb3",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Конь уходит с d2 с темпом на ферзя и освобождает путь пешке c3. Материал равен, небольшой перевес определяется активностью.",
-      "factors_json": ["Активность фигур", "Пешечная структура", "Координация"]
+      "slug": "evaluation-002",
+      "fen": "r7/1p4pk/2p1n3/p2p1nPp/7P/3P1P1B/PP6/2K4R w - - 0 24",
+      "side": "white",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-03",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1PN2/P1PN1PPP/R2Q1RK1 w - - 0 11",
-      "line_uci": "d2b3 a5c7 f1e1",
-      "line_san": ["Nb3", "Qc7", "Rfe1"],
-      "best_move_uci": "d2b3",
-      "best_move_san": "Nb3",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Тот же манёвр конём полезен и без пешки c5: белые улучшают координацию, не меняя материальный баланс.",
-      "factors_json": ["Координация", "Активность фигур", "План"]
+      "slug": "evaluation-003",
+      "fen": "rn1k1bn1/ppN1p1p1/4bp2/7r/7p/3P4/PPP2PqP/R1BQK2R w KQ - 1 12",
+      "side": "white",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-04",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1PN2/P1PN1PPP/1R1Q1RK1 w - - 0 11",
-      "line_uci": "d2b3 a5c7 f4g5",
-      "line_san": ["Nb3", "Qc7", "Bg5"],
-      "best_move_uci": "d2b3",
-      "best_move_san": "Nb3",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Белые выбирают спокойное развитие и давление на ферзевом фланге. Оценка близка к равенству.",
-      "factors_json": ["Активность фигур", "Координация", "Пешечная структура"]
+      "slug": "evaluation-004",
+      "fen": "8/2p5/p1n5/1pP1p2k/1P1p4/P2P3q/5P2/R4KR1 w - - 0 35",
+      "side": "white",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-05",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1PN2/P1PN1PPP/R2Q1RK1 w - - 0 11",
-      "line_uci": "f1e1 h7h6 d2b3",
-      "line_san": ["Rfe1", "h6", "Nb3"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Rfe1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Ладья занимает полуоткрытую линию, короли в безопасности. Небольшие различия в активности не дают решающего перевеса.",
-      "factors_json": ["Безопасность короля", "Активность ладей", "Координация"]
+      "slug": "evaluation-005",
+      "fen": "8/p6p/6p1/1P2p3/Pk2K3/5P2/6PP/8 b - - 5 34",
+      "side": "black",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-06",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1PN2/P1P2PPP/R2QNRK1 w - - 0 11",
-      "line_uci": "e1d3 a5d8 f4g5",
-      "line_san": ["Nd3", "Qd8", "Bg5"],
-      "best_move_uci": "e1d3",
-      "best_move_san": "Nd3",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Конь перегруппировывается на d3, а белые сохраняют гибкую структуру. Позиция остаётся в диапазоне небольшого перевеса.",
-      "factors_json": ["Манёвренность", "Пешечная структура", "Активность фигур"]
+      "slug": "evaluation-006",
+      "fen": "r2q1rk1/pbpn1p1n/1p1bp2Q/8/8/1B1P1NN1/PPP2PPP/R3K2R w KQ - 1 13",
+      "side": "white",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-07",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1P3/P1P1NPPP/R2Q1RK1 w - - 0 11",
-      "line_uci": "e2g3 a5d8 f1e1",
-      "line_san": ["Ng3", "Qd8", "Re1"],
-      "best_move_uci": "e2g3",
-      "best_move_san": "Ng3",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Конь идёт на g3, усиливая контроль над f5 и h5. Равный материал и спокойная пешечная структура.",
-      "factors_json": ["Контроль полей", "Безопасность короля", "Манёвренность"]
+      "slug": "evaluation-007",
+      "fen": "8/8/p7/6p1/P1P5/8/5K1k/8 b - - 0 50",
+      "side": "black",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-08",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1P3/P1P2PPP/R2QNRK1 w - - 0 11",
-      "line_uci": "f1e1 a5d8 e1g2",
-      "line_san": ["Re1", "Qd8", "Ng2"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Re1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Сначала улучшается ладья, затем конь выбирает новый маршрут. Нет тактического перелома.",
-      "factors_json": ["Координация", "Активность ладей", "План"]
+      "slug": "evaluation-008",
+      "fen": "8/p5pk/1p3b1p/3r3P/6P1/3nBN2/P4PK1/3R4 b - - 4 30",
+      "side": "black",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-09",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1P3/P1P1NPPP/R2Q1RK1 w - - 0 11",
-      "line_uci": "f1e1 a5d8 f4g5",
-      "line_san": ["Re1", "Qd8", "Bg5"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Re1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Ладья на e1 и слон на g5 поддерживают давление без материальных затрат. Позиция динамически равна.",
-      "factors_json": ["Активность фигур", "Инициатива", "Безопасность короля"]
+      "slug": "evaluation-009",
+      "fen": "r3r3/1p1n2pk/2p1p2p/2P5/1p2R3/P2Q1N1P/5PP1/q5K1 w - - 0 25",
+      "side": "white",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-10",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1P3/P1P1NPPP/1R1Q1RK1 w - - 0 11",
-      "line_uci": "f1e1 a5d8 f4g5",
-      "line_san": ["Re1", "Qd8", "Bg5"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Re1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Ладья b1 уже заняла открытую линию, поэтому белые завершают развитие второй ладьи. Небольшой позиционный перевес.",
-      "factors_json": ["Открытые линии", "Координация", "Инициатива"]
+      "slug": "evaluation-010",
+      "fen": "r3kb1r/p4ppp/b3p3/2pq4/3Q4/4BN2/PPP2PPP/R3K2R w KQkq - 0 12",
+      "side": "white",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-11",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1P3/P1P1NPPP/1R1Q1RK1 w - - 0 11",
-      "line_uci": "f1e1 h7h6 f4g5",
-      "line_san": ["Re1", "h6", "Bg5"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Re1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Белые усиливают ладью и сохраняют обе пешечные цепи. Оценка остаётся в пределах обычного дебютного равенства.",
-      "factors_json": ["Пешечная структура", "Активность ладей", "Безопасность короля"]
+      "slug": "evaluation-011",
+      "fen": "r1b3rk/2q2p2/1n2p2n/p2pP1NP/P1pP1QP1/1pP5/1P3PB1/R3R1K1 w - - 5 27",
+      "side": "white",
+      "factors_json": [
+        "Материал",
+        "Безопасность короля",
+        "Активность фигур"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     },
     {
-      "slug": "eval-12",
-      "fen": "2r2rk1/pp1b1ppp/2n1pn2/q2p4/3P1B2/2P1PN2/P1P2PPP/R2Q1RK1 w - - 0 11",
-      "line_uci": "f1e1 h7h6 d4c5",
-      "line_san": ["Re1", "h6", "dxc5"],
-      "best_move_uci": "f1e1",
-      "best_move_san": "Re1",
-      "correct_evaluation": 0,
-      "min_cp": -20,
-      "max_cp": 50,
-      "explanation": "Белые не торопятся с разменом на c5: сначала ладья занимает e1. Позиция остаётся примерно равной.",
-      "factors_json": ["Выбор момента размена", "Активность ладей", "Инициатива"]
+      "slug": "evaluation-012",
+      "fen": "5rk1/p4p1p/4p1p1/5nq1/8/5QPP/5PK1/1R1R4 b - - 7 35",
+      "side": "black",
+      "factors_json": [
+        "Пешечная структура",
+        "Качество разменов",
+        "Инициатива"
+      ],
+      "explanation": "Сопоставьте материал, безопасность королей, активность и пешечную структуру.",
+      "source": "starter"
     }
   ]
 }
