@@ -830,3 +830,4 @@ input::file-selector-button {
   min-width: 0;
   border-top: none;
 }
+.tension-layer{position:absolute;inset:0;pointer-events:none}.tension-layer small{position:absolute;background:#132317e8;color:white;z-index:4;font-size:clamp(8px,1vw,12px);padding:0 2px}

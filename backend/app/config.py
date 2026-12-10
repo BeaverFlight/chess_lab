@@ -28,6 +28,10 @@ class Settings(BaseModel):
     quick_depth: int = Field(10, ge=1, le=24)
     deep_depth: int = Field(16, ge=2, le=32)
     workers: int = Field(1, ge=1, le=4)
+    threads: int = Field(1, ge=1, le=8)
+    hash_mb: int = Field(64, ge=16, le=1024)
+    multipv: int = Field(3, ge=1, le=5)
+    quarantine_days: int = Field(5, ge=0, le=365)
 
 
 def settings() -> Settings:

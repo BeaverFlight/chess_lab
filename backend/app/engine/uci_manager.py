@@ -27,16 +27,17 @@ class UciEngine:
 
     @classmethod
     @asynccontextmanager
-    async def open(cls, path):
+    async def open(cls, path, threads=1, hash_mb=64):
         resolved = shutil.which(path) or path
         try:
             transport, protocol = await asyncio.wait_for(chess.engine.popen_uci(resolved), 15)
         except (OSError, TimeoutError, chess.engine.EngineError) as exc:
             raise ValueError("Не удалось запустить UCI-движок. Проверьте путь в настройках.") from exc
         try:
+            await protocol.configure({k:v for k,v in {"Threads":threads,"Hash":hash_mb}.items() if k in protocol.options})
             stat = Path(resolved).stat()
             identity = json.dumps(
-                [protocol.id, str(Path(resolved).resolve()), stat.st_size, stat.st_mtime_ns],
+                [protocol.id, str(Path(resolved).resolve()), stat.st_size, stat.st_mtime_ns, threads, hash_mb],
                 sort_keys=True,
             )
             yield cls(protocol, identity)
@@ -48,7 +49,7 @@ class UciEngine:
             finally:
                 transport.close()
 
-    async def evaluate(self, board, depth):
+    async def evaluate(self, board, depth, multipv=1):
         if board.is_game_over():
             outcome = board.outcome()
             sign = 0 if outcome.winner is None else (1 if outcome.winner else -1)
@@ -56,23 +57,61 @@ class UciEngine:
                 "cp": sign * 100000,
                 "mate": 0 if board.is_checkmate() else None,
                 "depth": depth,
-                "pv": [],
+                "pv": [], "top_lines": [],
                 "san": "",
             }
-        info = await self.protocol.analyse(board, chess.engine.Limit(depth=depth))
-        return pack(board, info)
+        infos = await self.protocol.analyse(board, chess.engine.Limit(depth=depth), multipv=multipv)
+        lines = [pack(board, info) for info in infos]
+        return {**lines[0], "top_lines": lines}
 
 
 class LiveEngine:
     def __init__(self):
         self.lock = asyncio.Lock()
+        self.context = self.engine = self.key = self.analysis = None
+        self.generation = 0
 
-    async def stream(self, board, config, depth):
-        async with self.lock, UciEngine.open(config.engine_path) as engine:
+    async def close(self):
+        if self.analysis:
+            self.analysis.stop()
+            self.analysis = None
+        if self.context:
+            await self.context.__aexit__(None, None, None)
+            self.context = self.engine = None
+
+    async def stream(self, board, config, depth, show_threat=False):
+        key = (config.engine_path, config.threads, config.hash_mb)
+        async with self.lock:
+            self.generation += 1
+            generation = self.generation
+            if self.analysis:
+                self.analysis.stop()
+            if self.engine is None or self.key != key or self.engine.protocol.returncode.done():
+                await self.close()
+                context = UciEngine.open(*key)
+                self.engine = await context.__aenter__()
+                self.context, self.key = context, key
+            engine = self.engine
             if board.is_game_over():
                 yield await engine.evaluate(board, depth)
                 return
-            with await engine.protocol.analysis(board, chess.engine.Limit(depth=depth)) as analysis:
-                async for info in analysis:
-                    if "score" in info and "pv" in info:
-                        yield pack(board, info)
+            threat = None
+            if show_threat and not board.is_check():
+                passed = board.copy()
+                passed.push(chess.Move.null())
+                value = await engine.evaluate(passed, min(8, depth))
+                threat = next(iter(value["pv"]), None)
+            analysis = await engine.protocol.analysis(board, chess.engine.Limit(depth=depth), multipv=config.multipv)
+            self.analysis = analysis
+        try:
+            async for info in analysis:
+                if generation != self.generation:
+                    break
+                if "pv" in info and "score" in info:
+                    lines = [pack(board, line) for line in analysis.multipv if line.get("pv") and "score" in line]
+                    if lines:
+                        yield {**lines[0], "top_lines": lines, "threat_move": threat}
+        finally:
+            analysis.stop()
+            if self.analysis is analysis:
+                self.analysis = None

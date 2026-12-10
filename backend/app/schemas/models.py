@@ -18,6 +18,8 @@ class Sync(Model):
 
 
 class Batch(Model):
+    only_unreviewed: bool = True
+    resume_id: int | None = None
     ids: list[int] = Field(default_factory=list)
 
 

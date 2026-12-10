@@ -1,5 +1,6 @@
 export type Side = 'white' | 'black'
 export interface Settings {
+  threads:number; hash_mb:number; multipv:number; quarantine_days:number
   username: string
   engine_path: string
   workers: number
@@ -25,6 +26,7 @@ export interface Branch {
   children: Branch[]
 }
 export interface Move {
+  cp_before:number|null; strict_accuracy:number|null; cpl_loss:number|null; is_top1:number; is_competitive:number; allowed_motifs:string[]; missed_motifs:string[]; user_comment:string; psych_tags:string[]
   ply: number
   san: string
   uci: string
@@ -43,6 +45,7 @@ export interface Move {
 }
 export interface FullGame extends Game {
   pgn: string
+  scores:Record<Side,Scores>
   start_fen: string
   moves: Move[]
   tree: Branch
@@ -97,7 +100,9 @@ export interface Job {
   done: number
   errors: string[]
 }
+export interface Scores {combat_accuracy:number|null;strict_accuracy:number|null;finishing_accuracy:number|null;practical_accuracy:number|null;acpl:number|null;top1_rate:number|null}
 export interface Live {
+  threat_move?:string;top_lines?:{san:string;cp:number;mate:number|null}[]
   cp: number
   mate: number | null
   san: string

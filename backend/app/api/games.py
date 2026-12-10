@@ -2,6 +2,7 @@ import json
 
 from fastapi import APIRouter, Query
 
+from app.engine.scores import summary
 from app.db.database import required, rows
 from app.schemas.models import ImportPGN, Sync
 from app.services.chesscom_sync import sync
@@ -38,11 +39,11 @@ async def synchronize(body: Sync):
 def game(game_id: int):
     result = required("SELECT * FROM games WHERE id=?", (game_id,))
     moves = rows(
-        """SELECT m.*,r.cp,r.mate,r.best,r.pv,r.loss,r.accuracy,r.label,r.motifs FROM moves m
+        """SELECT m.*,r.* FROM moves m
         LEFT JOIN reviews r USING(game_id,ply) WHERE game_id=? ORDER BY ply""",
         (game_id,),
     )
     for m in moves:
-        m["pv"] = json.loads(m["pv"] or "[]")
-        m["motifs"] = json.loads(m["motifs"] or "[]")
-    return {**result, "moves": moves, "tree": tree(read_chapter(result["pgn"]))}
+        for key in ("pv","motifs","top_lines","allowed_motifs","missed_motifs","refutation_pv","psych_tags"):
+            m[key] = json.loads(m[key] or "[]")
+    return {**result, "moves": moves, "scores": {side:summary([m for m in moves if m["side"]==side]) for side in ("white","black")}, "tree": tree(read_chapter(result["pgn"]))}

@@ -20,12 +20,14 @@ export function EvalBar({ cp }: { cp: number | null }) {
 export function EnginePanel({
   fen,
   depth,
-  onEval,
+  onEval, startFen, history,
 }: {
   fen: string
   depth: number
+  startFen:string;history:string
   onEval: (v: Live | null) => void
 }) {
+  const [threat,setThreat]=useState(false)
   const [enabled, setEnabled] = useState(false)
   const [info, setInfo] = useState<Live | null>(null)
   const [error, setError] = useState('')
@@ -35,7 +37,7 @@ export function EnginePanel({
     onEval(null)
     if (!enabled) return
     const stream = new EventSource(
-      '/api/engine/live?' + new URLSearchParams({ fen, depth: String(depth) }),
+      '/api/engine/live?' + new URLSearchParams({ fen,start_fen:startFen,moves:history,show_threat:String(threat), depth: String(depth) }),
     )
     stream.onmessage = (e) => {
       const value = JSON.parse(e.data)
@@ -53,7 +55,7 @@ export function EnginePanel({
       stream.close()
     }
     return () => stream.close()
-  }, [fen, depth, enabled, onEval])
+  }, [fen, depth, enabled, onEval,startFen,history,threat])
   return (
     <section className="panel engine">
       <div className="spread">
@@ -70,12 +72,12 @@ export function EnginePanel({
           <i />
         </button>
       </div>
-      <Notice text={error} />
+      <label><input type="checkbox" checked={threat} onChange={e=>setThreat(e.target.checked)}/> Радар угроз</label><Notice text={error} />
       {info ? (
         <>
           <b className="mint">{score(info.cp, info.mate)}</b>{' '}
           <small>Глубина {info.depth}</small>
-          <p className="notation">{info.san}</p>
+          {info.top_lines?.map((line,i)=><p key={i} className="notation">{score(line.cp,line.mate)} · {line.san}</p>)}
         </>
       ) : (
         <small>{enabled ? 'Ожидание оценки…' : 'Живая оценка выключена'}</small>

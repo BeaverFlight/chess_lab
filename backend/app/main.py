@@ -22,6 +22,7 @@ async def lifespan(app):
     app.state.live = LiveEngine()
     yield
     await app.state.batch.close()
+    await app.state.live.close()
 
 
 app = FastAPI(title="ChessLab", lifespan=lifespan)
@@ -29,7 +30,7 @@ origins = [f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for po
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "PATCH"],
     allow_headers=["Content-Type"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])

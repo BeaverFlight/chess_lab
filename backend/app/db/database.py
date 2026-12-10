@@ -21,13 +21,19 @@ def migrate():
     with db() as conn:
         conn.execute("PRAGMA journal_mode=WAL")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 2:
+        if version > 3:
             raise RuntimeError("Требуется более новая версия ChessLab")
+        directory = Path(__file__).parent
+        conn.execute("BEGIN IMMEDIATE")
         if version == 0:
-            conn.executescript(Path(__file__).with_name("schema.sql").read_text("utf-8"))
-        elif version == 1:
-            conn.execute("ALTER TABLE studies ADD COLUMN book TEXT NOT NULL DEFAULT ''")
-            conn.execute("PRAGMA user_version=2")
+            script = (directory / "schema.sql").read_text("utf-8")
+        else:
+            if version == 1:
+                conn.execute("ALTER TABLE studies ADD COLUMN book TEXT NOT NULL DEFAULT ''")
+            script = (directory / "v3.sql").read_text("utf-8") if version < 3 else ""
+        for statement in script.split(";"):
+            if statement.strip():
+                conn.execute(statement)
         conn.execute("UPDATE jobs SET status='interrupted' WHERE status='running'")
 
 

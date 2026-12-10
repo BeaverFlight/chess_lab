@@ -26,12 +26,14 @@ def stream(iterator):
 
 
 @router.get("/live")
-async def live(request: Request, fen: str, depth: int = Query(16, ge=1, le=32)):
-    board = chess.Board(valid_fen(fen))
+async def live(request: Request, fen: str = chess.STARTING_FEN, start_fen: str | None = None, moves: str = "", show_threat: bool = False, depth: int = Query(16, ge=1, le=32)):
+    board = chess.Board(valid_fen(start_fen or fen))
+    for uci in moves.split():
+        board.push_uci(uci)
 
     async def feed():
         try:
-            async for update in request.app.state.live.stream(board, settings(), depth):
+            async for update in request.app.state.live.stream(board, settings(), depth, show_threat):
                 yield event(update)
         except (ValueError, OSError, chess.engine.EngineError) as exc:
             yield event({"error": str(exc)})
@@ -42,7 +44,7 @@ async def live(request: Request, fen: str, depth: int = Query(16, ge=1, le=32)):
 
 @router.post("/jobs")
 async def start(body: Batch, request: Request):
-    return request.app.state.batch.start(body.ids, settings())
+    return request.app.state.batch.start(body.ids, settings(), body.only_unreviewed, body.resume_id)
 
 
 @router.get("/jobs/latest")
@@ -64,3 +66,15 @@ async def progress(job_id: int):
             await asyncio.sleep(0.4)
 
     return stream(feed())
+
+@router.get("/tension")
+def tension(fen: str):
+    board = chess.Board(valid_fen(fen))
+    result = []
+    for square in chess.SQUARES:
+        piece = board.piece_at(square)
+        white, black = ([chess.square_name(s) for s in board.attackers(color,square)] for color in chess.COLORS)
+        if (white and black) or (piece and (black if piece.color else white)):
+            result.append(dict(square=chess.square_name(square), white=len(white), black=len(black),
+                               white_attackers=white, black_attackers=black))
+    return result

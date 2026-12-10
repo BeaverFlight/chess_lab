@@ -117,7 +117,7 @@ def store_game(conn, game, metadata):
     )
     if cur.rowcount:
         conn.executemany(
-            "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?)", [(cur.lastrowid, *m) for m in moves]
+            "INSERT INTO moves(game_id,ply,side,san,uci,fen,piece,phase,clock,spent) VALUES(?,?,?,?,?,?,?,?,?,?)", [(cur.lastrowid, *m) for m in moves]
         )
     return cur.rowcount
 

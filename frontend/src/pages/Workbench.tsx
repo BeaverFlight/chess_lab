@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { api, download, message, useData } from '../api/client'
 import { Branch, Chapter, FullGame, Live, Settings, Side } from '../types'
+import {ScoreGrid} from '../components/ScoreGrid'
 import { ChessBoard } from '../components/ChessBoard'
 import { EnginePanel, EvalBar, score } from '../components/EnginePanel'
 import { Batch } from '../components/Batch'
@@ -275,7 +276,7 @@ function Workbench({
               onMove={move}
               last={node.uci}
               tension={tension}
-              hint={live?.pv[0]}
+              hint={live?.pv[0]} threat={live?.threat_move}
             />
           </div>
           <div className="board-caption">
@@ -384,12 +385,13 @@ function Workbench({
                   <span className="notation">{bestLine}</span>
                 </p>
               )}
-              <small>{annotation.motifs.join(' · ')}</small>
+              <small>{annotation.strict_accuracy!=null&&("Объективная "+annotation.strict_accuracy.toFixed(1)+"% · Потеря "+annotation.cpl_loss+" сп · ")}{annotation.motifs.join(' · ')}</small>
             </section>
           )}
         </div>
         <aside className="stack">
-          <EnginePanel
+          {game?.reviewed===1&&<ScoreGrid scores={game.scores[book.side]} title={book.side==="white"?"Точность белых":"Точность чёрных"}/>}
+          <EnginePanel startFen={book.fen} history={pos.history({verbose:true}).map(m=>m.lan).join(" ")}
             fen={fen}
             depth={config.data?.deep_depth ?? 16}
             onEval={setLive}
