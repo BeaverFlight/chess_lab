@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { api, download, message, useData } from '../api/client'
 import { Branch, Chapter, FullGame, Live, Settings, Side } from '../types'
+import {BlindNote} from '../components/BlindNote'
 import {ScoreGrid} from '../components/ScoreGrid'
 import { ChessBoard } from '../components/ChessBoard'
 import { EnginePanel, EvalBar, score } from '../components/EnginePanel'
@@ -137,6 +138,7 @@ function Workbench({
     [notice, setNotice] = useState(''),
     [saving, setSaving] = useState(false),
     [dirty, setDirty] = useState(false)
+  const [blind,setBlind]=useState(false)
   const [drill, setDrill] = useState(false)
   const config = useData<Settings>('/settings')
   const { game: pos, node } = useMemo(
@@ -248,6 +250,7 @@ function Workbench({
           </button>
         }
       />
+      {game&&<div className="toolbar drill-toggle"><label><input type="checkbox" checked={blind} onChange={e=>{if(!e.target.checked&&!game.moves.some(m=>m.user_comment||m.psych_tags.length)){setNotice('Сохраните заметку или тег хотя бы к одному ходу');return}setBlind(e.target.checked);setLive(null)}}/> Слепой разбор</label><button onClick={async()=>{try{const r=await api<{id:number}>('/sparring/replay?'+new URLSearchParams({game_id:String(game.id),ply:String(path.length),side:book.side}),'POST');go('sparring/'+r.id)}catch(e){setNotice(message(e))}}} disabled={!main||pos.isGameOver()}>Переиграть с ботом отсюда</button></div>}
       {book.kind === 'repertoire' && (
         <div className="toolbar drill-toggle">
           <button aria-pressed={drill} onClick={() => setDrill(!drill)}>
@@ -269,14 +272,14 @@ function Workbench({
               : game?.white || 'Белые'}
           </div>
           <div className="board-with-eval">
-            <EvalBar cp={live?.cp ?? annotation?.cp ?? null} />
+            {!blind&&<EvalBar cp={live?.cp ?? annotation?.cp ?? null} />}
             <ChessBoard
               fen={fen}
               side={side}
               onMove={move}
               last={node.uci}
-              tension={tension}
-              hint={live?.pv[0]} threat={live?.threat_move}
+              tension={!blind&&tension}
+              hint={blind?undefined:live?.pv[0]} threat={blind?undefined:live?.threat_move}
             />
           </div>
           <div className="board-caption">
@@ -348,7 +351,7 @@ function Workbench({
               <ChevronLast />
             </button>
           </div>
-          {game?.reviewed === 1 && (
+          {!blind&&game?.reviewed === 1 && (
             <Suspense fallback={null}>
               <EvaluationChart
                 moves={game.moves}
@@ -357,7 +360,7 @@ function Workbench({
               />
             </Suspense>
           )}
-          {annotation && (
+          {!blind&&annotation && (
             <section className="panel">
               <div className="spread">
                 <h3>
@@ -390,16 +393,17 @@ function Workbench({
           )}
         </div>
         <aside className="stack">
-          {game?.reviewed===1&&<ScoreGrid scores={game.scores[book.side]} title={book.side==="white"?"Точность белых":"Точность чёрных"}/>}
-          <EnginePanel startFen={book.fen} history={pos.history({verbose:true}).map(m=>m.lan).join(" ")}
+          {game&&annotation&&onReview&&<BlindNote key={annotation.ply} id={game.id} move={annotation} saved={onReview}/>}
+          {!blind&&game?.reviewed===1&&<ScoreGrid scores={game.scores[book.side]} title={book.side==="white"?"Точность белых":"Точность чёрных"}/>}
+          {!blind&&<EnginePanel startFen={book.fen} history={pos.history({verbose:true}).map(m=>m.lan).join(" ")}
             fen={fen}
             depth={config.data?.deep_depth ?? 16}
             onEval={setLive}
-          />
+          />}
           <section className="panel">
             <h2>Дерево вариантов</h2>
             <MoveTree root={root} path={path} choose={setPath} start={offset} />
-            {game && onReview && (
+            {!blind&&game && onReview && (
               <>
                 <Batch ids={[game.id]} onDone={onReview} />
                 {game.reviewed > 0 && (
@@ -408,7 +412,7 @@ function Workbench({
                       const m = game.moves.find(
                         (m) =>
                           m.ply > path.length &&
-                          ['Ошибка', 'Зевок'].includes(m.label || ''),
+                          ['Ошибка', 'Зевок','Упущенный мат','Нечёткое добивание'].includes(m.label || ''),
                       )
                       if (m) setPath(Array(m.ply).fill(0))
                       else setNotice('Дальше ошибок и зевков нет')

@@ -9,7 +9,7 @@ from fastapi.responses import PlainTextResponse
 
 from app.config import Settings, save_settings, settings
 from app.db.database import rows
-from app.schemas.models import Attempt, Chapter, CoachPrescription, EditedChapter
+from app.schemas.models import Attempt, Chapter, CoachPrescription, EditedChapter, WoodSet
 from app.services import ai_bridge, analytics, puzzles, repertoire
 
 router = APIRouter()
@@ -89,13 +89,21 @@ def personal(theme:str="",selection:dict=Depends(filters)):
 
 
 @router.get("/puzzles/next")
-def puzzle(source: str = ""):
-    return puzzles.next_puzzle(source)
+def puzzle(source:str="",theme:str="",min_rating:int|None=None,max_rating:int|None=None,ignore_quarantine:bool=False,set_id:int|None=None):
+    return puzzles.next_puzzle(source,theme,min_rating,max_rating,ignore_quarantine,set_id)
+
+@router.get("/puzzles/sets")
+def sets():
+    return rows("SELECT id,name,round,cursor,round_seconds,last_seconds,json_array_length(puzzle_ids) AS size FROM woodpecker_sets ORDER BY id DESC")
+
+@router.post("/puzzles/sets")
+def create_set(body:WoodSet):
+    return puzzles.create_set(body)
 
 
 @router.post("/puzzles/{puzzle_id}/attempt")
 def attempt(puzzle_id: int, body: Attempt):
-    return puzzles.attempt(puzzle_id, body.moves)
+    return puzzles.attempt(puzzle_id, body.moves,body.ignore_quarantine,body.set_id,body.round)
 
 
 @router.get("/coach/dossier", response_class=PlainTextResponse)

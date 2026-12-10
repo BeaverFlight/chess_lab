@@ -40,4 +40,5 @@ def test_native_stockfish(client):
     report = client.get("/api/analytics?min_moves=0").json()
     assert report["moves"] == 2 and report["accuracy"] < 100
     assert client.post("/api/puzzles/personal").json()["added"] >= 1
-    assert client.get("/api/puzzles/next?source=personal").json()["game_id"] == 1
+    assert client.get("/api/puzzles/next?source=personal").json() is None
+    assert client.get("/api/puzzles/next?source=personal&ignore_quarantine=true").json()["game_id"] == 1

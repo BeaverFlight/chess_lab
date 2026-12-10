@@ -31,6 +31,9 @@ class Chapter(ImportPGN):
 
 
 class Attempt(Model):
+    ignore_quarantine:bool=False
+    set_id:int|None=None
+    round:int|None=None
     moves: list[str] = Field(min_length=1)
 
 
@@ -66,3 +69,23 @@ class Branch(Model):
 
 class EditedChapter(Chapter):
     tree: Branch | None = None
+
+PsychTag = Literal["Туннельное зрение","Цейтнот","Автопилот","Не посчитал защиты","Нет плана","Плохой размен","Тильт"]
+
+class MoveNote(Model):
+    user_comment:str=Field("",max_length=8000)
+    psych_tags:list[PsychTag]=Field(default_factory=list)
+
+class WoodSet(Model):
+    name:str=Field(min_length=1,max_length=180)
+    count:int=Field(20,ge=1,le=500)
+    source:str=""
+    theme:str=""
+    min_rating:int|None=None
+    max_rating:int|None=None
+    ignore_quarantine:bool=False
+
+class SparMove(Model):
+    run_id:str
+    ply:int=Field(ge=0)
+    move:str

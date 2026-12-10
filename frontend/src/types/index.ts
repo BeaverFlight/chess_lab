@@ -115,6 +115,7 @@ export interface Live {
   pv: string[]
 }
 export interface Puzzle {
+  round?:number;cursor?:number;size?:number;prompt?:string
   id: number
   fen: string
   themes: string
@@ -123,6 +124,7 @@ export interface Puzzle {
   game_id: number | null
 }
 export interface Answer {
+  played_uci?:string;refutation_pv:string[];explanation?:string
   correct: boolean
   reply: string | null
   finished: boolean

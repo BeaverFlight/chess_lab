@@ -47,3 +47,15 @@ def game(game_id: int):
         for key in ("pv","motifs","top_lines","allowed_motifs","missed_motifs","refutation_pv","psych_tags"):
             m[key] = json.loads(m[key] or "[]")
     return {**result, "moves": moves, "scores": {side:summary([m for m in moves if m["side"]==side]) for side in ("white","black")}, "tree": tree(read_chapter(result["pgn"]))}
+
+
+from app.schemas.models import MoveNote
+from app.db.database import db
+
+@router.patch("/{game_id}/moves/{ply}/note")
+def note(game_id:int,ply:int,body:MoveNote):
+    with db() as conn:
+        if not conn.execute("UPDATE moves SET user_comment=?,psych_tags=? WHERE game_id=? AND ply=?",
+                 (body.user_comment,json.dumps(list(dict.fromkeys(body.psych_tags))),game_id,ply)).rowcount:
+            raise KeyError("Ход не найден")
+    return body

@@ -41,6 +41,8 @@ def migrate():
                 headers=chess.pgn.read_headers(io.StringIO(row["pgn"])) or {}
                 ratings=[int(headers[k]) if headers.get(k,"").isdigit() else None for k in ("WhiteElo","BlackElo")]
                 conn.execute("UPDATE games SET white_elo=?,black_elo=?,termination=? WHERE id=?",(*ratings,headers.get("Termination",""),row["id"]))
+        from app.services.sparring import seed
+        seed(conn)
         conn.execute("UPDATE jobs SET status='interrupted' WHERE status='running'")
 
 
