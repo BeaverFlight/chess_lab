@@ -6,7 +6,8 @@ import math
 import chess
 
 from app.db.database import db, one, required, rows
-from app.engine.motif_detector import causes, detect
+from app.engine.motif_detector import causes, critical_gap_cp, detect
+from app.services.game_metrics import derived_game
 
 
 def win_percent(cp):
@@ -142,22 +143,23 @@ async def review(game_id, engine, config, progress=None):
     for row in moves:
         move = chess.Move.from_uci(row["uci"])
         update(ply=row["ply"], san=board.san(move))
-        before = await search(board, config.quick_depth, 1, "quick_before")
+        before = await search(board, config.quick_depth, 2, "quick_before")
+        legal_count = board.legal_moves.count()
         motifs = detect(board, move)
         white = board.turn
         board.push(move)
-        after = await search(board, config.quick_depth, 1, "quick_after")
+        after = await search(board, config.quick_depth, 2, "quick_after")
         first = grade(before, after, white, move.uci())
         if (
             first["loss"] >= 5
-            or first["cpl_loss"] >= 70
-            or row["user_comment"]
-            or row["psych_tags"] != "[]"
+            or first["cpl_loss"] >= 80
+            or before["mate"] is not None
+            or after["mate"] is not None
         ):
             board.pop()
-            deep_before = await search(board, config.deep_depth, config.multipv, "deep_before")
+            deep_before = await search(board, config.deep_depth, 3, "deep_before")
             board.push(move)
-            deep_after = await search(board, config.deep_depth, config.multipv, "deep_after")
+            deep_after = await search(board, config.deep_depth, 3, "deep_after")
             # A timed-out refinement must not replace a deeper first-pass score.
             if (deep_before["depth"] >= before["depth"] and
                     deep_after["depth"] >= after["depth"]):
@@ -165,7 +167,13 @@ async def review(game_id, engine, config, progress=None):
         update(phase="classify")
         result = grade(before, after, white, move.uci())
         board.pop()
-        allowed, missed, bad = causes(board, move, before, after, result)
+        allowed, missed, bad = causes(
+            board,
+            move,
+            before,
+            after,
+            {**result, "critical_gap_cp": critical_gap_cp(before, legal_count) or 0},
+        )
         board.push(move)
         output.append(
             dict(
@@ -182,6 +190,7 @@ async def review(game_id, engine, config, progress=None):
                 pv=json.dumps(before["pv"]),
                 refutation_pv=json.dumps(after["pv"]),
                 top_lines=json.dumps(before["top_lines"]),
+                critical_gap_cp=critical_gap_cp(before, legal_count),
                 motifs=json.dumps(motifs),
                 **result,
             )
@@ -194,12 +203,5 @@ async def review(game_id, engine, config, progress=None):
             f"INSERT OR REPLACE INTO reviews({','.join(columns)}) VALUES({','.join(':' + c for c in columns)})",
             output,
         )
-        percentages = [win_percent(r[k]) for r in output for k in ("cp_before", "cp")]
-        peak, low = max(percentages), min(percentages)
-        blown = (peak >= 80 and game["result"] in ("0-1", "1/2-1/2")) or (
-            low <= 20 and game["result"] in ("1-0", "1/2-1/2")
-        )
-        conn.execute(
-            "UPDATE games SET reviewed=1,peak_win_pct=?,min_win_pct=?,blown_win=? WHERE id=?",
-            (peak, low, blown, game_id),
-        )
+        conn.execute("UPDATE games SET reviewed=1 WHERE id=?", (game_id,))
+        derived_game(conn, game_id, config.username)

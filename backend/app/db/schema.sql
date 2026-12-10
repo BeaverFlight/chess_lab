@@ -11,7 +11,11 @@ CREATE TABLE IF NOT EXISTS games (
  id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE, url TEXT, white TEXT NOT NULL,
  black TEXT NOT NULL, result TEXT NOT NULL, played TEXT NOT NULL, opening TEXT NOT NULL,
  eco TEXT NOT NULL, control TEXT NOT NULL, category TEXT NOT NULL, start_fen TEXT NOT NULL,
- pgn TEXT NOT NULL, reviewed INTEGER NOT NULL DEFAULT 0
+ pgn TEXT NOT NULL, reviewed INTEGER NOT NULL DEFAULT 0,
+ pawn_structure TEXT NOT NULL DEFAULT '', user_castled_ply INTEGER,
+ castling_type TEXT NOT NULL DEFAULT 'none', opposite_castling INTEGER NOT NULL DEFAULT 0,
+ game_volatility REAL, game_character TEXT NOT NULL DEFAULT '', sharpness REAL,
+ elo_diff INTEGER, loss_autopsy_category TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS game_url ON games(url) WHERE url IS NOT NULL;
 CREATE TABLE IF NOT EXISTS moves (
@@ -36,7 +40,7 @@ CREATE TABLE IF NOT EXISTS reviews (
  refutation_pv TEXT NOT NULL DEFAULT '[]',
  game_id INTEGER NOT NULL, ply INTEGER NOT NULL, cp INTEGER, mate INTEGER, best TEXT,
  pv TEXT NOT NULL, loss REAL NOT NULL, accuracy REAL NOT NULL, label TEXT NOT NULL,
- motifs TEXT NOT NULL, PRIMARY KEY(game_id,ply),
+ motifs TEXT NOT NULL, critical_gap_cp INTEGER, PRIMARY KEY(game_id,ply),
  FOREIGN KEY(game_id,ply) REFERENCES moves ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS eval_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL);

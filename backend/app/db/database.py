@@ -17,12 +17,20 @@ def db(filename="chesslab.sqlite3"):
         connection.close()
 
 
+@contextmanager
+def library_db():
+    """Isolated content-library connection; never attaches the personal DB."""
+    with db("library.sqlite3") as connection:
+        connection.execute("PRAGMA journal_mode=WAL")
+        yield connection
+
+
 def migrate():
     with db() as conn:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 5:
+        if version > 6:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -64,13 +72,25 @@ def migrate():
             for statement in (directory / "v5.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
+        if 0 < version < 6:
+            for statement in (directory / "v6.sql").read_text("utf-8").split(";"):
+                statement = statement.strip()
+                if not statement:
+                    continue
+                parts = statement.split()
+                if len(parts) >= 6 and parts[0].upper() == "ALTER" and parts[3].upper() == "ADD":
+                    table, column = parts[2], parts[5]
+                    present = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+                    if column in present:
+                        continue
+                conn.execute(statement)
+        conn.execute("PRAGMA user_version=6")
         from app.services.sparring import seed
 
         seed(conn)
         conn.execute("UPDATE jobs SET status='interrupted' WHERE status='running'")
 
-    with db("library.sqlite3") as library:
-        library.execute("PRAGMA journal_mode=WAL")
+    with library_db() as library:
         library.execute("BEGIN IMMEDIATE")
         version = library.execute("PRAGMA user_version").fetchone()[0]
         if version > 1:
