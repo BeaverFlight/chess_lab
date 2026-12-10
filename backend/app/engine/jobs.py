@@ -80,7 +80,7 @@ class BatchQueue:
         selected_set = set(selected)
         self.telemetry = {
             "settings": {
-                **config.model_dump(exclude={"username", "quarantine_days"}),
+                **config.model_dump(exclude={"username", "quarantine_days", "llm_api_key"}),
                 "requested_threads": config.threads, "requested_workers": config.workers,
                 "threads": threads, "workers": workers, "cpu_budget": budget,
                 "quick_multipv": 2,
@@ -90,7 +90,8 @@ class BatchQueue:
             "total_plies": sum(r["n"] for r in rows("SELECT game_id,count(*) AS n FROM moves GROUP BY game_id")
                                if r["game_id"] in selected_set),
             "saved_plies": 0, "truncated_searches": 0, "cache_hits": 0,
-            "cache_sources": {"local": 0, "sqlite": 0, "legacy": 0},
+            "cache_sources": {"local": 0, "sqlite": 0, "legacy": 0, "partial_local": 0, "singleflight": 0},
+            "partial_saved": 0, "retries": 0, "singleflight_waits": 0, "pv_hints": 0,
             "started": time.time(), "elapsed": 0,
             "workers": [{"id": i + 1, "phase": "starting", "phase_started": time.time()}
                         for i in range(workers)],
@@ -132,7 +133,12 @@ class BatchQueue:
                     w.pop("last_info", None)
                     w.pop("info_age", None)
                 if "search_update" in values:
-                    w.setdefault("search", {}).update(values["search_update"])
+                    info = values["search_update"]
+                    w.setdefault("search", {}).update(info)
+                    for flag, counter in (("partial_saved", "partial_saved"), ("retry", "retries"),
+                                          ("singleflight_wait", "singleflight_waits"), ("pv_hint", "pv_hints")):
+                        if info.get(flag):
+                            self.telemetry[counter] += 1
                     w["last_info"] = time.time()
                     if values["search_update"].get("source") == "cache":
                         self.telemetry["cache_hits"] += 1

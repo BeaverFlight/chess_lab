@@ -20,7 +20,47 @@ def pack(board, info):
     }
 
 
+class CompletedIteration:
+    """Capture a complete, exact, ordered MultiPV iteration from UCI info."""
+    def __init__(self, board, multipv):
+        self.board = board
+        self.count = min(multipv, board.legal_moves.count())
+        self.pending = []
+        self.depth = 0
+        self.best = None
+
+    def feed(self, info):
+        if not {"depth", "score", "pv"} <= info.keys():
+            return None
+        rank, depth = info.get("multipv", 1), info["depth"]
+        if rank == 1:
+            self.pending = []
+            self.depth = depth
+        if (depth <= 0 or depth != self.depth or rank != len(self.pending) + 1
+                or rank > self.count or info.get("upperbound") or info.get("lowerbound")
+                or not info["pv"]):
+            self.pending = []
+            return None
+        first = info["pv"][0]
+        if first not in self.board.legal_moves or any(
+            item["pv"][0] == first.uci() for item in self.pending
+        ):
+            self.pending = []
+            return None
+        self.pending.append(pack(self.board, info))
+        if len(self.pending) != self.count:
+            return None
+        lines = list(self.pending)
+        self.pending = []
+        snapshot = {**lines[0], "top_lines": lines, "snapshot_complete": True}
+        if self.best is None or depth >= self.best["depth"]:
+            self.best = snapshot
+            return snapshot
+        return None
+
+
 class UciEngine:
+    supports_iteration_callback = True
     def __init__(self, protocol, identity, runtime=None):
         self.protocol = protocol
         self.identity = identity
@@ -83,7 +123,8 @@ class UciEngine:
         result = await self.protocol.play(board, chess.engine.Limit(time=0.22), options=overrides)
         return result.move, effective
 
-    async def evaluate(self, board, depth, multipv=1, observe=None, time_limit=0):
+    async def evaluate(self, board, depth, multipv=1, observe=None, time_limit=0,
+                       on_iteration=None):
         if board.is_game_over():
             outcome = board.outcome()
             sign = 0 if outcome.winner is None else (1 if outcome.winner else -1)
@@ -94,24 +135,32 @@ class UciEngine:
                 "pv": [],
                 "top_lines": [],
                 "san": "",
+                "snapshot_complete": True,
             }
         limit = chess.engine.Limit(depth=depth, time=time_limit or None)
-        if observe is None:
-            infos = await self.protocol.analyse(board, limit, multipv=multipv)
-        else:
-            analysis = await self.protocol.analysis(board, limit, multipv=multipv)
-            with analysis:
-                async for info in analysis:
-                    if info.get("multipv", 1) == 1:
-                        observe({
-                            k: info[k] for k in
-                            ("depth", "seldepth", "nodes", "nps", "time", "hashfull")
-                            if k in info
-                        })
-                await analysis.wait()
-            infos = analysis.multipv
-        lines = [pack(board, info) for info in infos]
-        return {**lines[0], "top_lines": lines}
+        tracker = CompletedIteration(board, multipv)
+        analysis = await self.protocol.analysis(board, limit, multipv=multipv)
+        with analysis:
+            async for info in analysis:
+                snapshot = tracker.feed(info)
+                if snapshot is not None and on_iteration:
+                    on_iteration(snapshot)
+                if observe and info.get("multipv", 1) == 1:
+                    observe({
+                        k: info[k] for k in
+                        ("depth", "seldepth", "nodes", "nps", "time", "hashfull")
+                        if k in info
+                    })
+            await analysis.wait()
+        if tracker.best is not None:
+            return tracker.best
+        # A very short search might not emit even one complete iteration.
+        # Return provisional feedback, but never persist it as a usable evaluation.
+        lines = [pack(board, info) for info in analysis.multipv
+                 if "score" in info and info.get("pv")]
+        if not lines:
+            raise chess.engine.EngineError("UCI не вернул оценку позиции")
+        return {**lines[0], "top_lines": lines, "snapshot_complete": False}
 
 
 class LiveEngine:

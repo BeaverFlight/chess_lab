@@ -108,12 +108,16 @@ export function Batch({
             Успешно: {job.completed_ids?.length ?? 0}/{job.total} · Время: {Math.round(t.elapsed)} с</p>
           <p>Сохранено полуходов: {t.saved_plies ?? 0}/{t.total_plies ?? '—'} ·
             Попаданий в кэш: {t.cache_hits ?? 0} · Поисков ниже цели: {t.truncated_searches ?? 0}</p>
+          <p>Частичных сохранений: {t.partial_saved ?? 0} · Повторных поисков: {t.retries ?? 0} ·
+            Ожиданий общего поиска: {t.singleflight_waits ?? 0} · PV-подсказок: {t.pv_hints ?? 0}</p>
+          {t.cache_sources && <p>Локальный: {t.cache_sources.local ?? 0} · SQLite: {t.cache_sources.sqlite ?? 0} ·
+            Старый: {t.cache_sources.legacy ?? 0} · Общий поиск: {t.cache_sources.singleflight ?? 0} · Частичный: {t.cache_sources.partial_local ?? 0}</p>}
           {!!t.truncated_searches && <p>Часть оценок получена на меньшей глубине: учитывайте это при интерпретации статистики.</p>}
           {job.status !== 'running' && <small>Последний снимок задания, движки больше не работают в этом пакете.</small>}
           <p>План: {t.settings.workers} движков × {t.settings.threads} UCI-потоков
             ({t.settings.requested_workers} × {t.settings.requested_threads} запрошено);
             доступно логических CPU: {t.settings.cpu_budget}. Хэш: {t.settings.hash_mb} МБ на движок.</p>
-          <p>Глубина: {t.settings.quick_depth}/{t.settings.deep_depth} · MultiPV: 1/{t.settings.multipv} ·
+          <p>Глубина: {t.settings.quick_depth}/{t.settings.deep_depth} · MultiPV: {t.settings.quick_multipv ?? 2}/{t.settings.deep_multipv ?? 3} ·
             Лимит поиска: {t.settings.position_time_limit || 'без мягкого лимита'} {t.settings.position_time_limit ? 'с' : ''}.
             Настройки зафиксированы при старте.</p>
           <small>Путь к движку: {t.settings.engine_path}</small>
@@ -126,8 +130,10 @@ export function Batch({
               {!!w.total_plies && <progress max={w.total_plies} value={w.done_plies ?? 0} />}
               {w.phase.includes('_') && <p>Глубина {w.search?.depth ?? '—'}/{w.target_depth} · MultiPV {w.multipv} ·
                 Узлы {w.search?.nodes?.toLocaleString('ru-RU') ?? '—'} · NPS {w.search?.nps?.toLocaleString('ru-RU') ?? '—'} ·
-                Поиск {w.phase_elapsed ?? 0} с · {w.search?.source === 'cache' ? 'Кэш' : w.search?.source === 'terminal' ? 'Конечная позиция' : 'UCI'}</p>}
+                Поиск {w.phase_elapsed ?? 0} с · {w.search?.source === 'cache' ? 'Кэш' : w.search?.source === 'terminal' ? 'Конечная позиция' : w.search?.source === 'waiting' ? 'Ожидание общего поиска' : 'UCI'}</p>}
               {w.phase.includes('_') && (w.info_age ?? w.phase_elapsed ?? 0) > 10 && <p>Давно нет нового UCI info; это может быть длительный поиск.</p>}
+              {w.search?.completed_depth != null && <p>Завершённая итерация: {w.search.completed_depth} · Hashfull: {w.search.hashfull ?? '—'} ‰</p>}
+              {w.search?.pv_hint && <p>Подсказка из ранее рассчитанной ветки (глубина родителя {w.search.pv_hint.root_depth}): {w.search.pv_hint.pv.join(' ')}. Не является оценкой позиции.</p>}
               {!!w.truncated_searches && <p>Поисков ниже целевой глубины: {w.truncated_searches}</p>}
               {w.error && <Notice text={w.error} />}
             </div>

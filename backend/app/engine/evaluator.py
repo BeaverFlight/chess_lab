@@ -4,7 +4,7 @@ import math
 import chess
 
 from app.db.database import db, required, rows
-from app.engine.eval_cache import ReviewCache, cached
+from app.engine.eval_cache import ReviewCache, cached, completed_depth
 from app.engine.motif_detector import causes, critical_gap_cp, detect
 from app.services.game_metrics import derived_game
 
@@ -72,7 +72,8 @@ async def review(game_id, engine, config, progress=None):
     board = chess.Board(game["start_fen"])
     moves = rows("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game_id,))
     output = []
-    local_cache = ReviewCache()
+    local_cache = ReviewCache(legacy_enabled=getattr(config, "legacy_cache_enabled", True),
+                              retry_limit=getattr(config, "position_retry_limit", 1))
     if not moves:
         raise ValueError("В партии нет ходов")
 
@@ -87,9 +88,8 @@ async def review(game_id, engine, config, progress=None):
                 progress({"search_update": values})
         result = await cached(engine, board, depth, multipv, observe if progress else None,
                               getattr(config, "position_time_limit", 0), local=local_cache)
-        if result.get("depth", 0) < depth or any(
-            line.get("depth", 0) < depth for line in result.get("top_lines", [])
-        ):
+        needed = 0 if board.is_game_over() else min(multipv, board.legal_moves.count())
+        if completed_depth(result, needed) < depth:
             update(truncated_search=True)
         return result
 
@@ -115,7 +115,9 @@ async def review(game_id, engine, config, progress=None):
             board.push(move)
             deep_after = await search(board, config.deep_depth, 3, "deep_after")
             # A timed-out refinement must not replace a deeper first-pass score.
-            if (deep_before["depth"] >= before["depth"] and
+            if (deep_before.get("snapshot_complete") is not False and
+                    deep_after.get("snapshot_complete") is not False and
+                    deep_before["depth"] >= before["depth"] and
                     deep_after["depth"] >= after["depth"]):
                 before, after = deep_before, deep_after
         update(phase="classify")

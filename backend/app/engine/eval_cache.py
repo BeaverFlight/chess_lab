@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import json
 
+from app.config import data_dir, settings
 from app.db.database import db, one, rows
 
 
@@ -68,7 +69,7 @@ def legacy_profiles(engine):
 
 def completed_depth(value, required_lines):
     lines = value.get("top_lines", [])
-    if len(lines) < required_lines:
+    if value.get("snapshot_complete") is False or len(lines) < required_lines:
         return 0
     return min([value.get("depth", 0)] + [line.get("depth", 0) for line in lines])
 
@@ -78,9 +79,12 @@ def restrict(value, multipv):
 
 
 class ReviewCache:
-    def __init__(self):
+    def __init__(self, legacy_enabled=None, retry_limit=0):
         self.memory = {}
+        self.attempted = {}
         self.legacy = None
+        self.legacy_enabled = settings().legacy_cache_enabled if legacy_enabled is None else legacy_enabled
+        self.retry_limit = retry_limit
 
     def find_local(self, identity, position, depth, multipv):
         candidates = self.memory.get((identity, position), {})
@@ -92,15 +96,61 @@ class ReviewCache:
         self.memory.setdefault((identity, position), {})[(depth, multipv)] = value
 
 
-def save(identity, position, depth, multipv, value):
-    with db() as conn:
-        conn.execute(
-            "INSERT OR IGNORE INTO eval_cache_v2(engine_key,position_key,depth,multipv,value) "
-            "VALUES(?,?,?,?,?)", (identity, position, depth, multipv, json.dumps(value)),
+def index_pv(conn, identity, position, depth, value, board):
+    """Index a bounded prefix of each PV; child hints are NOT evaluations."""
+    if board is None:
+        return
+    for rank, line in enumerate(value.get("top_lines", []), 1):
+        moves = line.get("pv", [])
+        if len(moves) < 2:
+            continue
+        replay = board.copy()
+        hints = []
+        try:
+            for offset, token in enumerate(moves, 1):
+                replay.push(replay.parse_uci(token))
+                if offset <= 4 and offset < len(moves) and not replay.is_game_over():
+                    child, _ = position_parts(replay)
+                    hints.append((identity, child, position, depth, rank, offset,
+                                  json.dumps(moves[offset:])))
+        except (ValueError, TypeError):
+            continue
+        conn.executemany(
+            "INSERT INTO eval_pv_hints(engine_key,position_key,root_key,root_depth,rank,offset,pv) "
+            "VALUES(?,?,?,?,?,?,?) ON CONFLICT(engine_key,position_key) DO UPDATE SET "
+            "root_key=excluded.root_key,root_depth=excluded.root_depth,rank=excluded.rank,"
+            "offset=excluded.offset,pv=excluded.pv "
+            "WHERE excluded.root_depth>eval_pv_hints.root_depth OR "
+            "(excluded.root_depth=eval_pv_hints.root_depth AND excluded.offset<eval_pv_hints.offset)",
+            hints,
         )
 
 
+def save(identity, position, depth, multipv, value, board=None):
+    with db() as conn:
+        cursor = conn.execute(
+            "INSERT INTO eval_cache_v2(engine_key,position_key,depth,multipv,value) "
+            "VALUES(?,?,?,?,?) ON CONFLICT(engine_key,position_key,depth,multipv) DO UPDATE "
+            "SET value=excluded.value WHERE "
+            "json_extract(excluded.value,'$.snapshot_complete')=1 AND "
+            "coalesce(json_extract(eval_cache_v2.value,'$.snapshot_complete'),0)<>1",
+            (identity, position, depth, multipv, json.dumps(value)),
+        )
+        if cursor.rowcount:
+            index_pv(conn, identity, position, depth, value, board)
+
+
+def pv_hint(identity, position):
+    row = one("SELECT root_depth,rank,offset,pv FROM eval_pv_hints "
+              "WHERE engine_key=? AND position_key=?", (identity, position))
+    if row:
+        return {**row, "pv": json.loads(row["pv"])}
+    return None
+
+
 def find_legacy(engine, board, depth, multipv, reversible, local):
+    if not local.legacy_enabled:
+        return None
     if local.legacy is None:
         local.legacy = legacy_profiles(engine)
     candidates = {}
@@ -128,21 +178,35 @@ def find_legacy(engine, board, depth, multipv, reversible, local):
     return best
 
 
+# One owner per exact request and event loop. Waiters never cancel the owner.
+_inflight = {}
+
+
 async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, local=None):
     local = local if local is not None else ReviewCache()
     identity = practical_identity(engine)
     position, reversible = position_parts(board)
     terminal = board.is_game_over()
     required_lines = 0 if terminal else min(multipv, board.legal_moves.count())
+    request = (identity, position, depth, multipv, time_limit, local.retry_limit)
 
     def hit(value, source):
         if observe:
             observe({"source": "cache", "cache_source": source, "depth": value.get("depth")})
         return restrict(value, multipv)
 
+    def remember(value):
+        actual = completed_depth(value, required_lines)
+        if actual > 0:
+            local.remember(identity, position, actual, multipv, value)
+        if actual < depth:
+            local.attempted[request] = value
+
     value = local.find_local(identity, position, depth, multipv)
     if value is not None:
         return hit(value, "local")
+    if request in local.attempted:
+        return hit(local.attempted[request], "partial_local")
     row = one(
         "SELECT depth,multipv,value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? "
         "AND depth>=? AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
@@ -155,26 +219,99 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
     old = find_legacy(engine, board, depth, multipv, reversible, local)
     if old:
         actual, pv, value = old
-        save(identity, position, actual, pv, value)
+        save(identity, position, actual, pv, value, board)
         local.remember(identity, position, actual, pv, value)
         return hit(value, "legacy")
 
-    if observe:
-        observe({"source": "terminal" if terminal else "engine"})
-        try:
-            result = await asyncio.wait_for(
-                engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit),
-                (time_limit + 30) if time_limit else 300,
-            )
-        except TimeoutError as exc:
-            raise TimeoutError(f"UCI не завершил поиск (глубина {depth})") from exc
-        observe({"depth": result.get("depth")})
-    elif time_limit:
-        result = await engine.evaluate(board, depth, multipv, time_limit=time_limit)
-    else:
-        result = await engine.evaluate(board, depth, multipv)
-    actual = completed_depth(result, required_lines)
-    if actual >= depth:
-        save(identity, position, actual, multipv, result)
-        local.remember(identity, position, actual, multipv, result)
-    return result
+    loop = asyncio.get_running_loop()
+    key = (loop, str(data_dir().resolve()), *request)
+    while key in _inflight:
+        future = _inflight[key]
+        if observe:
+            observe({"source": "waiting", "singleflight_wait": True})
+        status, value = await asyncio.shield(future)
+        if status == "ok":
+            remember(value)
+            return hit(value, "singleflight")
+        if status == "error":
+            raise value
+        # Owner was cancelled, so the still-active waiter may take ownership.
+    future = loop.create_future()
+    _inflight[key] = future
+    status, shared = "cancelled", None
+    latest = None
+
+    def checkpoint(value):
+        nonlocal latest
+        if completed_depth(value, required_lines) > completed_depth(latest or {}, required_lines):
+            latest = value
+
+    def persist(value):
+        actual = completed_depth(value, required_lines)
+        if actual > 0:
+            save(identity, position, actual, multipv, value, board)
+            local.remember(identity, position, actual, multipv, value)
+            if actual < depth and observe:
+                observe({"partial_saved": True, "completed_depth": actual})
+
+    try:
+        # A prior partial result is useful as a fallback, not a completed target.
+        previous = one(
+            "SELECT value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? "
+            "AND depth<? AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
+            (identity, position, depth, multipv),
+        )
+        best = restrict(json.loads(previous["value"]), multipv) if previous else None
+        hint = pv_hint(identity, position) if observe else None
+        if observe:
+            event = {"source": "terminal" if terminal else "engine"}
+            if hint:
+                event["pv_hint"] = hint
+            if best:
+                event["previous_depth"] = best.get("depth")
+            observe(event)
+        # Retry immediately on the same engine, with a bounded additional budget.
+        # UCI starts iterative deepening again but the live TT remains available.
+        for attempt in range(1 + (local.retry_limit if time_limit else 0)):
+            latest = None
+            kwargs = {}
+            if observe:
+                kwargs["observe"] = observe
+            if time_limit or observe:
+                kwargs["time_limit"] = time_limit
+            if getattr(engine, "supports_iteration_callback", False):
+                kwargs["on_iteration"] = checkpoint
+            try:
+                result = await asyncio.wait_for(
+                    engine.evaluate(board, depth, multipv, **kwargs),
+                    (time_limit + 30) if time_limit else 300,
+                )
+            except (asyncio.CancelledError, TimeoutError):
+                if latest is not None:
+                    persist(latest)
+                raise
+            checkpoint(result)
+            actual = completed_depth(result, required_lines)
+            persist(result)
+            if best is None or actual >= completed_depth(best, required_lines):
+                best = result
+            if actual >= depth:
+                break
+            if attempt < local.retry_limit and time_limit and observe:
+                observe({"source": "engine", "retry": True, "completed_depth": actual})
+        remember(best)
+        if observe:
+            observe({"depth": best.get("depth"), "completed_depth": completed_depth(best, required_lines)})
+        status, shared = "ok", best
+        return restrict(best, multipv)
+    except TimeoutError as exc:
+        error = TimeoutError(f"UCI не завершил поиск (глубина {depth})")
+        status, shared = "error", error
+        raise error from exc
+    except Exception as exc:
+        status, shared = "error", exc
+        raise
+    finally:
+        _inflight.pop(key, None)
+        if not future.done():
+            future.set_result((status, shared))

@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 11:
+        if version > 12:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -117,6 +117,10 @@ def migrate():
                     conn.execute(statement)
         if version < 11:
             for statement in (directory / "v11.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    conn.execute(statement)
+        if version < 12:
+            for statement in (directory / "v12.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
         from app.services.sparring import seed

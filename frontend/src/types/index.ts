@@ -4,6 +4,8 @@ export interface Settings {
   llm_api_key: string
   llm_base_url: string
   position_time_limit: number
+  position_retry_limit: number
+  legacy_cache_enabled: boolean
   threads: number
   hash_mb: number
   multipv: number
@@ -180,6 +182,8 @@ export interface Job {
       deep_depth: number
       multipv: number
       quick_multipv: number
+      deep_multipv?: number
+      position_retry_limit?: number
       position_time_limit: number
     }
     requested_games: number
@@ -189,6 +193,11 @@ export interface Job {
     saved_plies?: number
     truncated_searches?: number
     cache_hits?: number
+    cache_sources?: Record<string, number>
+    partial_saved?: number
+    retries?: number
+    singleflight_waits?: number
+    pv_hints?: number
     workers: {
       id: number
       phase: string
@@ -212,6 +221,11 @@ export interface Job {
       }
       search?: {
         source?: string
+        cache_source?: string
+        completed_depth?: number
+        previous_depth?: number
+        hashfull?: number
+        pv_hint?: { root_depth: number; rank: number; offset: number; pv: string[] }
         depth?: number
         nps?: number
         nodes?: number
