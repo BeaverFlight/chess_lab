@@ -7,6 +7,7 @@ import chess.engine
 from app.config import settings
 from app.db.database import db, required
 from app.engine.uci_manager import UciEngine
+from app.engine.scheduler import engine_session as scheduled_session, P1
 
 # FEN, task objective, player move budget, coaching hint.
 GYM = [
@@ -127,11 +128,7 @@ def replay(game_id, ply, side, elo=1500):
 
 async def bot(board, pos):
     config = settings()
-    async with UciEngine.open(
-        config.sparring_engine_path or config.engine_path,
-        config.threads,
-        config.hash_mb,
-    ) as engine:
+    async with scheduled_session(config,P1,path=config.sparring_engine_path or config.engine_path) as engine:
         return await engine.sparring_move(
             board, pos["bot_elo"], bool(config.sparring_engine_path)
         )
@@ -178,9 +175,7 @@ async def assess(board, pos, moves):
     if goal == "mate":
         return "lost"
     config = settings()
-    async with UciEngine.open(
-        config.engine_path, config.threads, config.hash_mb
-    ) as engine:
+    async with scheduled_session(config,P1) as engine:
         value = await engine.evaluate(board, config.deep_depth)
     score = value["cp"] * (1 if player else -1)
     return "won" if score >= (-50 if goal == "draw" else 300) else "lost"

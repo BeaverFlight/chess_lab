@@ -11,6 +11,7 @@ from app.db.database import library_db, db, required, rows
 from app.engine.evaluator import cached, win_percent
 from app.engine.scores import summary
 from app.engine.uci_manager import UciEngine
+from app.engine.scheduler import engine_session as scheduled_session, P1
 from app.schemas.models import valid_fen
 from app.schemas.patch import (
     Annotate,
@@ -76,7 +77,7 @@ def inventory(board):
 @asynccontextmanager
 async def engine_session():
     cfg = settings()
-    async with UciEngine.open(cfg.engine_path, cfg.threads, cfg.hash_mb) as engine:
+    async with scheduled_session(cfg,P1) as engine:
         yield engine, cfg
 
 

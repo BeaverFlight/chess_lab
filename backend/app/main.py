@@ -12,17 +12,22 @@ from app.api import practice, analytics, coach, engine, games, library, sparring
 from app.config import ROOT
 from app.db.database import migrate
 from app.engine.jobs import BatchQueue
-from app.engine.uci_manager import LiveEngine
+from app.engine.scheduler import EngineScheduler
 
 
 @asynccontextmanager
 async def lifespan(app):
     migrate()
-    app.state.batch = BatchQueue()
-    app.state.live = LiveEngine()
-    yield
-    await app.state.batch.close()
-    await app.state.live.close()
+    app.state.scheduler = EngineScheduler()
+    app.state.batch = BatchQueue(app.state.scheduler)
+    app.state.live = app.state.scheduler
+    try:
+        yield
+    finally:
+        try:
+            await app.state.batch.close()
+        finally:
+            await app.state.scheduler.close()
 
 
 app = FastAPI(title="ChessLab", lifespan=lifespan)

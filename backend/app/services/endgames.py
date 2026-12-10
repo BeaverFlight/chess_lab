@@ -6,6 +6,7 @@ import chess
 from app.config import settings
 from app.db.database import db, drill_db
 from app.engine.uci_manager import UciEngine
+from app.engine.scheduler import engine_session as scheduled_session, P1
 from app.services.sparring import bot
 from app.services.training import record_progress
 
@@ -65,7 +66,7 @@ async def start(lesson_id):
 
 async def _evaluate(board, player):
     config = settings()
-    async with UciEngine.open(config.engine_path, config.threads, config.hash_mb) as engine:
+    async with scheduled_session(config,P1) as engine:
         value = await engine.evaluate(board, config.quick_depth)
     return value["cp"] * (1 if player else -1)
 

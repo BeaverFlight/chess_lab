@@ -7,6 +7,7 @@ import time
 from app.db.database import db, one, rows
 from app.engine.evaluator import review
 from app.engine.uci_manager import UciEngine
+from app.engine.scheduler import engine_session, budget as scheduler_budget, P2
 
 log = logging.getLogger("uvicorn.error")
 
@@ -28,7 +29,8 @@ def group_openings(ids):
 
 
 class BatchQueue:
-    def __init__(self):
+    def __init__(self, scheduler=None):
+        self.scheduler = scheduler
         self.task = None
         self.job = None
         self.telemetry = None
@@ -77,6 +79,11 @@ class BatchQueue:
         budget = cpu_budget()
         threads = min(config.threads, budget)
         workers = min(config.workers, len(selected), max(1, budget // threads))
+        if self.scheduler:
+            workers, threads, budget = scheduler_budget(config)
+            workers = min(workers,len(selected))
+            if not workers:
+                raise ValueError("Нет бюджета для пакетного анализа")
         selected_set = set(selected)
         self.telemetry = {
             "settings": {
@@ -151,7 +158,7 @@ class BatchQueue:
                         self.telemetry["truncated_searches"] += 1
                     w.update(values)
             try:
-                async with UciEngine.open(config.engine_path, threads, config.hash_mb) as engine:
+                async with engine_session(config,P2,affinity=(job,index),scheduler=self.scheduler) as engine:
                     w["engine"] = engine.runtime
                     log.info("ChessLab batch %s worker %s: %s", job, index + 1, engine.runtime)
                     for game_id in queue:
@@ -172,7 +179,7 @@ class BatchQueue:
                         except Exception as exc:
                             errors.append(f"Партия №{game_id}: {exc}")
                             log.exception("ChessLab batch %s game %s failed", job, game_id)
-                            if engine.protocol.returncode.done() or isinstance(exc, TimeoutError):
+                            if isinstance(exc, TimeoutError):
                                 attempted += 1
                                 checkpoint()
                                 raise

@@ -31,6 +31,7 @@ class Settings(BaseModel):
     llm_model: str = ""
     quick_depth: int = Field(10, ge=1, le=24)
     deep_depth: int = Field(16, ge=2, le=32)
+    max_total_threads: int = Field(default_factory=lambda: max(1,(os.cpu_count() or 2)-1), ge=1, le=1024)
     workers: int = Field(1, ge=1, le=4)
     threads: int = Field(1, ge=1, le=8)
     hash_mb: int = Field(64, ge=16, le=1024)

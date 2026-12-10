@@ -7,6 +7,8 @@ from pathlib import Path
 import chess
 import chess.engine
 
+from app.engine.convergence import Convergence
+
 
 def pack(board, info):
     score = info["score"].white()
@@ -124,7 +126,7 @@ class UciEngine:
         return result.move, effective
 
     async def evaluate(self, board, depth, multipv=1, observe=None, time_limit=0,
-                       on_iteration=None):
+                       on_iteration=None, origin="batch"):
         if board.is_game_over():
             outcome = board.outcome()
             sign = 0 if outcome.winner is None else (1 if outcome.winner else -1)
@@ -139,21 +141,28 @@ class UciEngine:
             }
         limit = chess.engine.Limit(depth=depth, time=time_limit or None)
         tracker = CompletedIteration(board, multipv)
+        trace = Convergence()
         analysis = await self.protocol.analysis(board, limit, multipv=multipv)
-        with analysis:
-            async for info in analysis:
-                snapshot = tracker.feed(info)
-                if snapshot is not None and on_iteration:
-                    on_iteration(snapshot)
-                if observe and info.get("multipv", 1) == 1:
-                    observe({
-                        k: info[k] for k in
-                        ("depth", "seldepth", "nodes", "nps", "time", "hashfull")
-                        if k in info
-                    })
-            await analysis.wait()
+        try:
+            with analysis:
+                async for info in analysis:
+                    snapshot = tracker.feed(info)
+                    if snapshot is not None:
+                        trace.feed(snapshot,info)
+                        if on_iteration:
+                            on_iteration({**snapshot,**trace.export(),"origin":origin})
+                    if observe and info.get("multipv", 1) == 1:
+                        observe({k:info[k] for k in ("depth","seldepth","nodes","nps","time","hashfull") if k in info})
+                await analysis.wait()
+        except asyncio.CancelledError:
+            analysis.stop()
+            try:
+                await asyncio.wait_for(analysis.wait(),3)
+            except (TimeoutError,chess.engine.EngineError):
+                self.protocol.transport.close()
+            raise
         if tracker.best is not None:
-            return tracker.best
+            return {**tracker.best,**trace.export(),"origin":origin}
         # A very short search might not emit even one complete iteration.
         # Return provisional feedback, but never persist it as a usable evaluation.
         lines = [pack(board, info) for info in analysis.multipv
