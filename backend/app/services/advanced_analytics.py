@@ -1,327 +1,301 @@
-"""Phase B aggregates built exclusively from imported, real user games."""
+"""Phase B analytical slices. Every function accepts the shared game selection."""
 
 import json
-import math
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from statistics import fmean
 
 import chess
 
-from app.services.analytics import selected_games
+from app.db.database import db
+from app.engine.scores import Mean
+from app.services import analytics
 from app.services.game_metrics import player_side
-from app.services.workspace import PATTERNS
-from app.db.database import rows
 
 
-STRUCTURES = (
-    "Закрытый центр (КИЗ)",
-    "Французская цепочка",
-    "Карлсбад",
-    "Открытая Сицилианская",
-    "Шотландский центр",
-    "Изолированная ферзевая пешка (ваша)",
-    "Изолированная ферзевая пешка (соперника)",
-    "Симметричный центр",
-    "Нестандартная / Прочее",
-)
-SESSION_PATTERN = {
-    "opening": "Дебютные провалы",
-    "pawn_endgame": "Пешечные эндшпили",
-    "rook_endgame": "Ладейные эндшпили",
-    "queen_endgame": "Ферзевые эндшпили",
-    "bishop_endgame": "Слоновые эндшпили",
-    "knight_endgame": "Коневые эндшпили",
-    "opposite_bishops": "Разноцветные слоны",
-    "hanging_piece": "Подвисание фигур",
-    "material_advantage": "Плохая реализация перевеса",
-    "conversion": "Неоказание сопротивления в проигранной позиции",
-    "overpressing": "Слишком агрессивная игра в худшей",
-    "passive_defense": "Пассивность в хорошей позиции",
-    "attack_ignoring_threats": "Угрозы соперника",
-    "discovered_attack": "Вскрытое нападение",
-    "bad_exchange": "Плохой размен",
-    "defensive_move": "Пропуск защитного хода",
-}
+def _side(game, username, selected_side=""):
+    if username:
+        return player_side(game, username)
+    return selected_side or "white"
 
 
-def _selection(username, filters):
-    return selected_games(filters, username), player_side
+def _result(game, side):
+    if game["result"] == "1/2-1/2":
+        return 0.5
+    return float((game["result"], side) in {("1-0", "white"), ("0-1", "black")})
 
 
-def _mean(values):
-    return round(sum(values) / len(values), 2) if values else 0.0
+def _accuracy(rows, predicate=lambda row: True):
+    values = [r["strict_accuracy"] for r in rows if r["cp_before"] is not None and predicate(r)]
+    return round(fmean(values), 2) if values else None
 
 
-def _std(values):
-    return math.sqrt(_mean([(v - _mean(values)) ** 2 for v in values])) if values else 0
+def _records(conn, games, username, selected_side=""):
+    own, opponents = [], []
+    by_game = {}
+    for game in games:
+        side = _side(game, username, selected_side)
+        current = []
+        for row in conn.execute(
+            """SELECT r.*,m.side,m.san,m.uci,m.fen,m.piece,m.phase,m.spent,m.clock
+            FROM reviews r JOIN moves m USING(game_id,ply)
+            WHERE r.game_id=? ORDER BY r.ply""",
+            (game["id"],),
+        ):
+            item = dict(row)
+            item["played"] = game["played"]
+            (own if item["side"] == side else opponents).append(item)
+            current.append(item)
+        by_game[game["id"]] = (side, current)
+    return own, opponents, by_game
 
 
-def _game_records(games):
-    ids = [g["id"] for g in games]
-    if not ids:
-        return {}
-    q = ",".join("?" for _ in ids)
-    data = rows(
-        f"""SELECT m.*,r.cp,r.mate,r.cpl_loss,r.strict_accuracy,r.loss,r.label,
-            r.allowed_motifs,r.missed_motifs,r.is_top1,r.is_competitive,
-            r.critical_gap_cp,r.top_lines,r.refutation_pv,r.best,r.pv
-            FROM moves m JOIN reviews r USING(game_id,ply)
-            WHERE m.game_id IN ({q}) ORDER BY m.game_id,m.ply""", ids
+def _radar(own, opponents, games, by_game):
+    own_blunders = 100 * sum(r["label"] == "Зевок" for r in own) / len(own) if own else None
+    opp_blunders = (
+        100 * sum(r["label"] == "Зевок" for r in opponents) / len(opponents) if opponents else None
     )
-    out = defaultdict(list)
-    for r in data:
-        out[r["game_id"]].append(r)
-    return dict(out)
+    axes = [
+        ("Объективная", lambda rows: _accuracy(rows)),
+        ("Боевая", lambda rows: _accuracy(rows, lambda r: r["is_competitive"])),
+        ("Top-1", lambda rows: round(100 * fmean([r["is_top1"] for r in rows]), 2) if rows else None),
+        ("Критические", lambda rows: _accuracy(rows, lambda r: (r["critical_gap_cp"] or 0) >= 150)),
+        ("Спокойные", lambda rows: _accuracy(rows, lambda r: r["critical_gap_cp"] is not None and r["critical_gap_cp"] < 50)),
+        ("Добивание", lambda rows: _accuracy(rows, lambda r: r["cp_before"] * (1 if r["side"] == "white" else -1) > 300)),
+        ("Практическая", lambda rows: round(fmean([r["accuracy"] for r in rows]), 2) if rows else None),
+    ]
+    result = [
+        {"axis": name, "user": fn(own), "opponents": fn(opponents)}
+        for name, fn in axes
+    ]
+    result.append({"axis": "Без зевков", "user": round(100 - own_blunders, 2) if own_blunders is not None else None, "opponents": round(100 - opp_blunders, 2) if opp_blunders is not None else None})
+    return result
 
 
 def overview(username, **selection):
-    games, _ = _selection(username, selection)
-    records = _game_records(games)
-    axes = (
-        ("Атака", ("Вилка", "Связка", "Вскрытое нападение")),
-        ("Защита", ("Защитный ход",)),
-        ("Тактическая бдительность", ("Висящая фигура", "Допущенная вилка")),
-        ("Дебют", ()),
-        ("Миттельшпиль", ()),
-        ("Эндшпиль", ()),
-        ("Цейтнот", ()),
-        ("Точность", ()),
-    )
-    radar = []
-    for name, tags in axes:
-        hits = own = opponent = 0
-        scores = []
-        opponent_scores = []
-        for g in games:
-            side = player_side(g, username)
-            for r in records.get(g["id"], []):
-                mine = r["side"] == side
-                if name in ("Дебют", "Миттельшпиль", "Эндшпиль") and r["phase"] != {
-                    "Дебют": "Дебют", "Миттельшпиль": "Миттельшпиль", "Эндшпиль": "Эндшпиль"
-                }[name]:
-                    continue
-                if name == "Точность":
-                    (scores if mine else opponent_scores).append(r["strict_accuracy"])
-                    continue
-                if name == "Цейтнот":
-                    if mine and r["clock"] is not None and r["clock"] < 60:
-                        scores.append(r["strict_accuracy"])
-                    continue
-                motifs = json.loads(r["allowed_motifs"] or "[]") + json.loads(r["missed_motifs"] or "[]")
-                hit = any(tag in motifs for tag in tags)
-                if hit:
-                    hits += 1
-                    if mine:
-                        own += 1
-                    else:
-                        opponent += 1
-        if name == "Точность":
-            user_value, opponent_value = _mean(scores), _mean(opponent_scores)
-        elif name == "Цейтнот":
-            user_value, opponent_value = _mean(scores), 0
-        else:
-            user_value = round(max(0, 100 - 8 * own))
-            opponent_value = round(max(0, 100 - 8 * opponent))
-        radar.append({"axis": name, "user": user_value, "opponent": opponent_value, "events": hits})
-
-    losses = [g for g in games if (g["result"].split("-")[0] if player_side(g, username) == "white" else g["result"].split("-")[-1]) == "0"]
-    autopsy = Counter(g["loss_autopsy_category"] or "positional_outplay" for g in losses)
-    return {"games": len(games), "radar": radar, "loss_autopsy": [
-        {"category": k, "count": v, "percent": round(100 * v / len(losses), 1) if losses else 0}
-        for k, v in sorted(autopsy.items())
-    ]}
-
-
-def _window_games(username, window, selection):
-    # A window is inclusive of today. Numeric windows are durations in days;
-    # YYYY-MM is a calendar month; YYYY-MM-DD..YYYY-MM-DD is a custom range.
-    today = date.today()
-    if ".." in window:
-        first, last = window.split("..", 1)
-        start, end = date.fromisoformat(first), date.fromisoformat(last)
-    elif len(window) == 7 and window[4] == "-":
-        start = date.fromisoformat(window + "-01")
-        end = date(start.year + (start.month == 12), start.month % 12 + 1, 1) - timedelta(days=1)
-    else:
-        days = int(window)
-        if days <= 0:
-            raise ValueError("Период должен быть положительным")
-        start, end = today - timedelta(days=days - 1), today
-    scope = dict(selection)
-    scope.pop("last", None)
-    scope["from"] = start.isoformat()
-    scope["to"] = end.isoformat()
-    games = selected_games(scope, username)
-    return games, _game_records(games), start, end
-
-
-def _period_stats(games, records, username):
-    own = [r for g in games for r in records.get(g["id"], []) if r["side"] == player_side(g, username)]
-    blunders = [r for r in own if r["label"] in ("Ошибка", "Зевок")]
-    wins = sum((g["result"] == "1-0" if player_side(g, username) == "white" else g["result"] == "0-1") for g in games)
+    base = analytics.report(username, **selection)
+    with db() as conn:
+        games = analytics.selected_games(conn, username, **selection)
+        own, opponents, by_game = _records(conn, games, username, selection.get("side", ""))
+    score = 100 * fmean([_result(g, by_game[g["id"]][0]) for g in games]) if games else None
+    critical = _accuracy(own, lambda r: (r["critical_gap_cp"] or 0) >= 150)
+    calm = _accuracy(own, lambda r: r["critical_gap_cp"] is not None and r["critical_gap_cp"] < 50)
+    levers = sorted(
+        (
+            {
+                **c,
+                "impact": round(c["count"] * (c["avg_win_loss"] or 0), 1),
+            }
+            for c in base["causes"]
+        ),
+        key=lambda c: -c["impact"],
+    )[:3]
     return {
-        "games": len(games),
-        "win_rate": round(100 * wins / len(games), 1) if games else 0,
-        "accuracy": _mean([r["strict_accuracy"] for r in own]),
-        "cpl": _mean([r["cpl_loss"] for r in own]),
-        "win_loss": _mean([r["loss"] for r in own]),
-        "blunders_per_game": round(len(blunders) / len(games), 2) if games else 0,
-        "time_scramble_accuracy": _mean([r["strict_accuracy"] for r in own if r["clock"] is not None and r["clock"] < 60]),
+        **base,
+        "practical_win_pct": round(score, 2) if score is not None else None,
+        "critical_accuracy": critical,
+        "calm_accuracy": calm,
+        "radar": _radar(own, opponents, games, by_game),
+        "growth_levers": levers,
+        "blunders_per_game": round(sum(r["label"] == "Зевок" for r in own) / len(games), 2) if games else None,
     }
 
 
-def _delta(a, b, inverse=False):
-    delta = b - a
-    good = delta < 0 if inverse else delta > 0
-    return {"from": a, "to": b, "delta": round(delta, 2), "improved": good}
+def _window(value):
+    value = (value or "all").casefold()
+    if value in ("all", "0", "всё", "все"):
+        return {"days": 0, "last_n": None}
+    if value.startswith("last"):
+        return {"days": 0, "last_n": int(value.removeprefix("last").lstrip(":-"))}
+    return {"days": int(value), "last_n": None}
 
 
 def compare(username, window_a, window_b, **selection):
-    a, ar, a_start, a_end = _window_games(username, window_a, selection)
-    b, br, b_start, b_end = _window_games(username, window_b, selection)
-    first, second = _period_stats(a, ar, username), _period_stats(b, br, username)
-    metrics = {
-        "accuracy": _delta(first["accuracy"], second["accuracy"]),
-        "cpl": _delta(first["cpl"], second["cpl"], True),
-        "win_loss": _delta(first["win_loss"], second["win_loss"], True),
-        "blunders_per_game": _delta(first["blunders_per_game"], second["blunders_per_game"], True),
-        "win_rate": _delta(first["win_rate"], second["win_rate"]),
+    periods = {}
+    for key, window in (("a", window_a), ("b", window_b)):
+        chosen = {**selection, "last_n": None, "days": 0, **_window(window)}
+        periods[key] = overview(username, **chosen)
+    metrics = [
+        ("strict_accuracy", "Объективная точность"),
+        ("combat_accuracy", "Боевая точность"),
+        ("finishing_accuracy", "Чистота добивания"),
+        ("practical_accuracy", "Практическая точность"),
+        ("practical_win_pct", "Практическая Win%"),
+        ("blunders_per_game", "Зевки на партию"),
+        ("critical_accuracy", "Критическая точность"),
+        ("calm_accuracy", "Спокойная точность"),
+    ]
+    diff = []
+    for field, label in metrics:
+        a, b = periods["a"].get(field), periods["b"].get(field)
+        diff.append({"field": field, "label": label, "a": a, "b": b, "delta": round(b - a, 2) if a is not None and b is not None else None})
+    radar = []
+    opp = {r["axis"]: r for r in periods["b"]["radar"]}
+    for row in periods["a"]["radar"]:
+        other = opp.get(row["axis"], {})
+        radar.append({"axis": row["axis"], "a": row["user"], "b": other.get("user"), "delta": round(other["user"] - row["user"], 2) if other.get("user") is not None and row["user"] is not None else None})
+    causes_a = {(c["kind"], c["theme"]): c["count"] for c in periods["a"]["causes"]}
+    causes_b = {(c["kind"], c["theme"]): c["count"] for c in periods["b"]["causes"]}
+    motifs = [
+        {"kind": key[0], "theme": key[1], "a": causes_a.get(key, 0), "b": causes_b.get(key, 0), "delta": causes_b.get(key, 0) - causes_a.get(key, 0)}
+        for key in sorted(set(causes_a) | set(causes_b))
+    ]
+    return {
+        "window_a": window_a,
+        "window_b": window_b,
+        "metrics": diff,
+        "radar": radar,
+        "motifs": motifs,
+        "small_sample": periods["a"]["games"] < 20 or periods["b"]["games"] < 20,
+        "games_a": periods["a"]["games"],
+        "games_b": periods["b"]["games"],
     }
-    for key in ("accuracy", "cpl", "win_loss", "blunders_per_game"):
-        metrics[key]["time_scatter"] = {
-            "a": [{"clock": r["clock"], "value": r["strict_accuracy"] if key != "cpl" else r["cpl_loss"]}
-                  for g in a for r in ar.get(g["id"], []) if r["clock"] is not None and r["side"] == player_side(g, username)],
-            "b": [{"clock": r["clock"], "value": r["strict_accuracy"] if key != "cpl" else r["cpl_loss"]}
-                  for g in b for r in br.get(g["id"], []) if r["clock"] is not None and r["side"] == player_side(g, username)],
-        }
-    return {"a": {"start": str(a_start), "end": str(a_end), **first},
-            "b": {"start": str(b_start), "end": str(b_end), **second}, "metrics": metrics}
 
 
 def heatmaps(username, mode, side, **selection):
-    games = selected_games(selection, username)
-    records = _game_records(games)
-    cells = {chess.square_name(s): {"square": chess.square_name(s), "count": 0,
-                                     "average_loss": 0, "examples": []} for s in chess.SQUARES}
-    for g in games:
-        for r in records.get(g["id"], []):
-            if r["side"] != side:
-                continue
-            board = chess.Board(r["fen"])
-            move = chess.Move.from_uci(r["uci"])
-            if mode == "blunders" and r["cpl_loss"] < 100:
-                continue
-            if mode == "bishop" and board.piece_type_at(move.from_square) != chess.BISHOP:
-                continue
-            if mode == "knight" and board.piece_type_at(move.from_square) != chess.KNIGHT:
-                continue
-            if mode != "blunders" and r["cpl_loss"] < 50:
-                continue
-            for square in ((move.from_square, move.to_square) if mode != "blunders" else (move.to_square,)):
-                cell = cells[chess.square_name(square)]
-                cell["count"] += 1
-                cell["average_loss"] += r["cpl_loss"]
-                if len(cell["examples"]) < 3:
-                    cell["examples"].append({"game_id": g["id"], "ply": r["ply"],
-                        "fen": r["fen"], "san": r["san"], "uci": r["uci"],
-                        "best": r["best"], "best_san": board.san(chess.Move.from_uci(r["best"])) if r["best"] else None,
-                        "cpl_loss": r["cpl_loss"]})
-    for cell in cells.values():
-        if cell["count"]:
-            cell["average_loss"] = round(cell["average_loss"] / cell["count"], 1)
-    return {"mode": mode, "side": side, "cells": list(cells.values()), "total": sum(c["count"] for c in cells.values())}
+    selection = {**selection, "side": side}
+    cells = defaultdict(list)
+    with db() as conn:
+        games = analytics.selected_games(conn, username, **selection)
+        own, _, _ = _records(conn, games, username, side)
+    for row in own:
+        if mode in ("bishop", "knight") and row["piece"] != mode[0]:
+            continue
+        if mode == "blunders" and not (row["loss"] >= 10 or row["cpl_loss"] >= 150):
+            continue
+        square = row["uci"][:2]
+        cells[square].append(row)
+    result = []
+    for square in chess.SQUARE_NAMES:
+        values = cells.get(square, [])
+        examples = sorted(values, key=lambda r: -r["cpl_loss"])[:3]
+        for example in examples:
+            try:
+                board = chess.Board(example["fen"])
+                example["best_san"] = board.san(chess.Move.from_uci(example["best"])) if example["best"] else "—"
+            except ValueError:
+                example["best_san"] = "—"
+        result.append({
+            "square": square,
+            "count": len(values),
+            "avg_accuracy": _accuracy(values),
+            "avg_cpl_loss": round(fmean([r["cpl_loss"] for r in values]), 1) if values else None,
+            "examples": [{k: r.get(k) for k in ("game_id", "ply", "fen", "san", "uci", "best", "best_san", "cpl_loss")} for r in examples],
+        })
+    return {"mode": mode, "side": side, "cells": result}
 
 
 def opening_explorer(username, side, fen=chess.STARTING_FEN, **selection):
     board = chess.Board(fen)
-    games = selected_games(selection, username)
-    records = _game_records(games)
-    children = defaultdict(lambda: {"games": 0, "wins": 0, "draws": 0, "losses": 0,
-                                    "accuracy": [], "cpl": [], "examples": []})
-    matched = []
-    for g in games:
-        position = chess.Board(g["start_fen"])
-        target = chess.Board(fen)
-        path = []
-        for r in records.get(g["id"], []):
-            move = chess.Move.from_uci(r["uci"])
-            san = position.san(move)
-            path.append((position.fen(), r, move, san))
-            position.push(move)
-            if position.fen() == target.fen():
-                break
-        if position.fen() != target.fen():
-            continue
-        matched.append(g)
-        for r in records.get(g["id"], []):
-            if r["side"] != board.turn and False:
-                pass
-        # Select the next real move in the game at this position.
-        node = next((p for p in path if p[0] == fen), None)
-        if node:
-            _, r, move, san = node
-            item = children[san]
-            item["san"] = san
-            item["uci"] = r["uci"]
-            item["games"] += 1
-            user_white = player_side(g, username) == "white"
-            score = 1 if g["result"] == ("1-0" if user_white else "0-1") else 0 if g["result"] in ("1-0", "0-1") else 0.5
-            item["wins" if score == 1 else "losses" if score == 0 else "draws"] += 1
-            item["accuracy"].append(r["strict_accuracy"])
-            item["cpl"].append(r["cpl_loss"])
-            if len(item["examples"]) < 3:
-                item["examples"].append({"game_id": g["id"], "ply": r["ply"], "fen": fen,
-                    "san": san, "uci": r["uci"], "best": r["best"],
-                    "best_san": chess.Board(fen).san(chess.Move.from_uci(r["best"])) if r["best"] else None})
-    result = []
-    for item in children.values():
-        item["accuracy"] = _mean(item["accuracy"])
-        item["cpl"] = _mean(item["cpl"])
-        item["win_rate"] = round(100 * (item["wins"] + 0.5 * item["draws"]) / item["games"], 1)
-        result.append(item)
-    result.sort(key=lambda x: (-x["games"], x["san"]))
-    return {"fen": fen, "side": side, "games": len(matched), "moves": result,
-            "can_reset": fen != chess.STARTING_FEN}
+    target = " ".join(board.fen().split()[:4])
+    selection = {**selection, "side": side}
+    branches = {}
+    with db() as conn:
+        games = analytics.selected_games(conn, username, **selection)
+        for game in games:
+            position = chess.Board(game["start_fen"])
+            records = {r["ply"]: dict(r) for r in conn.execute("SELECT * FROM reviews WHERE game_id=?", (game["id"],))}
+            for move_row in conn.execute("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game["id"],)):
+                if " ".join(position.fen().split()[:4]) == target:
+                    move = chess.Move.from_uci(move_row["uci"])
+                    san = position.san(move)
+                    branch = branches.setdefault(move.uci(), {"uci": move.uci(), "san": san, "game_ids": set(), "win": 0, "draw": 0, "loss": 0, "eval10": [], "competitive": [], "strict": []})
+                    branch["game_ids"].add(game["id"])
+                    result = _result(game, side)
+                    branch["win" if result == 1 else "draw" if result == 0.5 else "loss"] += 1
+                    review = records.get(move_row["ply"])
+                    if review and review["cp_before"] is not None:
+                        branch["strict"].append(review["strict_accuracy"])
+                        if review["is_competitive"]:
+                            branch["competitive"].append(review["strict_accuracy"])
+                        if move_row["ply"] <= 20 and review["cp"] is not None:
+                            branch["eval10"].append(review["cp"] * (1 if side == "white" else -1))
+                    break
+                position.push_uci(move_row["uci"])
+    moves = []
+    for branch in branches.values():
+        game_ids = branch.pop("game_ids")
+        branch["games"] = len(game_ids)
+        for field, output in (("eval10", "avg_eval_move10"), ("competitive", "competitive_acc"), ("strict", "strict_acc")):
+            values = branch.pop(field)
+            branch[output] = round(fmean(values), 1) if values else None
+        moves.append(branch)
+    return {"fen": board.fen(), "side": side, "moves": sorted(moves, key=lambda b: -b["games"])}
 
 
 def structures(username, **selection):
-    games = selected_games(selection, username)
-    records = _game_records(games)
-    groups = defaultdict(lambda: {"games": 0, "wins": 0, "accuracy": [], "cpl": [], "examples": []})
-    for g in games:
-        name = g["pawn_structure"] or "Нестандартная / Прочее"
-        item = groups[name]
-        item["name"] = name
-        item["games"] += 1
-        side = player_side(g, username)
-        won = g["result"] == ("1-0" if side == "white" else "0-1")
-        item["wins"] += won
-        item["accuracy"].extend(r["strict_accuracy"] for r in records.get(g["id"], []) if r["side"] == side)
-        item["cpl"].extend(r["cpl_loss"] for r in records.get(g["id"], []) if r["side"] == side)
-        if len(item["examples"]) < 3:
-            item["examples"].append({"game_id": g["id"], "opening": g["opening"], "result": g["result"]})
-    return [{**item, "accuracy": _mean(item["accuracy"]), "cpl": _mean(item["cpl"]),
-             "win_rate": round(100 * item["wins"] / item["games"], 1)}
-            for item in sorted(groups.values(), key=lambda x: -x["games"])]
+    result = []
+    with db() as conn:
+        games = analytics.selected_games(conn, username, **selection)
+        own, _, by_game = _records(conn, games, username, selection.get("side", ""))
+        groups = defaultdict(list)
+        for game in games:
+            groups[game["pawn_structure"] or "Нестандартная / Прочее"].append(game)
+        for name, items in groups.items():
+            ids = {g["id"] for g in items}
+            rows = [r for r in own if r["game_id"] in ids]
+            result.append({
+                "name": name,
+                "games": len(items),
+                "score_pct": round(100 * fmean([_result(g, by_game[g["id"]][0]) for g in items]), 1),
+                "strict_acc": _accuracy(rows),
+                "blunders_per_game": round(sum(r["label"] == "Зевок" for r in rows) / len(items), 2),
+            })
+    return sorted(result, key=lambda r: -r["games"])
 
 
 def deep_patterns(username, **selection):
-    games = selected_games(selection, username)
-    records = _game_records(games)
-    result = []
-    for key, label in SESSION_PATTERN.items():
-        pattern = PATTERNS.get(key)
-        # Reuse Phase A's real evidence query when available, then expose the
-        # Phase B impact weighting alongside the original report.
-        report = pattern.report(username, selection) if pattern else {"motif": label, "count": 0, "lever": 0, "evidence": []}
-        result.append({"key": key, "label": label, "count": report["count"],
-                       "lever": report["lever"], "evidence": report["evidence"][:8]})
-    result.sort(key=lambda x: -x["lever"])
-    return {"patterns": result}
+    base = analytics.report(username, **selection)
+    with db() as conn:
+        games = analytics.selected_games(conn, username, **selection)
+        own, _, by_game = _records(conn, games, username, selection.get("side", ""))
+    stamina = defaultdict(list)
+    for row in own:
+        move_number = (row["ply"] + 1) // 2
+        key = "1–10" if move_number <= 10 else "11–20" if move_number <= 20 else "21–30" if move_number <= 30 else "31–40" if move_number <= 40 else "40+"
+        stamina[key].append(row)
+    rolling = []
+    ordered = sorted(games, key=lambda g: (g["played"], g["id"]))
+    for index, game in enumerate(ordered):
+        window = ordered[max(0, index - 19): index + 1]
+        values = [_accuracy(by_game[g["id"]][1], lambda r, g=g: r["side"] == by_game[g["id"]][0]) for g in window]
+        values = [v for v in values if v is not None]
+        rolling.append({"game_id": game["id"], "played": game["played"], "value": round(fmean(values), 2) if values else None, "n": len(window)})
+    king = defaultdict(list)
+    opponents = defaultdict(list)
+    for game in games:
+        king[(game["castling_type"], bool(game["opposite_castling"]))].append(game)
+        diff = game["elo_diff"]
+        group = "Без рейтинга" if diff is None else "Слабее (−100+)" if diff <= -100 else "Сильнее (+100+)" if diff >= 100 else "Равные (±100)"
+        opponents[group].append(game)
+    def game_group(items):
+        ids = {g["id"] for g in items}
+        rows = [r for r in own if r["game_id"] in ids]
+        return {"games": len(items), "score_pct": round(100 * fmean([_result(g, by_game[g["id"]][0]) for g in items]), 1), "strict_acc": _accuracy(rows)}
+    return {
+        "missed_motifs": [c for c in base["causes"] if c["kind"] == "missed_motifs"],
+        "allowed_motifs": [c for c in base["causes"] if c["kind"] == "allowed_motifs"],
+        "loss_autopsy": dict(Counter(g["loss_autopsy_category"] for g in games if g["loss_autopsy_category"])),
+        "stamina_curve": [{"name": key, "n": len(stamina[key]), "value": _accuracy(stamina[key])} for key in ("1–10", "11–20", "21–30", "31–40", "40+")],
+        "time_scatter": [{"spent_sec": r["spent"], "cpl_loss": r["cpl_loss"], "is_critical": (r["critical_gap_cp"] or 0) >= 150, "game_id": r["game_id"], "ply": r["ply"]} for r in own if r["spent"] is not None],
+        "rolling_trend": rolling,
+        "king_safety": [{"castling_type": key[0], "opposite_castling": key[1], **game_group(items)} for key, items in king.items()],
+        "opponent_groups": [{"name": key, **game_group(items)} for key, items in opponents.items()],
+    }
 
 
 def phase_b_context(username, selection):
-    return {"overview": overview(username, **selection),
-            "opening_explorer": opening_explorer(username, "white", **selection),
-            "structures": structures(username, **selection),
-            "period_compare": compare(username, "90", "30", **selection)}
+    """Compact but complete export of every new Phase B analytical module."""
+    selected = dict(selection)
+    without_side = {k: v for k, v in selected.items() if k != "side"}
+    explorer_side = selected.get("side") or "white"
+    return {
+        "overview": overview(username, **selected),
+        "structures": structures(username, **selected),
+        "deep_patterns": deep_patterns(username, **selected),
+        "heatmaps": {
+            mode: [c for c in heatmaps(username, mode, explorer_side, **without_side)["cells"] if c["count"]]
+            for mode in ("blunders", "bishop", "knight")
+        },
+        "opening_explorer": opening_explorer(username, explorer_side, **without_side),
+        "period_compare": compare(username, "90", "30", **selected),
+    }

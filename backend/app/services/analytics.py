@@ -27,7 +27,7 @@ def selected_games(
         conditions.append("played>=? AND substr(played,1,4) GLOB '[0-9][0-9][0-9][0-9]'")
         args.append((datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat())
     sql = (
-        "SELECT id,white,black,result,played,opening,category,reviewed FROM games WHERE "
+        "SELECT * FROM games WHERE "
         + " AND ".join(conditions)
         + " ORDER BY played DESC,id DESC LIMIT ?"
     )
@@ -54,15 +54,26 @@ class Evidence:
 
     def __init__(self):
         self.loss = Mean()
+        self.win_loss = Mean()
         self.best = {}
 
     def add(self, m):
         self.loss.add(m["cpl_loss"])
+        self.win_loss.add(m["loss"])
         gid = m["game_id"]
         existing = self.best.get(gid)
         if existing and existing["cpl_loss"] >= m["cpl_loss"]:
             return
-        self.best[gid] = {k: m[k] for k in ("game_id", "ply", "san", "best", "cpl_loss", "fen")}
+        self.best[gid] = {k: m[k] for k in ("game_id", "ply", "san", "uci", "best", "cpl_loss", "fen")}
+        try:
+            import chess
+
+            position = chess.Board(m["fen"])
+            self.best[gid]["best_san"] = (
+                position.san(chess.Move.from_uci(m["best"])) if m["best"] else "—"
+            )
+        except (ValueError, TypeError):
+            self.best[gid]["best_san"] = "—"
         if len(self.best) > 5:
             del self.best[min(self.best, key=lambda g: self.best[g]["cpl_loss"])]
 
@@ -70,6 +81,7 @@ class Evidence:
         return dict(
             count=self.loss.n,
             average_loss=self.loss.value(1),
+            avg_win_loss=self.win_loss.value(1),
             examples=sorted(self.best.values(), key=lambda m: -m["cpl_loss"]),
         )
 
@@ -130,7 +142,7 @@ def report(username, category="", side="", rated_only=True, min_moves=8, last_n=
             records = conn.execute(
                 """SELECT r.game_id,r.ply,r.cp,r.cp_before,r.best,r.strict_accuracy,r.is_competitive,r.is_top1,r.cpl_loss,
                 r.accuracy,r.label,r.loss,r.motifs,r.allowed_motifs,r.missed_motifs,r.is_bad_exchange,
-                m.side,m.phase,m.piece,m.fen,m.san,m.spent,m.clock,m.psych_tags
+                m.side,m.phase,m.piece,m.fen,m.san,m.uci,m.spent,m.clock,m.psych_tags
                 FROM reviews r JOIN moves m USING(game_id,ply) WHERE game_id=? AND cp_before IS NOT NULL ORDER BY ply""",
                 (game["id"],),
             )
