@@ -15,9 +15,12 @@ from app.db.database import db
 from app.schemas.models import CoachPrescription, valid_fen
 from app.schemas.patch import (
     Annotate,
+    BlunderDrills,
     Envelope,
+    ExchangeDrills,
     Lesson,
     Plan,
+    ProphylaxisDrills,
     Puzzles,
     Repertoire,
     Sparring,
@@ -291,6 +294,15 @@ def write_action(journal, a, patch):
         )
         return {"уроков": 1, "остановок": len(stops)}
     if isinstance(a, Puzzles):
+        forced_mode = (
+            "exchange"
+            if isinstance(a, ExchangeDrills)
+            else "blunder_check"
+            if isinstance(a, BlunderDrills)
+            else "prophylaxis"
+            if isinstance(a, ProphylaxisDrills)
+            else None
+        )
         for p in a.items:
             board = chess.Board(valid_fen(p.fen))
             line = normalize(board, p.moves)
@@ -310,7 +322,7 @@ def write_action(journal, a, patch):
                     "game_id": p.source_game_id,
                     "prompt": p.prompt,
                     "explanation": p.explanation,
-                    "mode": p.mode,
+                    "mode": forced_mode or p.mode,
                 },
             )
         return {"задач": len(a.items)}
