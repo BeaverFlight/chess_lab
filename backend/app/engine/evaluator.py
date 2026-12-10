@@ -5,7 +5,7 @@ import math
 import chess
 
 from app.db.database import db, one, required, rows
-from app.engine.motif_detector import detect
+from app.engine.motif_detector import causes, detect
 
 
 def win_percent(cp):
@@ -99,7 +99,10 @@ async def review(game_id, engine, config):
             board.push(move)
             after = await cached(engine, board, config.deep_depth, config.multipv)
         result = grade(before, after, white, move.uci())
-        output.append(dict(game_id=game_id, ply=row["ply"], cp=after["cp"], mate=after["mate"],
+        board.pop()
+        allowed, missed, bad = causes(board,move,before,after,result)
+        board.push(move)
+        output.append(dict(allowed_motifs=json.dumps(allowed),missed_motifs=json.dumps(missed),is_bad_exchange=int(bad),game_id=game_id, ply=row["ply"], cp=after["cp"], mate=after["mate"],
                            cp_before=before["cp"], mate_before=before["mate"], best=next(iter(before["pv"]),None),
                            pv=json.dumps(before["pv"]), refutation_pv=json.dumps(after["pv"]),
                            top_lines=json.dumps(before["top_lines"]), motifs=json.dumps(motifs), **result))

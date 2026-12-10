@@ -385,7 +385,7 @@ function Workbench({
                   <span className="notation">{bestLine}</span>
                 </p>
               )}
-              <small>{annotation.strict_accuracy!=null&&("Объективная "+annotation.strict_accuracy.toFixed(1)+"% · Потеря "+annotation.cpl_loss+" сп · ")}{annotation.motifs.join(' · ')}</small>
+              <small>{annotation.strict_accuracy!=null&&("Объективная "+annotation.strict_accuracy.toFixed(1)+"% · Потеря "+annotation.cpl_loss+" сп · ")}{[...annotation.motifs,...annotation.allowed_motifs,...annotation.missed_motifs].join(' · ')}</small>
             </section>
           )}
         </div>
