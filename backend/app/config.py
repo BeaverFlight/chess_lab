@@ -1,0 +1,47 @@
+import json
+import os
+import shutil
+from pathlib import Path
+from threading import RLock
+
+from pydantic import BaseModel, ConfigDict, Field
+
+ROOT = Path(__file__).resolve().parents[2]
+lock = RLock()
+
+
+def data_dir() -> Path:
+    path = Path(os.environ.get("CHESSLAB_DATA", ROOT / "data"))
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    username: str = Field("", max_length=100)
+    engine_path: str = Field(
+        default_factory=lambda: (
+            shutil.which("stockfish")
+            or ("/usr/games/stockfish" if Path("/usr/games/stockfish").exists() else "stockfish")
+        )
+    )
+    quick_depth: int = Field(10, ge=1, le=24)
+    deep_depth: int = Field(16, ge=2, le=32)
+    workers: int = Field(1, ge=1, le=4)
+
+
+def settings() -> Settings:
+    with lock:
+        path = data_dir() / "config.json"
+        return Settings.model_validate_json(path.read_text("utf-8")) if path.exists() else Settings()
+
+
+def save_settings(value: Settings):
+    if value.deep_depth <= value.quick_depth:
+        raise ValueError("Глубина уточнения должна превышать глубину первого прохода")
+    with lock:
+        path = data_dir() / "config.json"
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(value.model_dump(), ensure_ascii=False, indent=2), "utf-8")
+        tmp.replace(path)
+    return value

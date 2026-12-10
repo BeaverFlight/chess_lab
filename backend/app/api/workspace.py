@@ -1,0 +1,110 @@
+import asyncio
+import io
+import json
+from tempfile import SpooledTemporaryFile
+
+from fastapi import APIRouter, Request
+from fastapi.responses import PlainTextResponse
+
+from app.config import Settings, save_settings, settings
+from app.db.database import rows
+from app.schemas.models import Attempt, Chapter, CoachPrescription, EditedChapter
+from app.services import ai_bridge, analytics, puzzles, repertoire
+
+router = APIRouter()
+
+
+@router.get("/settings")
+def get_settings() -> Settings:
+    return settings()
+
+
+@router.put("/settings")
+def update_settings(body: Settings) -> Settings:
+    return save_settings(body)
+
+
+@router.get("/analytics")
+def stats(category: str = ""):
+    return analytics.report(settings().username, category)
+
+
+@router.get("/studies")
+def studies(kind: str = "study"):
+    return rows(
+        "SELECT id,title,side,book,updated FROM studies WHERE kind=? ORDER BY updated DESC,id DESC",
+        (kind,),
+    )
+
+
+@router.get("/studies/{chapter_id}")
+def chapter(chapter_id: int):
+    return repertoire.chapter(chapter_id)
+
+
+@router.post("/studies/book")
+def import_book(body: Chapter):
+    return repertoire.import_book(body)
+
+
+@router.post("/studies/export", response_class=PlainTextResponse)
+def export_chapter(body: EditedChapter):
+    return repertoire.edited_pgn(body)
+
+
+@router.post("/studies")
+def create(body: EditedChapter):
+    return repertoire.save_chapter(body)
+
+
+@router.put("/studies/{chapter_id}")
+def update(chapter_id: int, body: EditedChapter):
+    return repertoire.save_chapter(body, chapter_id)
+
+
+@router.get("/repertoire/deviations")
+def radar():
+    return repertoire.deviations(settings().username)
+
+
+@router.post("/puzzles/import")
+async def load_csv(request: Request):
+    with SpooledTemporaryFile(max_size=2**20) as spool:
+        async for chunk in request.stream():
+            spool.write(chunk)
+        spool.seek(0)
+        with io.TextIOWrapper(spool, encoding="utf-8-sig", newline="") as text:
+            return await asyncio.to_thread(puzzles.import_csv, text)
+
+
+@router.post("/puzzles/personal")
+def personal():
+    return puzzles.from_errors(settings().username)
+
+
+@router.get("/puzzles/next")
+def puzzle(source: str = ""):
+    return puzzles.next_puzzle(source)
+
+
+@router.post("/puzzles/{puzzle_id}/attempt")
+def attempt(puzzle_id: int, body: Attempt):
+    return puzzles.attempt(puzzle_id, body.moves)
+
+
+@router.get("/coach/dossier", response_class=PlainTextResponse)
+def dossier():
+    return ai_bridge.dossier(settings().username)
+
+
+@router.post("/coach/plans")
+def prescribe(body: CoachPrescription):
+    return ai_bridge.save_plan(body)
+
+
+@router.get("/coach/plans")
+def plans():
+    return [
+        {"id": r["id"], "created": r["created"], **json.loads(r["content"])}
+        for r in rows("SELECT * FROM prescriptions ORDER BY id DESC")
+    ]

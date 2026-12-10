@@ -1,0 +1,125 @@
+import io
+from collections import defaultdict
+
+import chess
+import chess.pgn
+
+from app.db.database import db, required, rows
+from app.services.pgn_importer import parse_games
+
+
+def read_chapter(pgn):
+    games = list(parse_games(pgn))
+    if len(games) != 1:
+        raise ValueError("Для одной главы нужен PGN одной партии или позиции")
+    return games[0]
+
+
+def tree(node):
+    return {
+        "uci": node.move.uci() if node.move else "",
+        "san": node.san() if node.move else "",
+        "comment": node.comment,
+        "children": [tree(child) for child in node.variations],
+    }
+
+
+def edited_pgn(request):
+    game = read_chapter(request.pgn)
+    if getattr(request, "tree", None) is not None:
+        stack = [(game, game.board(), request.tree)]
+        while stack:
+            node, board, edit = stack.pop()
+            node.comment = edit.comment
+            existing = {v.move: v for v in node.variations}
+            for branch in edit.children:
+                move = board.parse_uci(branch.uci)
+                child = existing.get(move) or node.add_variation(move)
+                following = board.copy(stack=False)
+                following.push(move)
+                stack.append((child, following, branch))
+    return str(game)
+
+
+def save_chapter(request, chapter_id=None):
+    values = (request.title, request.kind, request.side, request.book, edited_pgn(request))
+    with db() as conn:
+        if chapter_id:
+            cursor = conn.execute(
+                """UPDATE studies SET title=?,kind=?,side=?,book=?,pgn=?,updated=CURRENT_TIMESTAMP
+                WHERE id=?""",
+                (*values, chapter_id),
+            )
+            if not cursor.rowcount:
+                raise KeyError("Глава не найдена")
+        else:
+            chapter_id = conn.execute(
+                "INSERT INTO studies(title,kind,side,book,pgn) VALUES(?,?,?,?,?)", values
+            ).lastrowid
+    return chapter(chapter_id)
+
+
+def chapter(chapter_id):
+    row = required("SELECT * FROM studies WHERE id=?", (chapter_id,))
+    game = read_chapter(row["pgn"])
+    return {**row, "fen": game.board().fen(), "tree": tree(game)}
+
+
+def position_key(board):
+    return " ".join(board.fen().split()[:4])
+
+
+def deviations(username):
+    if not username:
+        raise ValueError("Укажите своё шахматное имя в настройках")
+    book = defaultdict(set)
+    for line in rows("SELECT side,pgn FROM studies WHERE kind='repertoire'"):
+        game = chess.pgn.read_game(io.StringIO(line["pgn"]))
+        stack = [(game, game.board())]
+        while stack:
+            node, board = stack.pop()
+            for child in node.variations:
+                if board.turn == (line["side"] == "white"):
+                    book[line["side"], position_key(board)].add(child.move.uci())
+                following = board.copy(stack=False)
+                following.push(child.move)
+                stack.append((child, following))
+    result = []
+    seen = set()
+    query = """SELECT m.*,g.white,g.black FROM moves m JOIN games g ON g.id=m.game_id
+               WHERE (m.side='white' AND g.white=? COLLATE NOCASE) OR
+               (m.side='black' AND g.black=? COLLATE NOCASE) ORDER BY g.played DESC,m.ply"""
+    for move in rows(query, (username, username)):
+        game_id = move["game_id"]
+        if game_id in seen:
+            continue
+        board = chess.Board(move["fen"])
+        expected = book.get((move["side"], position_key(board)))
+        if expected and move["uci"] not in expected:
+            seen.add(game_id)
+            result.append(
+                {
+                    "game_id": game_id,
+                    "ply": move["ply"],
+                    "san": move["san"],
+                    "players": f"{move['white']} — {move['black']}",
+                    "expected": sorted(board.san(chess.Move.from_uci(m)) for m in expected),
+                }
+            )
+    return result
+
+
+def import_book(request):
+    count = 0
+    with db() as conn:
+        for count, game in enumerate(parse_games(request.pgn), 1):
+            title = game.headers.get("ChapterName") or game.headers.get("Event")
+            if title in (None, "?"):
+                title = f"Глава {count}"
+            conn.execute(
+                "INSERT INTO studies(title,kind,side,book,pgn) VALUES(?,?,?,?,?)",
+                (title, request.kind, request.side, request.title, str(game)),
+            )
+    if not count:
+        raise ValueError("В книге нет глав")
+    return {"chapters": count}
