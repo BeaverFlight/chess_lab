@@ -13,6 +13,7 @@ from app.config import ROOT
 from app.db.database import migrate
 from app.engine.jobs import BatchQueue
 from app.engine.scheduler import EngineScheduler
+from app.engine.refinement import RefinementQueue
 
 
 @asynccontextmanager
@@ -21,10 +22,12 @@ async def lifespan(app):
     app.state.scheduler = EngineScheduler()
     app.state.batch = BatchQueue(app.state.scheduler)
     app.state.live = app.state.scheduler
+    app.state.refinement = RefinementQueue(app.state.scheduler)
     try:
         yield
     finally:
         try:
+            await app.state.refinement.close()
             await app.state.batch.close()
         finally:
             await app.state.scheduler.close()

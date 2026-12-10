@@ -6,14 +6,15 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from app.engine.uci_manager import UciEngine
-from app.engine.eval_cache import position_parts
+from app.engine.eval_cache import position_parts, practical_identity, completed_depth, save
 
 P0, P1, P2, P3 = range(4)
 _instances = {}
 
 
 def budget(config):
-    cpu = len(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else (os.cpu_count() or 2)
+    from app.engine.jobs import cpu_budget
+    cpu = cpu_budget()
     limit = min(cpu, config.max_total_threads)
     threads = min(config.threads, max(1,limit-1))
     workers = min(config.workers, (limit-1)//threads)
@@ -63,6 +64,7 @@ class EngineScheduler:
         self.slots = []
         self.live_slot = None
         self.key = None
+        self.benchmark_config = None
         self.dispatcher = None
         self.closed = False
         self.affinity = {}
@@ -74,6 +76,7 @@ class EngineScheduler:
     async def configure(self, config):
         if self.closed:
             raise RuntimeError("Диспетчер остановлен")
+        config = self.benchmark_config or config
         n,t,limit = budget(config)
         key = (config.engine_path,n,t,config.hash_mb,limit)
         async with self.configure_lock:
@@ -174,6 +177,10 @@ class EngineScheduler:
     async def live(self,config,operation):
         self.live_generation += 1
         generation = self.live_generation
+        async with self.live_lock:
+            if self.live_slot and self.live_slot.task and not self.live_slot.task.done():
+                self.live_slot.task.cancel()
+                await asyncio.gather(self.live_slot.task,return_exceptions=True)
         await self.configure(config)
         async with self.live_lock:
             if generation != self.live_generation:
@@ -217,6 +224,9 @@ class EngineScheduler:
             value = await engine.evaluate(board,depth,config.multipv,on_iteration=emit,
                                           origin="live")
             emit(value)
+            actual = completed_depth(value,0 if board.is_game_over() else min(config.multipv,board.legal_moves.count()))
+            if actual:
+                save(practical_identity(engine),position_parts(board)[0],actual,config.multipv,value,board)
         async def producer():
             try:
                 await self.live(config,operation)
@@ -275,6 +285,13 @@ class ScheduledEngine:
             position_parts(board)[0],depth,multipv,kwargs.get("time_limit",0),kwargs["origin"])
         return await self.scheduler.submit(self.config,lambda e:e.evaluate(board,depth,multipv,**kwargs),
                                            self.priority,self.affinity,self.path,key)
+
+    async def clear_and_evaluate(self,board,depth,multipv):
+        async def cold(engine):
+            if "Clear Hash" in engine.protocol.options:
+                await engine.protocol.configure({"Clear Hash":None})
+            return await engine.evaluate(board,depth,multipv,origin="benchmark")
+        return await self.scheduler.submit(self.config,cold,self.priority,self.affinity,self.path)
 
     async def sparring_move(self,board,requested_elo,custom=False):
         return await self.scheduler.submit(self.config,lambda e:e.sparring_move(board,requested_elo,custom),

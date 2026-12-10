@@ -112,7 +112,7 @@ async def review(game_id, engine, config, progress=None):
         first = grade(before, after, white, move.uci())
         jump = first["loss"] >= 5 or first["cpl_loss"] >= 80
         tactical = jump or before["mate"] is not None or after["mate"] is not None
-        selected = bool(diagnostic) and all(row.get({"target_piece":"piece","target_phase":"phase"}[k]) == v
+        selected = bool(diagnostic) and all(str(row.get({"target_piece":"piece","target_phase":"phase"}[k],"")).lower() == v.lower()
             for k,v in diagnostic.items() if k in ("target_piece","target_phase") and v)
         refine = (mode == "adaptive" and (jump or needs_deeper(before) or needs_deeper(after))) or (
             mode == "diagnostic" and (selected or tactical)) or (mode in ("legacy","standard") and tactical)

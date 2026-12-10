@@ -7,6 +7,8 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.config import settings
+from app.engine.eval_cache import cache_stats, compact_cache
+from app.engine import benchmark, refinement
 from app.schemas.models import Batch, valid_fen
 
 router = APIRouter(prefix="/engine")
@@ -53,6 +55,8 @@ async def live(
 
 @router.post("/jobs")
 async def start(body: Batch, request: Request):
+    if request.app.state.scheduler.benchmark_config is not None:
+        raise ValueError("Дождитесь завершения бенчмарка")
     config = settings()
     if body.mode:
         if set(body.diagnostic_filter) - {"target_piece","target_phase"} or (
@@ -116,3 +120,64 @@ def tension(fen: str):
                 )
             )
     return result
+
+
+@router.get("/scheduler/status")
+async def scheduler_status(request: Request):
+    scheduler = request.app.state.scheduler
+    if scheduler.key is None:
+        await scheduler.configure(settings())
+    return scheduler.status()
+
+
+@router.get("/cache/stats")
+def stats():
+    return cache_stats()
+
+
+@router.post("/cache/compact")
+def compact():
+    return compact_cache()
+
+
+@router.post("/refinement/enqueue")
+async def enqueue(body: refinement.RefinementRequest, request: Request):
+    result = refinement.enqueue(body)
+    request.app.state.refinement.wake.set()
+    return result
+
+
+@router.get("/refinement/status")
+def refinement_status():
+    return refinement.status()
+
+
+@router.get("/benchmarks")
+def benchmarks():
+    return benchmark.history()
+
+
+@router.post("/benchmarks/run")
+async def run_benchmark(body: benchmark.BenchmarkRequest, request: Request):
+    scheduler = request.app.state.scheduler
+    batch = request.app.state.batch
+    if batch.task and not batch.task.done():
+        raise ValueError("Остановите пакет перед бенчмарком")
+    async def feed():
+        updates = asyncio.Queue()
+        async def produce():
+            try:
+                result = await benchmark.run(scheduler,settings(),body,updates.put_nowait)
+                updates.put_nowait({"result":result})
+            except Exception as exc:
+                updates.put_nowait({"error":str(exc)})
+            finally:
+                updates.put_nowait(None)
+        task = asyncio.create_task(produce())
+        try:
+            while (item := await updates.get()) is not None:
+                yield event(item)
+        finally:
+            task.cancel()
+            await asyncio.gather(task,return_exceptions=True)
+    return stream(feed())

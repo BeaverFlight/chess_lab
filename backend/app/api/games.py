@@ -60,8 +60,10 @@ def game(game_id: int):
             "missed_motifs",
             "refutation_pv",
             "psych_tags",
+            "iterations_json",
         ):
             m[key] = json.loads(m[key] or "[]")
+        m["stability_json"] = json.loads(m["stability_json"] or "{}")
     return {
         **result,
         "moves": moves,

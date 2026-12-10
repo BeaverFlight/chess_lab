@@ -239,7 +239,7 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
     if request in local.attempted:
         return hit(local.attempted[request], "partial_local")
     row = one(
-        "SELECT depth,multipv,value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? "
+        "SELECT depth,multipv,value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? " +
         ("AND depth=? " if strict_depth else "AND depth>=? ") + "AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
         (identity, position, depth, multipv),
     )
