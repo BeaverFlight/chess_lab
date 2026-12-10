@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import engine, games, workspace, sparring
+from app.api import engine, games, sparring, workspace
 from app.config import ROOT
 from app.db.database import migrate
 from app.engine.jobs import BatchQueue
@@ -65,7 +65,7 @@ async def remote(request, exc):
     return JSONResponse({"detail": f"Не удалось получить архив Chess.com: {exc}"}, 502)
 
 
-for router in (games.router, engine.router, workspace.router,sparring.router):
+for router in (games.router, engine.router, workspace.router, sparring.router):
     app.include_router(router, prefix="/api")
 
 dist = ROOT / "frontend/dist"

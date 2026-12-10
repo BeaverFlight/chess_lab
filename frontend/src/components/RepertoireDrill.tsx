@@ -1,4 +1,4 @@
-import {StopRule} from './BookStats'
+import { StopRule } from './BookStats'
 import { useState } from 'react'
 import { ChessBoard } from './ChessBoard'
 import { position } from './tree'
@@ -42,7 +42,8 @@ export function RepertoireDrill({
         onMove={completed ? undefined : move}
         last={node.uci}
       />
-      {note.startsWith('В этой главе')&&<StopRule comment={node.comment}/>}<Notice text={completed ? 'Линия пройдена' : note} />
+      {note.startsWith('В этой главе') && <StopRule comment={node.comment} />}
+      <Notice text={completed ? 'Линия пройдена' : note} />
       <div className="toolbar">
         <button
           disabled={completed}

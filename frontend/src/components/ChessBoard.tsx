@@ -1,4 +1,4 @@
-import {useData} from '../api/client'
+import { useData } from '../api/client'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Chessground } from 'chessground'
 import type { DrawShape } from 'chessground/draw'
@@ -16,7 +16,7 @@ interface Props {
   onMove?: (uci: string) => void
   last?: string
   tension?: boolean
-  threat?:string
+  threat?: string
   hint?: string
 }
 export function ChessBoard({
@@ -25,7 +25,8 @@ export function ChessBoard({
   onMove,
   last,
   tension = false,
-  hint, threat,
+  hint,
+  threat,
 }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const ground = useRef<Api>()
@@ -62,7 +63,12 @@ export function ChessBoard({
             game.isAttacked(s, game.get(s)!.color === 'w' ? 'b' : 'w'),
         ).map((s) => ({ orig: s, brush: 'red' }))
       : []
-    if (threat) shapes.push({orig:threat.slice(0,2) as Key,dest:threat.slice(2,4) as Key,brush:"red"})
+    if (threat)
+      shapes.push({
+        orig: threat.slice(0, 2) as Key,
+        dest: threat.slice(2, 4) as Key,
+        brush: 'red',
+      })
     if (hint)
       shapes.push({
         orig: hint.slice(0, 2) as Key,
@@ -110,7 +116,7 @@ export function ChessBoard({
         role="img"
         aria-label="Шахматная доска"
       />
-      {tension&&<Tension fen={fen} side={side}/>}
+      {tension && <Tension fen={fen} side={side} />}
       {promotion && (
         <div className="promotion">
           <strong>Превращение пешки</strong>
@@ -134,8 +140,46 @@ export function ChessBoard({
   )
 }
 
-function Tension({fen,side}:{fen:string;side:Side}){
- const {data}=useData<{square:string;white:number;black:number;white_attackers:string[];black_attackers:string[]}[]>('/engine/tension?fen='+encodeURIComponent(fen))
- return <div className="tension-layer">{data?.map(cell=>{let x=cell.square.charCodeAt(0)-97,y=8-Number(cell.square[1]);if(side==='black'){x=7-x;y=7-y}
- return <small key={cell.square} style={{left:x*12.5+'%',top:y*12.5+'%'}} title={'Белые: '+cell.white_attackers.join(', ')+'; чёрные: '+cell.black_attackers.join(', ')}>{cell.white}♙ / {cell.black}♟</small>})}</div>
+function Tension({ fen, side }: { fen: string; side: Side }) {
+  const { data } = useData<
+    {
+      square: string
+      white: number
+      black: number
+      defender: Side | null
+      white_attackers: string[]
+      black_attackers: string[]
+    }[]
+  >('/engine/tension?fen=' + encodeURIComponent(fen))
+  return (
+    <div className="tension-layer">
+      {data?.map((cell) => {
+        let x = cell.square.charCodeAt(0) - 97,
+          y = 8 - Number(cell.square[1])
+        if (side === 'black') {
+          x = 7 - x
+          y = 7 - y
+        }
+        return (
+          <small
+            key={cell.square}
+            style={{ left: x * 12.5 + '%', top: y * 12.5 + '%' }}
+            title={
+              'Белые: ' +
+              cell.white_attackers.join(', ') +
+              '; чёрные: ' +
+              cell.black_attackers.join(', ')
+            }
+          >
+            {cell.defender
+              ? (cell.defender === 'white' ? cell.black : cell.white) +
+                '⚔ / ' +
+                (cell.defender === 'white' ? cell.white : cell.black) +
+                '🛡'
+              : cell.white + '♙ / ' + cell.black + '♟'}
+          </small>
+        )
+      })}
+    </div>
+  )
 }

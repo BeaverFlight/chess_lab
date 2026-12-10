@@ -26,10 +26,20 @@ def stream(iterator):
 
 
 @router.get("/live")
-async def live(request: Request, fen: str = chess.STARTING_FEN, start_fen: str | None = None, moves: str = "", show_threat: bool = False, depth: int = Query(16, ge=1, le=32)):
-    board = chess.Board(valid_fen(start_fen or fen))
-    for uci in moves.split():
-        board.push_uci(uci)
+async def live(
+    request: Request,
+    fen: str = chess.STARTING_FEN,
+    start_fen: str | None = None,
+    moves: list[str] = Query(default=[]),
+    show_threat: bool = False,
+    depth: int = Query(16, ge=1, le=32),
+):
+    board = chess.Board(valid_fen(start_fen or (chess.STARTING_FEN if moves and any(moves) else fen)))
+    for uci in " ".join(moves).split():
+        move = chess.Move.from_uci(uci)
+        if move not in board.legal_moves:
+            raise ValueError("Нелегальный ход в истории позиции")
+        board.push(move)
 
     async def feed():
         try:
@@ -67,14 +77,25 @@ async def progress(job_id: int):
 
     return stream(feed())
 
+
 @router.get("/tension")
 def tension(fen: str):
     board = chess.Board(valid_fen(fen))
     result = []
     for square in chess.SQUARES:
         piece = board.piece_at(square)
-        white, black = ([chess.square_name(s) for s in board.attackers(color,square)] for color in chess.COLORS)
+        white, black = (
+            [chess.square_name(s) for s in board.attackers(color, square)] for color in chess.COLORS
+        )
         if (white and black) or (piece and (black if piece.color else white)):
-            result.append(dict(square=chess.square_name(square), white=len(white), black=len(black),
-                               white_attackers=white, black_attackers=black))
+            result.append(
+                dict(
+                    square=chess.square_name(square),
+                    defender=("white" if piece.color else "black") if piece else None,
+                    white=len(white),
+                    black=len(black),
+                    white_attackers=white,
+                    black_attackers=black,
+                )
+            )
     return result

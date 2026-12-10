@@ -1,4 +1,5 @@
 CREATE TABLE IF NOT EXISTS games (
+ end_key TEXT,
  white_elo INTEGER,
  black_elo INTEGER,
  termination TEXT NOT NULL DEFAULT '',
@@ -81,4 +82,10 @@ CREATE TABLE woodpecker_sets (
  started TEXT NOT NULL, round_seconds REAL NOT NULL DEFAULT 0, last_seconds REAL
 );
 
+CREATE TABLE woodpecker_rounds (
+ set_id INTEGER NOT NULL REFERENCES woodpecker_sets ON DELETE CASCADE,
+ round INTEGER NOT NULL, seconds REAL NOT NULL, finished TEXT NOT NULL,
+ PRIMARY KEY(set_id,round)
+);
+CREATE INDEX IF NOT EXISTS moves_position_fen ON moves(fen);
 PRAGMA user_version=3;

@@ -125,19 +125,34 @@ def import_book(request):
     return {"chapters": count}
 
 
-def position_stats(fen,username,side):
+def position_stats(fen, username, side):
     from app.schemas.models import valid_fen
-    key=position_key(chess.Board(valid_fen(fen)))
-    player="white" if side=="white" else "black"
+
+    key = position_key(chess.Board(valid_fen(fen)))
+    player = "white" if side == "white" else "black"
     # A draw by repetition can visit the same position multiple times in one game.
-    query=f"""SELECT g.id,g.result,m.side,r.strict_accuracy,r.cp_before FROM moves m JOIN games g ON m.game_id=g.id
-              LEFT JOIN reviews r USING(game_id,ply) WHERE m.fen LIKE ? AND g.{player}=? COLLATE NOCASE"""
-    games={}; accuracy=[]
-    for r in rows(query,(key+" %",username)):
-        games[r["id"]]=r["result"]
-        if r["side"]==side and r["cp_before"] is not None:accuracy.append(r["strict_accuracy"])
-    completed=[result for result in games.values() if result!="*"]
-    def percentage(result):return round(100*completed.count(result)/len(completed),1) if completed else None
-    win,loss=("1-0","0-1") if side=="white" else ("0-1","1-0")
-    return {"games":len(games),"win_pct":percentage(win),"draw_pct":percentage("1/2-1/2"),"loss_pct":percentage(loss),
-            "strict_accuracy":round(sum(accuracy)/len(accuracy),1) if accuracy else None}
+    query = f"""SELECT g.id,g.result,m.side,r.strict_accuracy,r.cp_before FROM moves m JOIN games g ON m.game_id=g.id
+              LEFT JOIN reviews r USING(game_id,ply) WHERE m.fen GLOB ? AND g.{player}=? COLLATE NOCASE"""
+    games = {}
+    accuracy = []
+    for r in rows(query, (key + " *", username)):
+        games[r["id"]] = r["result"]
+        if r["side"] == side and r["cp_before"] is not None:
+            accuracy.append(r["strict_accuracy"])
+    for final in rows(
+        f"SELECT id,result FROM games WHERE end_key=? AND {player}=? COLLATE NOCASE", (key, username)
+    ):
+        games[final["id"]] = final["result"]
+    completed = [result for result in games.values() if result != "*"]
+
+    def percentage(result):
+        return round(100 * completed.count(result) / len(completed), 1) if completed else None
+
+    win, loss = ("1-0", "0-1") if side == "white" else ("0-1", "1-0")
+    return {
+        "games": len(games),
+        "win_pct": percentage(win),
+        "draw_pct": percentage("1/2-1/2"),
+        "loss_pct": percentage(loss),
+        "strict_accuracy": round(sum(accuracy) / len(accuracy), 1) if accuracy else None,
+    }

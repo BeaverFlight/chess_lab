@@ -1,6 +1,9 @@
 export type Side = 'white' | 'black'
 export interface Settings {
-  threads:number; hash_mb:number; multipv:number; quarantine_days:number
+  threads: number
+  hash_mb: number
+  multipv: number
+  quarantine_days: number
   username: string
   engine_path: string
   workers: number
@@ -26,7 +29,15 @@ export interface Branch {
   children: Branch[]
 }
 export interface Move {
-  cp_before:number|null; strict_accuracy:number|null; cpl_loss:number|null; is_top1:number; is_competitive:number; allowed_motifs:string[]; missed_motifs:string[]; user_comment:string; psych_tags:string[]
+  cp_before: number | null
+  strict_accuracy: number | null
+  cpl_loss: number | null
+  is_top1: number
+  is_competitive: number
+  allowed_motifs: string[]
+  missed_motifs: string[]
+  user_comment: string
+  psych_tags: string[]
   ply: number
   san: string
   uci: string
@@ -45,7 +56,7 @@ export interface Move {
 }
 export interface FullGame extends Game {
   pgn: string
-  scores:Record<Side,Scores>
+  scores: Record<Side, Scores>
   start_fen: string
   moves: Move[]
   tree: Branch
@@ -68,12 +79,34 @@ export interface Metric {
   value: number
   n: number
 }
-type Evidence={game_id:number;ply:number;san:string;best:string;fen:string;cpl_loss:number}
-type Losses={count:number;average_loss:number|null;examples:Evidence[]}
+type Evidence = {
+  game_id: number
+  ply: number
+  san: string
+  best: string
+  fen: string
+  cpl_loss: number
+}
+type Losses = {
+  count: number
+  average_loss: number | null
+  examples: Evidence[]
+}
 export interface Report extends Scores {
- opp_accuracy:number|null;accuracy_edge:number|null;bad_exchanges:Losses
- causes:(Losses&{theme:string;kind:string})[];spent:(Metric&{blunder_rate:number})[];session_position:(Metric&{blunder_rate:number})[]
- streaks:{name:string;n:number;win_rate:number|null}[];blown_wins:{game_id:number;players:string;ply:number;peak_win_pct:number;ended_with_advantage:boolean}[]
+  opp_accuracy: number | null
+  accuracy_edge: number | null
+  bad_exchanges: Losses
+  causes: (Losses & { theme: string; kind: string })[]
+  spent: (Metric & { blunder_rate: number })[]
+  session_position: (Metric & { blunder_rate: number })[]
+  streaks: { name: string; n: number; win_rate: number | null }[]
+  blown_wins: {
+    game_id: number
+    players: string
+    ply: number
+    peak_win_pct: number
+    ended_with_advantage: boolean
+  }[]
   personal: boolean
   critical: {
     game_id: number
@@ -105,9 +138,17 @@ export interface Job {
   done: number
   errors: string[]
 }
-export interface Scores {combat_accuracy:number|null;strict_accuracy:number|null;finishing_accuracy:number|null;practical_accuracy:number|null;acpl:number|null;top1_rate:number|null}
+export interface Scores {
+  combat_accuracy: number | null
+  strict_accuracy: number | null
+  finishing_accuracy: number | null
+  practical_accuracy: number | null
+  acpl: number | null
+  top1_rate: number | null
+}
 export interface Live {
-  threat_move?:string;top_lines?:{san:string;cp:number;mate:number|null}[]
+  threat_move?: string
+  top_lines?: { san: string; cp: number; mate: number | null }[]
   cp: number
   mate: number | null
   san: string
@@ -115,7 +156,10 @@ export interface Live {
   pv: string[]
 }
 export interface Puzzle {
-  round?:number;cursor?:number;size?:number;prompt?:string
+  round?: number
+  cursor?: number
+  size?: number
+  prompt?: string
   id: number
   fen: string
   themes: string
@@ -124,7 +168,9 @@ export interface Puzzle {
   game_id: number | null
 }
 export interface Answer {
-  played_uci?:string;refutation_pv:string[];explanation?:string
+  played_uci?: string
+  refutation_pv: string[]
+  explanation?: string
   correct: boolean
   reply: string | null
   finished: boolean

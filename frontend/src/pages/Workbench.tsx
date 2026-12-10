@@ -1,4 +1,4 @@
-import {BookStats} from '../components/BookStats'
+import { BookStats } from '../components/BookStats'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import {
@@ -13,8 +13,8 @@ import {
 } from 'lucide-react'
 import { api, download, message, useData } from '../api/client'
 import { Branch, Chapter, FullGame, Live, Settings, Side } from '../types'
-import {BlindNote} from '../components/BlindNote'
-import {ScoreGrid} from '../components/ScoreGrid'
+import { BlindNote } from '../components/BlindNote'
+import { ScoreGrid } from '../components/ScoreGrid'
 import { ChessBoard } from '../components/ChessBoard'
 import { EnginePanel, EvalBar, score } from '../components/EnginePanel'
 import { Batch } from '../components/Batch'
@@ -139,7 +139,7 @@ function Workbench({
     [notice, setNotice] = useState(''),
     [saving, setSaving] = useState(false),
     [dirty, setDirty] = useState(false)
-  const [blind,setBlind]=useState(false)
+  const [blind, setBlind] = useState(false)
   const [drill, setDrill] = useState(false)
   const config = useData<Settings>('/settings')
   const { game: pos, node } = useMemo(
@@ -251,7 +251,49 @@ function Workbench({
           </button>
         }
       />
-      {game&&<div className="toolbar drill-toggle"><label><input type="checkbox" checked={blind} onChange={e=>{if(!e.target.checked&&!game.moves.some(m=>m.user_comment||m.psych_tags.length)){setNotice('Сохраните заметку или тег хотя бы к одному ходу');return}setBlind(e.target.checked);setLive(null)}}/> Слепой разбор</label><button onClick={async()=>{try{const r=await api<{id:number}>('/sparring/replay?'+new URLSearchParams({game_id:String(game.id),ply:String(path.length),side:book.side}),'POST');go('sparring/'+r.id)}catch(e){setNotice(message(e))}}} disabled={!main||pos.isGameOver()}>Переиграть с ботом отсюда</button></div>}
+      {game && (
+        <div className="toolbar drill-toggle">
+          <label>
+            <input
+              type="checkbox"
+              checked={blind}
+              onChange={(e) => {
+                if (
+                  !e.target.checked &&
+                  !game.moves.some((m) => m.user_comment || m.psych_tags.length)
+                ) {
+                  setNotice('Сохраните заметку или тег хотя бы к одному ходу')
+                  return
+                }
+                setBlind(e.target.checked)
+                setLive(null)
+              }}
+            />{' '}
+            Слепой разбор
+          </label>
+          <button
+            onClick={async () => {
+              try {
+                const r = await api<{ id: number }>(
+                  '/sparring/replay?' +
+                    new URLSearchParams({
+                      game_id: String(game.id),
+                      ply: String(path.length),
+                      side: book.side,
+                    }),
+                  'POST',
+                )
+                go('sparring/' + r.id)
+              } catch (e) {
+                setNotice(message(e))
+              }
+            }}
+            disabled={!main || pos.isGameOver()}
+          >
+            Переиграть с ботом отсюда
+          </button>
+        </div>
+      )}
       {book.kind === 'repertoire' && (
         <div className="toolbar drill-toggle">
           <button aria-pressed={drill} onClick={() => setDrill(!drill)}>
@@ -273,14 +315,15 @@ function Workbench({
               : game?.white || 'Белые'}
           </div>
           <div className="board-with-eval">
-            {!blind&&<EvalBar cp={live?.cp ?? annotation?.cp ?? null} />}
+            {!blind && <EvalBar cp={live?.cp ?? annotation?.cp ?? null} />}
             <ChessBoard
               fen={fen}
               side={side}
               onMove={move}
               last={node.uci}
-              tension={!blind&&tension}
-              hint={blind?undefined:live?.pv[0]} threat={blind?undefined:live?.threat_move}
+              tension={!blind && tension}
+              hint={blind ? undefined : live?.pv[0]}
+              threat={blind ? undefined : live?.threat_move}
             />
           </div>
           <div className="board-caption">
@@ -352,7 +395,7 @@ function Workbench({
               <ChevronLast />
             </button>
           </div>
-          {!blind&&game?.reviewed === 1 && (
+          {!blind && game?.reviewed === 1 && (
             <Suspense fallback={null}>
               <EvaluationChart
                 moves={game.moves}
@@ -361,7 +404,7 @@ function Workbench({
               />
             </Suspense>
           )}
-          {!blind&&annotation && (
+          {!blind && annotation && (
             <section className="panel">
               <div className="spread">
                 <h3>
@@ -371,7 +414,7 @@ function Workbench({
               </div>
               <p>
                 {annotation.accuracy !== null
-                  ? 'Точность ' +
+                  ? 'Практическая точность ' +
                     annotation.accuracy.toFixed(1) +
                     '% · Оценка ' +
                     score(annotation.cp, annotation.mate)
@@ -383,29 +426,82 @@ function Workbench({
                   ? ' · Потрачено ' + annotation.spent + ' сек'
                   : ''}
               </p>
+              {annotation.cp_before != null && (
+                <p>
+                  {annotation.is_competitive
+                    ? 'Боевая позиция'
+                    : 'Вне боевого диапазона'}{' '}
+                  · {annotation.is_top1 ? 'Top-1 с допуском' : 'Вне Top-1'} ·{' '}
+                  {annotation.cp_before *
+                    (annotation.fen.split(' ')[1] === 'w' ? 1 : -1) >
+                  300
+                    ? 'Реализация перевеса'
+                    : 'Без решающего перевеса'}
+                </p>
+              )}
               {bestLine && (
                 <p>
                   Вариант движка до хода:{' '}
                   <span className="notation">{bestLine}</span>
                 </p>
               )}
-              <small>{annotation.strict_accuracy!=null&&("Объективная "+annotation.strict_accuracy.toFixed(1)+"% · Потеря "+annotation.cpl_loss+" сп · ")}{[...annotation.motifs,...annotation.allowed_motifs,...annotation.missed_motifs].join(' · ')}</small>
+              <small>
+                {annotation.strict_accuracy != null &&
+                  'Объективная ' +
+                    annotation.strict_accuracy.toFixed(1) +
+                    '% · Потеря ' +
+                    annotation.cpl_loss +
+                    ' сп · '}
+                {[
+                  ...annotation.motifs,
+                  ...annotation.allowed_motifs,
+                  ...annotation.missed_motifs,
+                ].join(' · ')}
+              </small>
             </section>
           )}
         </div>
-        <aside className="stack">{book.kind==='repertoire'&&<BookStats fen={fen} side={book.side} comment={node.comment}/>}
-          {game&&!blind&&<a className="btn" href={'#coach/'+game.id}>Досье этой партии</a>}
-          {game&&annotation&&onReview&&<BlindNote key={annotation.ply} id={game.id} move={annotation} saved={onReview}/>}
-          {!blind&&game?.reviewed===1&&<ScoreGrid scores={game.scores[book.side]} title={book.side==="white"?"Точность белых":"Точность чёрных"}/>}
-          {!blind&&<EnginePanel startFen={book.fen} history={pos.history({verbose:true}).map(m=>m.lan).join(" ")}
-            fen={fen}
-            depth={config.data?.deep_depth ?? 16}
-            onEval={setLive}
-          />}
+        <aside className="stack">
+          {book.kind === 'repertoire' && (
+            <BookStats fen={fen} side={book.side} comment={node.comment} />
+          )}
+          {game && !blind && (
+            <a className="btn" href={'#coach/' + game.id}>
+              Досье этой партии
+            </a>
+          )}
+          {game && annotation && onReview && (
+            <BlindNote
+              key={annotation.ply}
+              id={game.id}
+              move={annotation}
+              saved={onReview}
+            />
+          )}
+          {!blind && game?.reviewed === 1 && (
+            <ScoreGrid
+              scores={game.scores[book.side]}
+              title={
+                book.side === 'white' ? 'Точность белых' : 'Точность чёрных'
+              }
+            />
+          )}
+          {!blind && (
+            <EnginePanel
+              startFen={book.fen}
+              history={pos
+                .history({ verbose: true })
+                .map((m) => m.lan)
+                .join(' ')}
+              fen={fen}
+              depth={config.data?.deep_depth ?? 16}
+              onEval={setLive}
+            />
+          )}
           <section className="panel">
             <h2>Дерево вариантов</h2>
             <MoveTree root={root} path={path} choose={setPath} start={offset} />
-            {!blind&&game && onReview && (
+            {!blind && game && onReview && (
               <>
                 <Batch ids={[game.id]} onDone={onReview} />
                 {game.reviewed > 0 && (
@@ -414,7 +510,12 @@ function Workbench({
                       const m = game.moves.find(
                         (m) =>
                           m.ply > path.length &&
-                          ['Ошибка', 'Зевок','Упущенный мат','Нечёткое добивание'].includes(m.label || ''),
+                          [
+                            'Ошибка',
+                            'Зевок',
+                            'Упущенный мат',
+                            'Нечёткое добивание',
+                          ].includes(m.label || ''),
                       )
                       if (m) setPath(Array(m.ply).fill(0))
                       else setNotice('Дальше ошибок и зевков нет')

@@ -13,10 +13,14 @@ class BatchQueue:
     def start(self, ids, config, only_unreviewed=True, resume_id=None):
         if self.task and not self.task.done():
             raise ValueError("Пакетный анализ уже выполняется")
-        available = {r["id"]:r["reviewed"] for r in rows("SELECT id,reviewed FROM games")}
+        available = {r["id"]: r["reviewed"] for r in rows("SELECT id,reviewed FROM games")}
         if resume_id:
             previous = job_state(resume_id)
-            if not previous or previous["status"] not in ("interrupted","failed") or not previous["selected_ids"]:
+            if (
+                not previous
+                or previous["status"] not in ("interrupted", "failed")
+                or not previous["selected_ids"]
+            ):
                 raise ValueError("Этот пакет нельзя возобновить")
             ids = [i for i in previous["selected_ids"] if i not in previous["completed_ids"]]
             if not ids:
@@ -31,7 +35,8 @@ class BatchQueue:
             raise ValueError("Все выбранные партии уже разобраны")
         with db() as conn:
             job = conn.execute(
-                "INSERT INTO jobs(status,total,selected_ids) VALUES('running',?,?)", (len(selected),json.dumps(selected))
+                "INSERT INTO jobs(status,total,selected_ids) VALUES('running',?,?)",
+                (len(selected), json.dumps(selected)),
             ).lastrowid
         self.task = asyncio.create_task(self.run(job, selected, config))
         return {"id": job}
@@ -51,7 +56,8 @@ class BatchQueue:
                         errors.append(f"Партия №{game_id}: {exc}")
                     with db() as conn:
                         conn.execute(
-                            "UPDATE jobs SET done=done+1,errors=?,completed_ids=? WHERE id=?", (json.dumps(errors),json.dumps(completed), job)
+                            "UPDATE jobs SET done=done+1,errors=?,completed_ids=? WHERE id=?",
+                            (json.dumps(errors), json.dumps(completed), job),
                         )
 
         try:
@@ -81,6 +87,6 @@ def job_state(job=None):
         else one("SELECT * FROM jobs ORDER BY id DESC LIMIT 1")
     )
     if row:
-        for key in ("errors","selected_ids","completed_ids"):
+        for key in ("errors", "selected_ids", "completed_ids"):
             row[key] = json.loads(row[key])
     return row

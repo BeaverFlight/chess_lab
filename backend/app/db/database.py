@@ -20,11 +20,11 @@ def db():
 def migrate():
     with db() as conn:
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         if version > 3:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
-        conn.execute("BEGIN IMMEDIATE")
         if version == 0:
             script = (directory / "schema.sql").read_text("utf-8")
         else:
@@ -34,14 +34,31 @@ def migrate():
         for statement in script.split(";"):
             if statement.strip():
                 conn.execute(statement)
-        if version in (1,2):
+        if version in (1, 2):
             import io
+
             import chess.pgn
+
             for row in conn.execute("SELECT id,pgn FROM games"):
-                headers=chess.pgn.read_headers(io.StringIO(row["pgn"])) or {}
-                ratings=[int(headers[k]) if headers.get(k,"").isdigit() else None for k in ("WhiteElo","BlackElo")]
-                conn.execute("UPDATE games SET white_elo=?,black_elo=?,termination=? WHERE id=?",(*ratings,headers.get("Termination",""),row["id"]))
+                headers = chess.pgn.read_headers(io.StringIO(row["pgn"])) or {}
+                ratings = [
+                    int(headers[k]) if headers.get(k, "").isdigit() else None
+                    for k in ("WhiteElo", "BlackElo")
+                ]
+                last = conn.execute(
+                    "SELECT fen,uci FROM moves WHERE game_id=? ORDER BY ply DESC LIMIT 1", (row["id"],)
+                ).fetchone()
+                end_key = None
+                if last:
+                    board = chess.Board(last["fen"])
+                    board.push_uci(last["uci"])
+                    end_key = " ".join(board.fen().split()[:4])
+                conn.execute(
+                    "UPDATE games SET white_elo=?,black_elo=?,termination=?,end_key=? WHERE id=?",
+                    (*ratings, headers.get("Termination", ""), end_key, row["id"]),
+                )
         from app.services.sparring import seed
+
         seed(conn)
         conn.execute("UPDATE jobs SET status='interrupted' WHERE status='running'")
 

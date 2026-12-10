@@ -34,10 +34,23 @@ class UciEngine:
         except (OSError, TimeoutError, chess.engine.EngineError) as exc:
             raise ValueError("Не удалось запустить UCI-движок. Проверьте путь в настройках.") from exc
         try:
-            await protocol.configure({k:v for k,v in {"Threads":threads,"Hash":hash_mb}.items() if k in protocol.options})
+            await protocol.configure(
+                {
+                    k: v
+                    for k, v in {"Threads": threads, "Hash": hash_mb}.items()
+                    if k in protocol.options
+                }
+            )
             stat = Path(resolved).stat()
             identity = json.dumps(
-                [protocol.id, str(Path(resolved).resolve()), stat.st_size, stat.st_mtime_ns, threads, hash_mb],
+                [
+                    protocol.id,
+                    str(Path(resolved).resolve()),
+                    stat.st_size,
+                    stat.st_mtime_ns,
+                    threads,
+                    hash_mb,
+                ],
                 sort_keys=True,
             )
             yield cls(protocol, identity)
@@ -57,7 +70,8 @@ class UciEngine:
                 "cp": sign * 100000,
                 "mate": 0 if board.is_checkmate() else None,
                 "depth": depth,
-                "pv": [], "top_lines": [],
+                "pv": [],
+                "top_lines": [],
                 "san": "",
             }
         infos = await self.protocol.analyse(board, chess.engine.Limit(depth=depth), multipv=multipv)
@@ -99,16 +113,23 @@ class LiveEngine:
             if show_threat and not board.is_check():
                 passed = board.copy()
                 passed.push(chess.Move.null())
+                passed.clear_stack()
                 value = await engine.evaluate(passed, min(8, depth))
                 threat = next(iter(value["pv"]), None)
-            analysis = await engine.protocol.analysis(board, chess.engine.Limit(depth=depth), multipv=config.multipv)
+            analysis = await engine.protocol.analysis(
+                board, chess.engine.Limit(depth=depth), multipv=config.multipv
+            )
             self.analysis = analysis
         try:
             async for info in analysis:
                 if generation != self.generation:
                     break
                 if "pv" in info and "score" in info:
-                    lines = [pack(board, line) for line in analysis.multipv if line.get("pv") and "score" in line]
+                    lines = [
+                        pack(board, line)
+                        for line in analysis.multipv
+                        if line.get("pv") and "score" in line
+                    ]
                     if lines:
                         yield {**lines[0], "top_lines": lines, "threat_move": threat}
         finally:

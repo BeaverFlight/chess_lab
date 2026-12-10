@@ -2,8 +2,8 @@ import json
 
 from fastapi import APIRouter, Query
 
-from app.engine.scores import summary
 from app.db.database import required, rows
+from app.engine.scores import summary
 from app.schemas.models import ImportPGN, Sync
 from app.services.chesscom_sync import sync
 from app.services.pgn_importer import import_pgn
@@ -44,18 +44,38 @@ def game(game_id: int):
         (game_id,),
     )
     for m in moves:
-        for key in ("pv","motifs","top_lines","allowed_motifs","missed_motifs","refutation_pv","psych_tags"):
+        if m["cp_before"] is None:
+            m["strict_accuracy"] = m["cpl_loss"] = m["is_top1"] = None
+        for key in (
+            "pv",
+            "motifs",
+            "top_lines",
+            "allowed_motifs",
+            "missed_motifs",
+            "refutation_pv",
+            "psych_tags",
+        ):
             m[key] = json.loads(m[key] or "[]")
-    return {**result, "moves": moves, "scores": {side:summary([m for m in moves if m["side"]==side]) for side in ("white","black")}, "tree": tree(read_chapter(result["pgn"]))}
+    return {
+        **result,
+        "moves": moves,
+        "scores": {
+            side: summary([m for m in moves if m["side"] == side]) for side in ("white", "black")
+        },
+        "tree": tree(read_chapter(result["pgn"])),
+    }
 
 
-from app.schemas.models import MoveNote
 from app.db.database import db
+from app.schemas.models import MoveNote
+
 
 @router.patch("/{game_id}/moves/{ply}/note")
-def note(game_id:int,ply:int,body:MoveNote):
+def note(game_id: int, ply: int, body: MoveNote):
     with db() as conn:
-        if not conn.execute("UPDATE moves SET user_comment=?,psych_tags=? WHERE game_id=? AND ply=?",
-                 (body.user_comment,json.dumps(list(dict.fromkeys(body.psych_tags))),game_id,ply)).rowcount:
+        if not conn.execute(
+            "UPDATE moves SET user_comment=?,psych_tags=? WHERE game_id=? AND ply=?",
+            (body.user_comment, json.dumps(list(dict.fromkeys(body.psych_tags))), game_id, ply),
+        ).rowcount:
             raise KeyError("Ход не найден")
     return body

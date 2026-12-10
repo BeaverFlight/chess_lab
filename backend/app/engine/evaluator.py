@@ -36,7 +36,7 @@ def grade(before, after, white, played):
     cpl = max(0, sign * (clamp(before["cp"]) - clamp(after["cp"])))
     old, new = mover_mate(before, white), mover_mate(after, white)
     lost_mate = old is not None and old > 0 and (new is None or new < 0)
-    slower = old in (1,2) and new is not None and new >= 5
+    slower = old in (1, 2) and new is not None and new >= 5
     if lost_mate and old <= 5:
         cpl = max(cpl, 350)
     if slower:
@@ -44,19 +44,26 @@ def grade(before, after, white, played):
     if (old is None or old >= 0) and new is not None and new < 0:
         cpl = 1000
     best = before["pv"][:1] == [played]
-    top = best or (cpl <= 10 and not (old in (1,2) and (lost_mate or new > old)))
+    top = best or (cpl <= 10 and not (old in (1, 2) and (lost_mate or new > old)))
     competitive = before["mate"] is None and abs(before["cp"]) <= 400
     loss, practical, label = metrics(before["cp"], after["cp"], white)
     if best:
         loss, practical, label = 0, 100, "Точно"
     if lost_mate and old <= 3:
         label = "Упущенный мат"
-    elif not competitive and before["cp"]*sign > 300 and loss < 5 and cpl >= 250:
+    elif not competitive and before["cp"] * sign > 300 and loss < 5 and cpl >= 250:
         label = "Нечёткое добивание"
     elif not top and label == "Точно" and cpl >= 100:
         label = "Ошибка" if cpl >= 150 else "Неточность"
-    return dict(cpl_loss=cpl, strict_accuracy=100.0 if top else 100*math.exp(-0.0045*min(cpl,1000)),
-                is_competitive=int(competitive), is_top1=int(top), loss=loss, accuracy=practical, label=label)
+    return dict(
+        cpl_loss=cpl,
+        strict_accuracy=100.0 if top else 100 * math.exp(-0.0045 * min(cpl, 1000)),
+        is_competitive=int(competitive),
+        is_top1=int(top),
+        loss=loss,
+        accuracy=practical,
+        label=label,
+    )
 
 
 async def cached(engine, board, depth, multipv=1):
@@ -68,8 +75,12 @@ async def cached(engine, board, depth, multipv=1):
         if history.is_irreversible(last):
             break
         reversible.append(last.uci())
+    # Fullmove numbers do not affect play. Keep the halfmove counter when the
+    # search can encounter a draw claim, including FENs imported midgame.
+    fen_key = board.fen() if reversible else " ".join(board.fen().split()[:4])
+    draw_clock = board.halfmove_clock if board.halfmove_clock + depth >= 100 else None
     key = hashlib.sha256(
-        json.dumps([engine.identity, depth, multipv, board.fen() if reversible or board.halfmove_clock else " ".join(board.fen().split()[:4]), reversible]).encode()
+        json.dumps([engine.identity, depth, multipv, fen_key, draw_clock, reversible]).encode()
     ).hexdigest()
     hit = one("SELECT value FROM eval_cache WHERE key=?", (key,))
     if hit:
@@ -93,23 +104,51 @@ async def review(game_id, engine, config):
         board.push(move)
         after = await cached(engine, board, config.quick_depth)
         first = grade(before, after, white, move.uci())
-        if first["loss"] >= 5 or first["cpl_loss"] >= 70 or first["label"] == "Упущенный мат":
+        if (
+            first["loss"] >= 5
+            or first["cpl_loss"] >= 70
+            or row["user_comment"]
+            or row["psych_tags"] != "[]"
+        ):
             board.pop()
             before = await cached(engine, board, config.deep_depth, config.multipv)
             board.push(move)
             after = await cached(engine, board, config.deep_depth, config.multipv)
         result = grade(before, after, white, move.uci())
         board.pop()
-        allowed, missed, bad = causes(board,move,before,after,result)
+        allowed, missed, bad = causes(board, move, before, after, result)
         board.push(move)
-        output.append(dict(allowed_motifs=json.dumps(allowed),missed_motifs=json.dumps(missed),is_bad_exchange=int(bad),game_id=game_id, ply=row["ply"], cp=after["cp"], mate=after["mate"],
-                           cp_before=before["cp"], mate_before=before["mate"], best=next(iter(before["pv"]),None),
-                           pv=json.dumps(before["pv"]), refutation_pv=json.dumps(after["pv"]),
-                           top_lines=json.dumps(before["top_lines"]), motifs=json.dumps(motifs), **result))
+        output.append(
+            dict(
+                allowed_motifs=json.dumps(allowed),
+                missed_motifs=json.dumps(missed),
+                is_bad_exchange=int(bad),
+                game_id=game_id,
+                ply=row["ply"],
+                cp=after["cp"],
+                mate=after["mate"],
+                cp_before=before["cp"],
+                mate_before=before["mate"],
+                best=next(iter(before["pv"]), None),
+                pv=json.dumps(before["pv"]),
+                refutation_pv=json.dumps(after["pv"]),
+                top_lines=json.dumps(before["top_lines"]),
+                motifs=json.dumps(motifs),
+                **result,
+            )
+        )
     with db() as conn:
         columns = list(output[0])
-        conn.executemany(f"INSERT OR REPLACE INTO reviews({','.join(columns)}) VALUES({','.join(':'+c for c in columns)})",output)
-        percentages=[win_percent(r[k]) for r in output for k in ("cp_before","cp")]
-        peak,low=max(percentages),min(percentages)
-        blown=(peak>=80 and game["result"] in ("0-1","1/2-1/2")) or (low<=20 and game["result"] in ("1-0","1/2-1/2"))
-        conn.execute("UPDATE games SET reviewed=1,peak_win_pct=?,min_win_pct=?,blown_win=? WHERE id=?",(peak,low,blown,game_id))
+        conn.executemany(
+            f"INSERT OR REPLACE INTO reviews({','.join(columns)}) VALUES({','.join(':' + c for c in columns)})",
+            output,
+        )
+        percentages = [win_percent(r[k]) for r in output for k in ("cp_before", "cp")]
+        peak, low = max(percentages), min(percentages)
+        blown = (peak >= 80 and game["result"] in ("0-1", "1/2-1/2")) or (
+            low <= 20 and game["result"] in ("1-0", "1/2-1/2")
+        )
+        conn.execute(
+            "UPDATE games SET reviewed=1,peak_win_pct=?,min_win_pct=?,blown_win=? WHERE id=?",
+            (peak, low, blown, game_id),
+        )

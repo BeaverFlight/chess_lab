@@ -1,3 +1,4 @@
+ALTER TABLE games ADD COLUMN end_key TEXT;
 ALTER TABLE reviews ADD COLUMN cp_before INTEGER;
 ALTER TABLE reviews ADD COLUMN mate_before INTEGER;
 ALTER TABLE reviews ADD COLUMN cpl_loss INTEGER NOT NULL DEFAULT 0;
@@ -45,4 +46,10 @@ CREATE TABLE woodpecker_sets (
 );
 
 UPDATE games SET ply_count=(SELECT count(*) FROM moves WHERE game_id=games.id),reviewed=0;
+CREATE TABLE woodpecker_rounds (
+ set_id INTEGER NOT NULL REFERENCES woodpecker_sets ON DELETE CASCADE,
+ round INTEGER NOT NULL, seconds REAL NOT NULL, finished TEXT NOT NULL,
+ PRIMARY KEY(set_id,round)
+);
+CREATE INDEX IF NOT EXISTS moves_position_fen ON moves(fen);
 PRAGMA user_version=3;

@@ -43,11 +43,15 @@ export function Batch({
     }
     return () => feed.close()
   }, [job?.id, job?.status, onDone])
-  async function start(resume=false) {
+  async function start(resume = false) {
     setBusy(true)
     setError('')
     try {
-      const { id } = await api<{ id: number }>('/engine/jobs', 'POST', { ids, only_unreviewed:ids.length!==1,resume_id:resume?job?.id:null })
+      const { id } = await api<{ id: number }>('/engine/jobs', 'POST', {
+        ids,
+        only_unreviewed: ids.length !== 1,
+        resume_id: resume ? job?.id : null,
+      })
       setJob({ id, status: 'running', done: 0, total: ids.length, errors: [] })
     } catch (e) {
       setError(message(e))
@@ -57,7 +61,10 @@ export function Batch({
   }
   return (
     <div className="batch">
-      <button disabled={busy || job?.status === 'running'} onClick={()=>start()}>
+      <button
+        disabled={busy || job?.status === 'running'}
+        onClick={() => start()}
+      >
         <Cpu size={16} />
         {job?.status === 'running'
           ? 'Анализ ' + job.done + ' / ' + job.total
@@ -65,7 +72,9 @@ export function Batch({
             ? 'Анализ партии'
             : 'Анализ пакета'}
       </button>
-      {(job?.status==='interrupted'||job?.status==='failed')&&<button onClick={()=>start(true)}>Возобновить пакет</button>}
+      {(job?.status === 'interrupted' || job?.status === 'failed') && (
+        <button onClick={() => start(true)}>Возобновить пакет</button>
+      )}
       {job?.status === 'running' && (
         <progress max={job.total || 1} value={job.done} />
       )}

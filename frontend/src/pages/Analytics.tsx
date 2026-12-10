@@ -1,4 +1,4 @@
-import {Audit} from '../components/Audit'
+import { Audit } from '../components/Audit'
 import { useState } from 'react'
 import {
   BarChart,
@@ -67,9 +67,21 @@ export function Plot({
   )
 }
 export default function Analytics() {
-  const [cat,setCat]=useState(''),[side,setSide]=useState(''),[rated,setRated]=useState(true),[min,setMin]=useState('8'),[n,setN]=useState(''),[days,setDays]=useState('0')
-  const query=new URLSearchParams({category:cat,side,rated_only:String(rated),min_moves:min||'0',days,...(n?{last_n:n}:{})}).toString()
-  const {data:d,error}=useData<Report>('/analytics?'+query)
+  const [cat, setCat] = useState(''),
+    [side, setSide] = useState(''),
+    [rated, setRated] = useState(true),
+    [min, setMin] = useState('8'),
+    [n, setN] = useState(''),
+    [days, setDays] = useState('0')
+  const query = new URLSearchParams({
+    category: cat,
+    side,
+    rated_only: String(rated),
+    min_moves: min || '0',
+    days,
+    ...(n ? { last_n: n } : {}),
+  }).toString()
+  const { data: d, error } = useData<Report>('/analytics?' + query)
   return (
     <>
       <Header
@@ -77,7 +89,52 @@ export default function Analytics() {
         description="Точность, результаты и повторяющиеся решения в вашей игре."
         action={<Category value={cat} set={setCat} />}
       />
-      <section className="panel toolbar"><label>Сторона <select value={side} onChange={e=>setSide(e.target.value)}><option value="">Обе</option><option value="white">Белые</option><option value="black">Чёрные</option></select></label><label><input type="checkbox" checked={rated} onChange={e=>setRated(e.target.checked)}/> Рейтинговые</label><label>Минимум ходов <input type="number" min="0" value={min} onChange={e=>setMin(e.target.value)}/></label><label>Последние N <input type="number" min="1" value={n} onChange={e=>setN(e.target.value)}/></label><label>Период <select value={days} onChange={e=>setDays(e.target.value)}>{[0,7,30,90].map(d=><option key={d} value={d}>{d?d+' дней':'Всё время'}</option>)}</select></label></section>
+      <section className="panel toolbar">
+        <label>
+          Сторона{' '}
+          <select value={side} onChange={(e) => setSide(e.target.value)}>
+            <option value="">Обе</option>
+            <option value="white">Белые</option>
+            <option value="black">Чёрные</option>
+          </select>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={rated}
+            onChange={(e) => setRated(e.target.checked)}
+          />{' '}
+          Рейтинговые
+        </label>
+        <label>
+          Минимум ходов{' '}
+          <input
+            type="number"
+            min="0"
+            value={min}
+            onChange={(e) => setMin(e.target.value)}
+          />
+        </label>
+        <label>
+          Последние N{' '}
+          <input
+            type="number"
+            min="1"
+            value={n}
+            onChange={(e) => setN(e.target.value)}
+          />
+        </label>
+        <label>
+          Период{' '}
+          <select value={days} onChange={(e) => setDays(e.target.value)}>
+            {[0, 7, 30, 90].map((d) => (
+              <option key={d} value={d}>
+                {d ? d + ' дней' : 'Всё время'}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
       {!d ? (
         <Loading error={error} />
       ) : (
@@ -98,7 +155,7 @@ export default function Analytics() {
               </div>
             ))}
           </div>
-          <Audit d={d} query={query}/>
+          <Audit d={d} query={query} />
           <div className="columns">
             {[
               ['Фазы партии', d.phase],

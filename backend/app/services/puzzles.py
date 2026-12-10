@@ -1,11 +1,11 @@
 import csv
 import json
-from datetime import datetime, timezone, timedelta
-from app.config import settings
+from datetime import datetime, timedelta, timezone
 
 import chess
 from fsrs import Card, Rating, Scheduler
 
+from app.config import settings
 from app.db.database import db, one, rows
 
 scheduler = Scheduler()
@@ -20,7 +20,10 @@ def validate_line(fen, line):
     if not board.is_valid() or not line:
         raise ValueError("Некорректная позиция или пустой вариант")
     for move in line:
-        board.push_uci(move)
+        parsed = chess.Move.from_uci(move)
+        if parsed not in board.legal_moves:
+            raise ValueError("Нелегальный ход решения")
+        board.push(parsed)
 
 
 def insert(conn, key, fen, line, themes, rating, source, game_id=None):
@@ -70,16 +73,22 @@ def from_errors(username, theme="", selection=None):
         ((m.side='white' AND g.white=? COLLATE NOCASE) OR (m.side='black' AND g.black=? COLLATE NOCASE))""",
         (username, username),
     )
+    unlock = (datetime.now(timezone.utc) + timedelta(days=settings().quarantine_days)).isoformat()
     count = 0
     with db() as conn:
         from app.services.analytics import selected_games
-        selected = {g["id"] for g in selected_games(conn,username,**selection)} if selection is not None else None
+
+        selected = (
+            {g["id"] for g in selected_games(conn, username, **selection)}
+            if selection is not None
+            else None
+        )
         for m in matches:
-            tags=json.loads(m["allowed_motifs"])+json.loads(m["missed_motifs"])
+            tags = json.loads(m["allowed_motifs"]) + json.loads(m["missed_motifs"])
             if (selected is not None and m["game_id"] not in selected) or (theme and theme not in tags):
                 continue
             line = json.loads(m["pv"])[:5]
-            if line and line[0]!=m["uci"]:
+            if line and line[0] != m["uci"]:
                 added = insert(
                     conn,
                     f"game:{m['game_id']}:{m['ply']}",
@@ -91,45 +100,87 @@ def from_errors(username, theme="", selection=None):
                     m["game_id"],
                 )
                 count += added
-                if added:
-                    unlock=(datetime.now(timezone.utc)+timedelta(days=settings().quarantine_days)).isoformat()
-                    conn.execute("UPDATE puzzles SET unlock_at=?,due=?,played_uci=?,refutation_pv=? WHERE external_id=?",
-                                 (unlock,unlock,m["uci"],m["refutation_pv"],f"game:{m['game_id']}:{m['ply']}"))
+                conn.execute(
+                    """UPDATE puzzles SET themes=?,played_uci=?,refutation_pv=?,
+                    unlock_at=CASE WHEN ? THEN ? ELSE unlock_at END,due=CASE WHEN ? THEN ? ELSE due END
+                    WHERE external_id=?""",
+                    (
+                        " · ".join(tags) or m["label"],
+                        m["uci"],
+                        m["refutation_pv"],
+                        added,
+                        unlock,
+                        added,
+                        unlock,
+                        f"game:{m['game_id']}:{m['ply']}",
+                    ),
+                )
     return {"added": count}
 
 
 PUBLIC = "id,fen,themes,rating,source,game_id,prompt"
 
-def pool(source="",theme="",min_rating=None,max_rating=None,ignore_quarantine=False):
-    parts,args=[],[]
-    if source:parts.append("source=?");args.append(source)
-    if theme:parts.append("instr(lower(themes),lower(?))>0");args.append(theme)
-    if min_rating is not None:parts.append("rating>=?");args.append(min_rating)
-    if max_rating is not None:parts.append("rating<=?");args.append(max_rating)
+
+def pool(source="", theme="", min_rating=None, max_rating=None, ignore_quarantine=False):
+    parts, args = [], []
+    if source:
+        parts.append("source=?")
+        args.append(source)
+    if theme:
+        parts.append("instr(lower(themes),lower(?))>0")
+        args.append(theme)
+    if min_rating is not None:
+        parts.append("rating>=?")
+        args.append(min_rating)
+    if max_rating is not None:
+        parts.append("rating<=?")
+        args.append(max_rating)
     if not ignore_quarantine:
-        parts.append("(unlock_at IS NULL OR unlock_at<=?)");args.append(now())
-    return " AND ".join(parts) or "1",args
+        parts.append("(unlock_at IS NULL OR unlock_at<=?)")
+        args.append(now())
+    return " AND ".join(parts) or "1", args
 
 
-def next_puzzle(source="",theme="",min_rating=None,max_rating=None,ignore_quarantine=False,set_id=None):
+def next_puzzle(
+    source="", theme="", min_rating=None, max_rating=None, ignore_quarantine=False, set_id=None
+):
     if set_id:
-        entry=one("SELECT * FROM woodpecker_sets WHERE id=?",(set_id,))
-        if not entry:raise KeyError("Набор не найден")
-        ids=json.loads(entry["puzzle_ids"])
-        return {**one(f"SELECT {PUBLIC} FROM puzzles WHERE id=?",(ids[entry["cursor"]],)),
-                "round":entry["round"],"cursor":entry["cursor"],"size":len(ids)}
-    where,args=pool(source,theme,min_rating,max_rating,ignore_quarantine)
-    return one(f"SELECT {PUBLIC} FROM puzzles WHERE {where} AND (due<=? OR (? AND card IS NULL AND unlock_at IS NOT NULL)) ORDER BY due,id LIMIT 1",
-               (*args,now(),ignore_quarantine))
+        entry = one("SELECT * FROM woodpecker_sets WHERE id=?", (set_id,))
+        if not entry:
+            raise KeyError("Набор не найден")
+        ids = json.loads(entry["puzzle_ids"])
+        return {
+            **one(f"SELECT {PUBLIC} FROM puzzles WHERE id=?", (ids[entry["cursor"]],)),
+            "round": entry["round"],
+            "cursor": entry["cursor"],
+            "size": len(ids),
+        }
+    where, args = pool(source, theme, min_rating, max_rating, ignore_quarantine)
+    return one(
+        f"SELECT {PUBLIC} FROM puzzles WHERE {where} AND (due<=? OR (? AND card IS NULL AND unlock_at IS NOT NULL)) ORDER BY due,id LIMIT 1",
+        (*args, now(), ignore_quarantine),
+    )
 
 
 def create_set(body):
-    where,args=pool(body.source,body.theme,body.min_rating,body.max_rating,body.ignore_quarantine)
+    where, args = pool(
+        body.source, body.theme, body.min_rating, body.max_rating, body.ignore_quarantine
+    )
     with db() as conn:
-        ids=[r[0] for r in conn.execute(f"SELECT id FROM puzzles WHERE {where} ORDER BY random() LIMIT ?",(*args,body.count))]
-        if len(ids)<body.count:raise ValueError(f"Доступно задач: {len(ids)}. Уменьшите размер набора.")
-        return {"id":conn.execute("INSERT INTO woodpecker_sets(name,puzzle_ids,started) VALUES(?,?,?)",
-                                  (body.name,json.dumps(ids),now())).lastrowid}
+        ids = [
+            r[0]
+            for r in conn.execute(
+                f"SELECT id FROM puzzles WHERE {where} ORDER BY random() LIMIT ?", (*args, body.count)
+            )
+        ]
+        if len(ids) < body.count:
+            raise ValueError(f"Доступно задач: {len(ids)}. Уменьшите размер набора.")
+        return {
+            "id": conn.execute(
+                "INSERT INTO woodpecker_sets(name,puzzle_ids,started) VALUES(?,?,?)",
+                (body.name, json.dumps(ids), now()),
+            ).lastrowid
+        }
 
 
 def attempt(puzzle_id, moves, ignore_quarantine=False, set_id=None, round_number=None):
@@ -139,33 +190,51 @@ def attempt(puzzle_id, moves, ignore_quarantine=False, set_id=None, round_number
         row = conn.execute("SELECT * FROM puzzles WHERE id=?", (puzzle_id,)).fetchone()
         if not row:
             raise KeyError("Задача не найдена")
-        entry=None
+        entry = None
         if set_id:
-            entry=conn.execute("SELECT * FROM woodpecker_sets WHERE id=?",(set_id,)).fetchone()
-            if not entry:raise KeyError("Набор не найден")
-            ids=json.loads(entry["puzzle_ids"])
-            if ids[entry["cursor"]]!=puzzle_id or entry["round"]!=round_number:
+            entry = conn.execute("SELECT * FROM woodpecker_sets WHERE id=?", (set_id,)).fetchone()
+            if not entry:
+                raise KeyError("Набор не найден")
+            ids = json.loads(entry["puzzle_ids"])
+            if ids[entry["cursor"]] != puzzle_id or entry["round"] != round_number:
                 raise ValueError("Очередь набора изменилась")
-        elif row["due"] > now() and not (ignore_quarantine and row["unlock_at"] and row["card"] is None):
+        elif row["due"] > now() and not (
+            ignore_quarantine and row["unlock_at"] and row["card"] is None
+        ):
             raise ValueError("Попытка уже учтена")
         line = json.loads(row["line"])
         if not moves or len(moves) % 2 != 1 or moves[:-1] != line[: len(moves) - 1]:
             raise ValueError("Некорректная последовательность ходов")
         board = chess.Board(row["fen"])
         for uci in moves:
-            board.push_uci(uci)
+            parsed = chess.Move.from_uci(uci)
+            if parsed not in board.legal_moves:
+                raise ValueError("Нелегальный ход задачи")
+            board.push(parsed)
         alternate_mate = board.is_checkmate()
         correct = moves == line[: len(moves)] or alternate_mate
         reply = line[len(moves)] if correct and not alternate_mate and len(moves) < len(line) else None
         finished = alternate_mate or not correct or len(moves) + int(reply is not None) >= len(line)
         due = None
         if finished and entry:
-            cursor=entry["cursor"]+1
-            elapsed=(datetime.now(timezone.utc)-datetime.fromisoformat(entry["started"])).total_seconds()
-            if cursor==len(ids):
-                conn.execute("UPDATE woodpecker_sets SET cursor=0,round=round+1,started=?,round_seconds=0,last_seconds=? WHERE id=?",(now(),elapsed,set_id))
+            cursor = entry["cursor"] + 1
+            elapsed = (
+                datetime.now(timezone.utc) - datetime.fromisoformat(entry["started"])
+            ).total_seconds()
+            if cursor == len(ids):
+                conn.execute(
+                    "INSERT INTO woodpecker_rounds VALUES(?,?,?,?)",
+                    (set_id, entry["round"], elapsed, now()),
+                )
+                conn.execute(
+                    "UPDATE woodpecker_sets SET cursor=0,round=round+1,started=?,round_seconds=0,last_seconds=? WHERE id=?",
+                    (now(), elapsed, set_id),
+                )
             else:
-                conn.execute("UPDATE woodpecker_sets SET cursor=?,round_seconds=? WHERE id=?",(cursor,elapsed,set_id))
+                conn.execute(
+                    "UPDATE woodpecker_sets SET cursor=?,round_seconds=? WHERE id=?",
+                    (cursor, elapsed, set_id),
+                )
         elif finished:
             card = Card.from_json(row["card"]) if row["card"] else Card()
             card, _ = scheduler.review_card(card, Rating.Good if correct else Rating.Again)
@@ -174,9 +243,9 @@ def attempt(puzzle_id, moves, ignore_quarantine=False, set_id=None, round_number
         board = chess.Board(row["fen"])
         solution = board.variation_san([chess.Move.from_uci(m) for m in line]) if finished else None
         return {
-            "played_uci":row["played_uci"] if finished else None,
-            "refutation_pv":json.loads(row["refutation_pv"] or "[]") if finished else [],
-            "explanation":row["explanation"] if finished else None,
+            "played_uci": row["played_uci"] if finished else None,
+            "refutation_pv": json.loads(row["refutation_pv"] or "[]") if finished else [],
+            "explanation": row["explanation"] if finished else None,
             "correct": correct,
             "reply": reply,
             "finished": finished,

@@ -115,14 +115,29 @@ def store_game(conn, game, metadata):
             str(game),
         ),
     )
-    ratings = [metadata.get(color,{}).get("rating") or h.get(header) for color,header in (("white","WhiteElo"),("black","BlackElo"))]
+    ratings = [
+        metadata.get(color, {}).get("rating") or h.get(header)
+        for color, header in (("white", "WhiteElo"), ("black", "BlackElo"))
+    ]
     ratings = [int(v) if str(v).isdigit() else None for v in ratings]
-    conn.execute("""UPDATE games SET white_elo=coalesce(?,white_elo),black_elo=coalesce(?,black_elo),
-        termination=coalesce(?,termination),is_rated=coalesce(?,is_rated),ply_count=?
-        WHERE fingerprint=? OR url=?""",(*ratings,h.get("Termination"),metadata.get("rated"),len(moves),fingerprint,url))
+    conn.execute(
+        """UPDATE games SET white_elo=coalesce(?,white_elo),black_elo=coalesce(?,black_elo),
+        termination=coalesce(?,termination),is_rated=coalesce(?,is_rated),ply_count=?,end_key=?
+        WHERE fingerprint=? OR url=?""",
+        (
+            *ratings,
+            h.get("Termination"),
+            metadata.get("rated"),
+            len(moves),
+            " ".join(board.fen().split()[:4]),
+            fingerprint,
+            url,
+        ),
+    )
     if cur.rowcount:
         conn.executemany(
-            "INSERT INTO moves(game_id,ply,side,san,uci,fen,piece,phase,clock,spent) VALUES(?,?,?,?,?,?,?,?,?,?)", [(cur.lastrowid, *m) for m in moves]
+            "INSERT INTO moves(game_id,ply,side,san,uci,fen,piece,phase,clock,spent) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            [(cur.lastrowid, *m) for m in moves],
         )
     return cur.rowcount
 
