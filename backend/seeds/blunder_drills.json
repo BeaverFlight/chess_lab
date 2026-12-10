@@ -1,1111 +1,546 @@
 {
+  "pack": "blunder_drills",
   "version": 1,
   "items": [
     {
-      "slug": "blunder-001",
-      "fen": "4r1k1/1p2R1p1/p2p2Pp/P1pP4/8/1R3p2/1P1q3P/5B1K w - - 0 35",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "e7e8",
-          "san": "Rxe8#",
-          "refutation": []
-        },
-        {
-          "uci": "e7g7",
-          "san": "Rxg7+",
-          "refutation": [
-            "g8g7",
-            "b3b7",
-            "g7g6"
-          ]
-        },
-        {
-          "uci": "f1a6",
-          "san": "Bxa6",
-          "refutation": [
-            "d2h2",
-            "h1h2",
-            "b7a6"
-          ]
-        }
-      ],
-      "safe_move_uci": "e7e8",
-      "trap_explanations_json": {
-        "e7g7": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f1a6": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-002",
-      "fen": "8/7p/4k3/pb1p1pPB/1n1P3P/N1p1P3/4K3/8 w - - 2 43",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "a3b5",
-          "san": "Nxb5",
-          "refutation": []
-        },
-        {
-          "uci": "e2f3",
-          "san": "Kf3",
-          "refutation": [
-            "b5e2",
-            "f3e2",
-            "c3c2"
-          ]
-        },
-        {
-          "uci": "e2f2",
-          "san": "Kf2",
-          "refutation": [
-            "b4d3",
-            "f2g3",
-            "f5f4"
-          ]
-        }
-      ],
-      "safe_move_uci": "a3b5",
-      "trap_explanations_json": {
-        "e2f3": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "e2f2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-003",
-      "fen": "r3kb1r/ppqN1ppp/4pn2/1Q3b2/3P4/8/PP2PPPP/RNB1KB1R b KQkq - 0 9",
+      "slug": "bl-under-01",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "c6d4",
+      "blunder_san": "Nxd4",
+      "trap_line_uci": ["f3d4", "c5d4", "d1d4"],
+      "trap_line_san": ["Nxd4", "Bxd4", "Qxd4"],
       "candidates_json": [
-        {
-          "uci": "c7c1",
-          "san": "Qxc1#",
-          "refutation": []
-        },
-        {
-          "uci": "c7a5",
-          "san": "Qa5+",
-          "refutation": [
-            "b5a5",
-            "f8b4",
-            "a5b4"
-          ]
-        },
-        {
-          "uci": "c7c3",
-          "san": "Qc3+",
-          "refutation": [
-            "b1c3",
-            "f6d7",
-            "b5d7"
-          ]
-        }
+        {"uci": "c6d4", "san": "Nxd4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "c7c1",
-      "trap_explanations_json": {
-        "c7a5": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c7c3": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "После Nxd4 белые дважды меняются на d4, и ферзь забирает слона: чёрные теряют лёгкую фигуру.",
+      "defense_explanation": "Рокировка или d6 сохраняют материал и завершают развитие.",
+      "source_external_id": "local-blunder-01",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-004",
-      "fen": "3b4/3P4/pp2Pk2/5Q2/P6p/8/8/7K b - - 0 43",
+      "slug": "bl-under-02",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "f6e4",
+      "blunder_san": "Nxe4",
+      "trap_line_uci": ["c3e4", "c6d4", "d1d4"],
+      "trap_line_san": ["Nxe4", "Nxd4", "Qxd4"],
       "candidates_json": [
-        {
-          "uci": "f6f5",
-          "san": "Kxf5",
-          "refutation": []
-        },
-        {
-          "uci": "f6g7",
-          "san": "Kg7",
-          "refutation": [
-            "f5f8",
-            "g7f8",
-            "e6e7"
-          ]
-        },
-        {
-          "uci": "f6e7",
-          "san": "Ke7",
-          "refutation": [
-            "f5f8",
-            "e7f8",
-            "e6e7"
-          ]
-        }
+        {"uci": "f6e4", "san": "Nxe4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "f6f5",
-      "trap_explanations_json": {
-        "f6g7": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f6e7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Nxe4 меняет коней, но последующее Nxd4 приводит к потере фигуры после Nxd4 и Qxd4.",
+      "defense_explanation": "Сначала рокировка: центральные размены без необходимости создают слабости.",
+      "source_external_id": "local-blunder-02",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-005",
-      "fen": "r4rk1/1Q2bppp/p1N1p3/1p1q4/2pP1n2/2P5/PP3PPP/R4RK1 w - - 2 19",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "c6e7",
-          "san": "Nxe7+",
-          "refutation": []
-        },
-        {
-          "uci": "b7a8",
-          "san": "Qxa8",
-          "refutation": [
-            "d5g2"
-          ]
-        },
-        {
-          "uci": "b7e7",
-          "san": "Qxe7",
-          "refutation": [
-            "d5g2"
-          ]
-        }
-      ],
-      "safe_move_uci": "c6e7",
-      "trap_explanations_json": {
-        "b7a8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "b7e7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-006",
-      "fen": "r3k2r/p1bN2pp/2p1Rp2/3p3b/3P1q2/2N4P/PPPQ1PP1/R5K1 b kq - 0 16",
+      "slug": "bl-under-03",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "c5f2",
+      "blunder_san": "Bxf2+",
+      "trap_line_uci": ["e1f2", "c6d4", "f3d4"],
+      "trap_line_san": ["Kxf2", "Nxd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "e8d7",
-          "san": "Kxd7",
-          "refutation": []
-        },
-        {
-          "uci": "e8d8",
-          "san": "Kd8",
-          "refutation": [
-            "e6e8",
-            "h5e8",
-            "d2f4"
-          ]
-        },
-        {
-          "uci": "e8f7",
-          "san": "Kf7",
-          "refutation": [
-            "e6f6",
-            "f4f6",
-            "d7e5"
-          ]
-        }
+        {"uci": "c5f2", "san": "Bxf2+"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "e8d7",
-      "trap_explanations_json": {
-        "e8d8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "e8f7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Жертва Bxf2+ не подкреплена: король просто берёт слона, а чёрные не получают компенсации.",
+      "defense_explanation": "Рокировка сохраняет слона и безопасность собственного короля.",
+      "source_external_id": "local-blunder-03",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-007",
-      "fen": "R7/5pk1/4pn1p/8/3NP3/5P2/6PP/2rB2K1 b - - 0 31",
+      "slug": "bl-under-04",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "d8h4",
+      "blunder_san": "Qh4",
+      "trap_line_uci": ["f3g5", "h4h5", "g2g4"],
+      "trap_line_san": ["Ng5", "Qh5", "g4"],
       "candidates_json": [
-        {
-          "uci": "c1d1",
-          "san": "Rxd1+",
-          "refutation": []
-        },
-        {
-          "uci": "f6e4",
-          "san": "Nxe4",
-          "refutation": [
-            "d4e6",
-            "f7e6",
-            "a8g8"
-          ]
-        },
-        {
-          "uci": "c1c8",
-          "san": "Rc8",
-          "refutation": [
-            "d4e6",
-            "f7e6",
-            "a8a7"
-          ]
-        }
+        {"uci": "d8h4", "san": "Qh4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "c1d1",
-      "trap_explanations_json": {
-        "f6e4": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c1c8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Ранний выход ферзя на h4 даёт белым темпы Ng5 и g4, а атака на f2 не завершается матом.",
+      "defense_explanation": "Развитие и рокировка важнее одиночной атаки ферзём.",
+      "source_external_id": "local-blunder-04",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-008",
-      "fen": "1k6/p1p5/P2p4/3P4/1PK2r1p/4P3/8/4B3 w - - 0 58",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "e3f4",
-          "san": "exf4",
-          "refutation": []
-        },
-        {
-          "uci": "e3e4",
-          "san": "e4",
-          "refutation": [
-            "f4e4",
-            "c4b5",
-            "e4b4"
-          ]
-        },
-        {
-          "uci": "c4b5",
-          "san": "Kb5",
-          "refutation": [
-            "f4b4",
-            "e1b4",
-            "c7c6"
-          ]
-        }
-      ],
-      "safe_move_uci": "e3f4",
-      "trap_explanations_json": {
-        "e3e4": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c4b5": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-009",
-      "fen": "8/2p5/pp1p4/3P1N2/PPP1Pp2/5n1p/5K1k/8 w - - 0 47",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "f2f3",
-          "san": "Kxf3",
-          "refutation": []
-        },
-        {
-          "uci": "f5d6",
-          "san": "Nxd6",
-          "refutation": [
-            "c7d6",
-            "f2f3",
-            "h2h1"
-          ]
-        },
-        {
-          "uci": "f2e2",
-          "san": "Ke2",
-          "refutation": [
-            "f3d4",
-            "f5d4",
-            "f4f3"
-          ]
-        }
-      ],
-      "safe_move_uci": "f2f3",
-      "trap_explanations_json": {
-        "f5d6": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f2e2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-010",
-      "fen": "r2qk2r/pp1n1ppp/4pn2/3N2B1/1b1P4/4QN1P/PPb1BPP1/R4RK1 b kq - 0 12",
+      "slug": "bl-under-05",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "f6g4",
+      "blunder_san": "Ng4",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "f6d5",
-          "san": "Nxd5",
-          "refutation": []
-        },
-        {
-          "uci": "c2g6",
-          "san": "Bg6",
-          "refutation": [
-            "e3e6",
-            "f7e6",
-            "d5f6"
-          ]
-        },
-        {
-          "uci": "c2f5",
-          "san": "Bf5",
-          "refutation": [
-            "e3e6",
-            "f5e6",
-            "d5f6"
-          ]
-        }
+        {"uci": "f6g4", "san": "Ng4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "f6d5",
-      "trap_explanations_json": {
-        "c2g6": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c2f5": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Ng4 не создаёт реальной угрозы, а d4 открывает центр и атакует чёрные фигуры с выгодой для белых.",
+      "defense_explanation": "d6 укрепляет e5 и освобождает слона c8.",
+      "source_external_id": "local-blunder-05",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-011",
-      "fen": "2r3k1/1p3ppp/4p3/Q7/3q4/P1B5/1Pr2PPP/R5K1 w - - 0 23",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "c3d4",
-          "san": "Bxd4",
-          "refutation": []
-        },
-        {
-          "uci": "a5d8",
-          "san": "Qd8+",
-          "refutation": [
-            "d4d8",
-            "c3g7",
-            "c2c1"
-          ]
-        },
-        {
-          "uci": "a1a2",
-          "san": "Ra2",
-          "refutation": [
-            "d4f2",
-            "g1h1",
-            "f2g2"
-          ]
-        }
-      ],
-      "safe_move_uci": "c3d4",
-      "trap_explanations_json": {
-        "a5d8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "a1a2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-012",
-      "fen": "r7/1p4pk/2p1n3/p2p1nPp/7P/3P1P1B/PP6/2K4R w - - 0 24",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "h3f5",
-          "san": "Bxf5+",
-          "refutation": []
-        },
-        {
-          "uci": "g5g6",
-          "san": "g6+",
-          "refutation": [
-            "h7g6",
-            "h3f5",
-            "g6f5"
-          ]
-        },
-        {
-          "uci": "c1d2",
-          "san": "Kd2",
-          "refutation": [
-            "f5h4",
-            "h3f5",
-            "h4f5"
-          ]
-        }
-      ],
-      "safe_move_uci": "h3f5",
-      "trap_explanations_json": {
-        "g5g6": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c1d2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-013",
-      "fen": "8/pk1r2R1/1p2b3/8/2P2N2/1P6/1K6/8 w - - 22 61",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "f4e6",
-          "san": "Nxe6",
-          "refutation": []
-        },
-        {
-          "uci": "g7d7",
-          "san": "Rxd7+",
-          "refutation": [
-            "e6d7",
-            "b2c3",
-            "b6b5"
-          ]
-        },
-        {
-          "uci": "b2c3",
-          "san": "Kc3",
-          "refutation": [
-            "e6c4",
-            "g7d7",
-            "b7c8"
-          ]
-        }
-      ],
-      "safe_move_uci": "f4e6",
-      "trap_explanations_json": {
-        "g7d7": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "b2c3": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-014",
-      "fen": "r4rk1/pp3pBp/4p3/3p2qB/Q1p5/2PbP3/PP1N1P1P/R3K2R b KQ - 0 15",
+      "slug": "bl-under-06",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "c6b4",
+      "blunder_san": "Nb4",
+      "trap_line_uci": ["a2a3", "b4c6", "d2d4"],
+      "trap_line_san": ["a3", "Nc6", "d4"],
       "candidates_json": [
-        {
-          "uci": "g5h5",
-          "san": "Qxh5",
-          "refutation": []
-        },
-        {
-          "uci": "g5e3",
-          "san": "Qxe3+",
-          "refutation": [
-            "f2e3",
-            "g8g7",
-            "h1g1"
-          ]
-        },
-        {
-          "uci": "g5g1",
-          "san": "Qg1+",
-          "refutation": [
-            "h1g1",
-            "d3g6",
-            "g1g6"
-          ]
-        }
+        {"uci": "c6b4", "san": "Nb4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "g5h5",
-      "trap_explanations_json": {
-        "g5e3": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "g5g1": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Nb4 отбивается a3 с темпом, после чего белые занимают центр d4.",
+      "defense_explanation": "Конь полезнее на c6, а чёрным следует рокироваться.",
+      "source_external_id": "local-blunder-06",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-015",
-      "fen": "4r2k/p4r1p/2pp1b2/2p5/5P2/3P2R1/PqPB2PP/4RK2 w - - 0 22",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "e1e8",
-          "san": "Rxe8+",
-          "refutation": []
-        },
-        {
-          "uci": "g3g8",
-          "san": "Rg8+",
-          "refutation": [
-            "e8g8",
-            "e1e8",
-            "b2c1"
-          ]
-        },
-        {
-          "uci": "e1e7",
-          "san": "Re7",
-          "refutation": [
-            "b2c1",
-            "d2c1",
-            "f6e7"
-          ]
-        }
-      ],
-      "safe_move_uci": "e1e8",
-      "trap_explanations_json": {
-        "g3g8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "e1e7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-016",
-      "fen": "4r1k1/1ppbrppB/7p/p2P4/3q1P2/P4P2/1P1Q2PP/3RR2K b - - 6 26",
+      "slug": "bl-under-07",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "f7f6",
+      "blunder_san": "f6",
+      "trap_line_uci": ["f3h4", "e8g8", "d1h5"],
+      "trap_line_san": ["Nh4", "O-O", "Qh5"],
       "candidates_json": [
-        {
-          "uci": "g8h7",
-          "san": "Kxh7",
-          "refutation": []
-        },
-        {
-          "uci": "g8h8",
-          "san": "Kh8",
-          "refutation": [
-            "e1e7",
-            "d4g1",
-            "d1g1"
-          ]
-        },
-        {
-          "uci": "g8f8",
-          "san": "Kf8",
-          "refutation": [
-            "e1e7",
-            "d4g1",
-            "d1g1"
-          ]
-        }
+        {"uci": "f7f6", "san": "f6"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "g8h7",
-      "trap_explanations_json": {
-        "g8h8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "g8f8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "f6 ослабляет диагональ a2–g8 и не решает проблему развития; белые получают атаку.",
+      "defense_explanation": "Рокировка уводит короля и соединяет ладьи без ослабления структуры.",
+      "source_external_id": "local-blunder-07",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-017",
-      "fen": "3r2k1/1p2R3/7p/P4rpB/8/2n3P1/1q4PP/3R2K1 w - - 2 33",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "d1d8",
-          "san": "Rxd8+",
-          "refutation": []
-        },
-        {
-          "uci": "h5f7",
-          "san": "Bf7+",
-          "refutation": [
-            "f5f7",
-            "d1d8",
-            "f7f8"
-          ]
-        },
-        {
-          "uci": "e7e8",
-          "san": "Re8+",
-          "refutation": [
-            "d8e8",
-            "h5f7",
-            "f5f7"
-          ]
-        }
-      ],
-      "safe_move_uci": "d1d8",
-      "trap_explanations_json": {
-        "h5f7": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "e7e8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-018",
-      "fen": "4r1k1/4Pp2/pQ3b1p/6pP/q1p5/P4P2/5BPK/8 w - - 3 32",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "b6f6",
-          "san": "Qxf6",
-          "refutation": []
-        },
-        {
-          "uci": "b6a6",
-          "san": "Qxa6",
-          "refutation": [
-            "f6e5",
-            "f2g3",
-            "e5g3"
-          ]
-        },
-        {
-          "uci": "f2c5",
-          "san": "Bc5",
-          "refutation": [
-            "f6e5",
-            "g2g3",
-            "e5g3"
-          ]
-        }
-      ],
-      "safe_move_uci": "b6f6",
-      "trap_explanations_json": {
-        "b6a6": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f2c5": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-019",
-      "fen": "8/2p5/1p2B3/p7/5r2/P4p2/1PP1N2k/1K4R1 b - - 2 59",
+      "slug": "bl-under-08",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "g7g5",
+      "blunder_san": "g5",
+      "trap_line_uci": ["d2d4", "g5g4", "f3e5"],
+      "trap_line_san": ["d4", "g4", "Nxe5"],
       "candidates_json": [
-        {
-          "uci": "f3e2",
-          "san": "fxe2",
-          "refutation": []
-        },
-        {
-          "uci": "f3f2",
-          "san": "f2",
-          "refutation": [
-            "g1g2",
-            "h2g2",
-            "e2f4"
-          ]
-        },
-        {
-          "uci": "f4f8",
-          "san": "Rf8",
-          "refutation": [
-            "g1g2",
-            "h2g2",
-            "e2f4"
-          ]
-        }
+        {"uci": "g7g5", "san": "g5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "f3e2",
-      "trap_explanations_json": {
-        "f3f2": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f4f8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "g5 слишком рискованно: после d4 и g4 белые получают центр и выигрывают пешку e5.",
+      "defense_explanation": "d6 развивает позицию и сохраняет пешечный щит.",
+      "source_external_id": "local-blunder-08",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-020",
-      "fen": "8/kb5R/2pp1p2/4qP2/3pPN2/1QbP4/B1P5/2K5 b - - 2 38",
+      "slug": "bl-under-09",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "h7h5",
+      "blunder_san": "h5",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "e5f4",
-          "san": "Qxf4+",
-          "refutation": []
-        },
-        {
-          "uci": "c3d2",
-          "san": "Bd2+",
-          "refutation": [
-            "c1d2",
-            "e5f4",
-            "d2e2"
-          ]
-        },
-        {
-          "uci": "c3b2",
-          "san": "Bb2+",
-          "refutation": [
-            "c1b2",
-            "e5f5",
-            "b3b7"
-          ]
-        }
+        {"uci": "h7h5", "san": "h5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "e5f4",
-      "trap_explanations_json": {
-        "c3d2": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c3b2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "h5 игнорирует центр: d4 даёт белым комфортную игру и давление на e5.",
+      "defense_explanation": "Рокировка и d6 соответствуют требованиям позиции.",
+      "source_external_id": "local-blunder-09",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-021",
-      "fen": "r6k/6p1/p6r/1p1Qp3/7n/2P1qP1b/PP3R1P/3RN2K w - - 0 34",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "d5a8",
-          "san": "Qxa8+",
-          "refutation": []
-        },
-        {
-          "uci": "d5g8",
-          "san": "Qg8+",
-          "refutation": [
-            "a8g8",
-            "d1d8",
-            "e3f3"
-          ]
-        },
-        {
-          "uci": "d5d8",
-          "san": "Qd8+",
-          "refutation": [
-            "a8d8",
-            "d1d8",
-            "h8h7"
-          ]
-        }
-      ],
-      "safe_move_uci": "d5a8",
-      "trap_explanations_json": {
-        "d5g8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "d5d8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-022",
-      "fen": "2r2rk1/pp3ppp/8/q2p4/3nn3/P1P2B2/2QB1PPP/R1R3K1 w - - 0 17",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "c3d4",
-          "san": "cxd4",
-          "refutation": []
-        },
-        {
-          "uci": "c2e4",
-          "san": "Qxe4",
-          "refutation": [
-            "d4f3",
-            "g2f3",
-            "a5c3"
-          ]
-        },
-        {
-          "uci": "f3e4",
-          "san": "Bxe4",
-          "refutation": [
-            "d4f3",
-            "g2f3",
-            "a5c3"
-          ]
-        }
-      ],
-      "safe_move_uci": "c3d4",
-      "trap_explanations_json": {
-        "c2e4": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "f3e4": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-023",
-      "fen": "r7/bp6/4kNQ1/1b2Pp1p/p2R1P1N/P1q5/5KPP/7R b - - 6 31",
+      "slug": "bl-under-10",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "a7a5",
+      "blunder_san": "a5",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "a7d4",
-          "san": "Bxd4#",
-          "refutation": []
-        },
-        {
-          "uci": "c3d4",
-          "san": "Qxd4+",
-          "refutation": [
-            "f2g3",
-            "d4f4",
-            "g3f4"
-          ]
-        },
-        {
-          "uci": "c3g3",
-          "san": "Qg3+",
-          "refutation": [
-            "f2g3",
-            "a7d4",
-            "f6h5"
-          ]
-        }
+        {"uci": "a7a5", "san": "a5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "a7d4",
-      "trap_explanations_json": {
-        "c3d4": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c3g3": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "a5 не решает проблему развития, а белые получают перевес в центре после d4.",
+      "defense_explanation": "Рокировка — самый естественный способ завершить развитие.",
+      "source_external_id": "local-blunder-10",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-024",
-      "fen": "rn1k1bn1/ppN1p1p1/4bp2/7r/7p/3P4/PPP2PqP/R1BQK2R w KQ - 1 12",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "c7e6",
-          "san": "Nxe6+",
-          "refutation": []
-        },
-        {
-          "uci": "d1h5",
-          "san": "Qxh5",
-          "refutation": [
-            "g2f2",
-            "e1f2",
-            "e6a2"
-          ]
-        },
-        {
-          "uci": "c7a8",
-          "san": "Nxa8",
-          "refutation": [
-            "g2f2",
-            "e1f2",
-            "h5f5"
-          ]
-        }
-      ],
-      "safe_move_uci": "c7e6",
-      "trap_explanations_json": {
-        "d1h5": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "c7a8": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-025",
-      "fen": "8/8/1p6/k7/P7/1KR4r/8/8 b - - 27 64",
+      "slug": "bl-under-11",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "c5e3",
+      "blunder_san": "Be3",
+      "trap_line_uci": ["f2e3", "c6d4", "f3d4"],
+      "trap_line_san": ["fxe3", "Nxd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "h3c3",
-          "san": "Rxc3+",
-          "refutation": []
-        },
-        {
-          "uci": "h3h8",
-          "san": "Rh8",
-          "refutation": [
-            "c3c5",
-            "b6c5",
-            "b3c4"
-          ]
-        },
-        {
-          "uci": "h3h7",
-          "san": "Rh7",
-          "refutation": [
-            "c3c5",
-            "b6c5",
-            "b3c4"
-          ]
-        }
+        {"uci": "c5e3", "san": "Be3"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "h3c3",
-      "trap_explanations_json": {
-        "h3h8": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "h3h7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Be3 отдаёт слона за пешку без компенсации: fxe3 укрепляет центр белых.",
+      "defense_explanation": "Сохраните слона и завершите развитие рокировкой.",
+      "source_external_id": "local-blunder-11",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-026",
-      "fen": "1r5r/p3kp2/4p2p/4P3/R4Pp1/6P1/P1P4P/4K2R b K - 2 25",
+      "slug": "bl-under-12",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "c5d4",
+      "blunder_san": "Bxd4",
+      "trap_line_uci": ["f3d4", "c6d4", "d1d4"],
+      "trap_line_san": ["Nxd4", "Nxd4", "Qxd4"],
       "candidates_json": [
-        {
-          "uci": "b8b1",
-          "san": "Rb1+",
-          "refutation": []
-        },
-        {
-          "uci": "h6h5",
-          "san": "h5",
-          "refutation": [
-            "a4a7",
-            "e7f8",
-            "a7f7"
-          ]
-        },
-        {
-          "uci": "a7a6",
-          "san": "a6",
-          "refutation": [
-            "a4a6",
-            "b8b1",
-            "e1f2"
-          ]
-        }
+        {"uci": "c5d4", "san": "Bxd4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "b8b1",
-      "trap_explanations_json": {
-        "h6h5": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "a7a6": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Bxd4 меняет слона на коня, а последующий размен на d4 даёт белым активного ферзя.",
+      "defense_explanation": "Не открывайте линию d ферзю соперника без необходимости.",
+      "source_external_id": "local-blunder-12",
+      "difficulty": "basic"
     },
     {
-      "slug": "blunder-027",
-      "fen": "8/7R/5p2/p7/7P/2p5/3k2N1/1K6 b - - 0 48",
+      "slug": "bl-under-13",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "f6d5",
+      "blunder_san": "Nd5",
+      "trap_line_uci": ["c4d5", "c6d4", "f3d4"],
+      "trap_line_san": ["Nxd5", "Nxd4", "Nxd4"],
       "candidates_json": [
-        {
-          "uci": "c3c2",
-          "san": "c2+",
-          "refutation": []
-        },
-        {
-          "uci": "d2d3",
-          "san": "Kd3",
-          "refutation": [
-            "g2f4",
-            "d3e4",
-            "h7e7"
-          ]
-        },
-        {
-          "uci": "d2e2",
-          "san": "Ke2",
-          "refutation": [
-            "g2f4",
-            "e2f3",
-            "b1c2"
-          ]
-        }
+        {"uci": "f6d5", "san": "Nxd5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "c3c2",
-      "trap_explanations_json": {
-        "d2d3": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "d2e2": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Централизация коня на d5 не учитывает размены и оставляет чёрных с худшей структурой.",
+      "defense_explanation": "Рокировка и d6 сохраняют гибкость.",
+      "source_external_id": "local-blunder-13",
+      "difficulty": "intermediate"
     },
     {
-      "slug": "blunder-028",
-      "fen": "3r2k1/pp4bp/4qpp1/3Pp3/8/4Q2P/4B1P1/2rR3K w - - 0 27",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "d5e6",
-          "san": "dxe6",
-          "refutation": []
-        },
-        {
-          "uci": "d1c1",
-          "san": "Rxc1",
-          "refutation": [
-            "e6h3",
-            "g2h3",
-            "d8d5"
-          ]
-        },
-        {
-          "uci": "e3a7",
-          "san": "Qxa7",
-          "refutation": [
-            "c1d1",
-            "e2d1",
-            "e6h3"
-          ]
-        }
-      ],
-      "safe_move_uci": "d5e6",
-      "trap_explanations_json": {
-        "d1c1": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "e3a7": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-029",
-      "fen": "3r4/6k1/1p1pr1p1/p1p2p2/P1P1p1P1/1P1n4/3R1PBP/4R1K1 w - - 1 30",
-      "side": "white",
-      "candidates_json": [
-        {
-          "uci": "d2d3",
-          "san": "Rxd3",
-          "refutation": []
-        },
-        {
-          "uci": "e1e4",
-          "san": "Rxe4",
-          "refutation": [
-            "d3f2",
-            "g1f2",
-            "f5g4"
-          ]
-        },
-        {
-          "uci": "g2e4",
-          "san": "Bxe4",
-          "refutation": [
-            "d3f2",
-            "g1f2",
-            "f5g4"
-          ]
-        }
-      ],
-      "safe_move_uci": "d2d3",
-      "trap_explanations_json": {
-        "e1e4": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "g2e4": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
-    },
-    {
-      "slug": "blunder-030",
-      "fen": "3r4/5k2/p4Pp1/2K3Pp/2R5/P7/8/8 b - - 0 51",
+      "slug": "bl-under-14",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
       "side": "black",
+      "blunder_uci": "d8f6",
+      "blunder_san": "Qf6",
+      "trap_line_uci": ["c4d5", "f6d6", "f3g5"],
+      "trap_line_san": ["Nd5", "Qd6", "Ng5"],
       "candidates_json": [
-        {
-          "uci": "d8c8",
-          "san": "Rc8+",
-          "refutation": []
-        },
-        {
-          "uci": "d8d5",
-          "san": "Rd5+",
-          "refutation": [
-            "c5d5",
-            "h5h4",
-            "c4c7"
-          ]
-        },
-        {
-          "uci": "h5h4",
-          "san": "h4",
-          "refutation": [
-            "c4h4",
-            "d8c8",
-            "c5d6"
-          ]
-        }
+        {"uci": "d8f6", "san": "Qf6"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
       ],
-      "safe_move_uci": "d8c8",
-      "trap_explanations_json": {
-        "d8d5": "За заманчивым ходом следует форсированное опровержение соперника.",
-        "h5h4": "За заманчивым ходом следует форсированное опровержение соперника."
-      },
-      "source": "starter",
-      "source_game_id": null
+      "refutation_explanation": "Qf6 выходит под темпы Nd5 и Ng5, не улучшая безопасность короля.",
+      "defense_explanation": "Ферзь лучше остаётся на d8 до рокировки.",
+      "source_external_id": "local-blunder-14",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-15",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "d8e7",
+      "blunder_san": "Qe7",
+      "trap_line_uci": ["c4d5", "c6d8", "d2d4"],
+      "trap_line_san": ["Nd5", "Nd8", "d4"],
+      "candidates_json": [
+        {"uci": "d8e7", "san": "Qe7"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Qe7 перегружает линию e и даёт Nd5 темп; центр белых становится сильнее.",
+      "defense_explanation": "Сначала рокировка, затем выбор места ферзя по требованию позиции.",
+      "source_external_id": "local-blunder-15",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-16",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "c8g4",
+      "blunder_san": "Bg4",
+      "trap_line_uci": ["c4f7", "e8f7", "f3e5"],
+      "trap_line_san": ["Bxf7+", "Kxf7", "Nxe5+"],
+      "candidates_json": [
+        {"uci": "c8g4", "san": "Bg4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Bg4 оставляет f7 уязвимым: Bxf7+ и Nxe5+ дают белым атаку и материал.",
+      "defense_explanation": "Рокировка ликвидирует тактические угрозы на f7.",
+      "source_external_id": "local-blunder-16",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-17",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "c8e6",
+      "blunder_san": "Be6",
+      "trap_line_uci": ["c4e6", "f7e6", "f3g5"],
+      "trap_line_san": ["Bxe6", "fxe6", "Ng5"],
+      "candidates_json": [
+        {"uci": "c8e6", "san": "Be6"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "После Bxe6 и fxe6 пешечный щит чёрных ослаблен, а Ng5 усиливает давление.",
+      "defense_explanation": "Рокировка не разрушает структуру и сохраняет слона.",
+      "source_external_id": "local-blunder-17",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-18",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "c8f5",
+      "blunder_san": "Bf5",
+      "trap_line_uci": ["d2d4", "e5d4", "e4f5"],
+      "trap_line_san": ["d4", "exd4", "exf5"],
+      "candidates_json": [
+        {"uci": "c8f5", "san": "Bf5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Bf5 выходит под разменную операцию d4 и exf5; чёрные не успевают сохранить материал.",
+      "defense_explanation": "d6 освобождает слона без немедленной тактической уязвимости.",
+      "source_external_id": "local-blunder-18",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-19",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "f8d6",
+      "blunder_san": "Bd6",
+      "trap_line_uci": ["d2d4", "e5d4", "e4e5"],
+      "trap_line_san": ["d4", "exd4", "e5"],
+      "candidates_json": [
+        {"uci": "f8d6", "san": "Bd6"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Bd6 перегружает слона и позволяет e5 с темпом после центральных разменов.",
+      "defense_explanation": "Слон лучше остаётся на c5, а король рокируется.",
+      "source_external_id": "local-blunder-19",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-20",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "f8b4",
+      "blunder_san": "Bb4",
+      "trap_line_uci": ["c2c3", "b4c5", "d2d4"],
+      "trap_line_san": ["c3", "Bc5", "d4"],
+      "candidates_json": [
+        {"uci": "f8b4", "san": "Bb4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Bb4 отбивается c3, после чего d4 даёт белым центр и развитие с темпом.",
+      "defense_explanation": "Слон уже активен на c5; рокировка полезнее манёвра.",
+      "source_external_id": "local-blunder-20",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-21",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "c6e5",
+      "blunder_san": "Nxe5",
+      "trap_line_uci": ["f3e5", "f6e4", "d1f3"],
+      "trap_line_san": ["Nxe5", "Nxe4", "Qf3"],
+      "candidates_json": [
+        {"uci": "c6e5", "san": "Nxe5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Nxe5 упрощает центр, но оставляет короля в центре и позволяет Qf3 с давлением.",
+      "defense_explanation": "Рокировка предпочтительнее преждевременного упрощения.",
+      "source_external_id": "local-blunder-21",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-22",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "f6d7",
+      "blunder_san": "Nfd7",
+      "trap_line_uci": ["c4f7", "e8f7", "f3g5"],
+      "trap_line_san": ["Bxf7+", "Kxf7", "Ng5+"],
+      "candidates_json": [
+        {"uci": "f6d7", "san": "Nfd7"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Nfd7 пассивно и оставляет f7 слабым: Bxf7+ с последующим Ng5+ опасно.",
+      "defense_explanation": "Рокировка завершает развитие и убирает короля с линии e.",
+      "source_external_id": "local-blunder-22",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-23",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "c6d8",
+      "blunder_san": "Ncd8",
+      "trap_line_uci": ["d2d4", "e5d4", "e4e5"],
+      "trap_line_san": ["d4", "exd4", "e5"],
+      "candidates_json": [
+        {"uci": "c6d8", "san": "Ncd8"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Ncd8 теряет контроль над центром; d4 и e5 развивают инициативу белых.",
+      "defense_explanation": "Конь на c6 полезен, поэтому развивайте другие фигуры.",
+      "source_external_id": "local-blunder-23",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-24",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "e5e4",
+      "blunder_san": "e4",
+      "trap_line_uci": ["f3d4", "c5d4", "d1d4"],
+      "trap_line_san": ["Nd4", "Bxd4", "Qxd4"],
+      "candidates_json": [
+        {"uci": "e5e4", "san": "e4"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "e4 не нападает на коня f3, а Nd4 ведёт к разменам с активным ферзём белых.",
+      "defense_explanation": "d6 поддерживает e5 и не создаёт слабую выдвинутую пешку.",
+      "source_external_id": "local-blunder-24",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-25",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "d7d5",
+      "blunder_san": "d5",
+      "trap_line_uci": ["e4d5", "f6d5", "c3d5"],
+      "trap_line_san": ["exd5", "Nxd5", "Nxd5"],
+      "candidates_json": [
+        {"uci": "d7d5", "san": "d5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "d5 недостаточно подготовлено: размены на d5 дают белым активность и давление на открытые линии.",
+      "defense_explanation": "d6 надёжнее и сохраняет возможность d5 после рокировки.",
+      "source_external_id": "local-blunder-25",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-26",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "b7b5",
+      "blunder_san": "b5",
+      "trap_line_uci": ["c4b3", "b5b4", "c3d5"],
+      "trap_line_san": ["Bb3", "b4", "Nd5"],
+      "candidates_json": [
+        {"uci": "b7b5", "san": "b5"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "b5 ослабляет фланг и не получает материала: Bb3 и Nd5 сохраняют белым инициативу.",
+      "defense_explanation": "Рокировка предпочтительнее рискованного расширения на фланге.",
+      "source_external_id": "local-blunder-26",
+      "difficulty": "intermediate"
+    },
+    {
+      "slug": "bl-under-27",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "a8b8",
+      "blunder_san": "Rb8",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
+      "candidates_json": [
+        {"uci": "a8b8", "san": "Rb8"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Rb8 слишком пассивно при незавершённом развитии: белые получают центр после d4.",
+      "defense_explanation": "Сначала король и развитие, ладья понадобится позже.",
+      "source_external_id": "local-blunder-27",
+      "difficulty": "basic"
+    },
+    {
+      "slug": "bl-under-28",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "h8g8",
+      "blunder_san": "Rg8",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
+      "candidates_json": [
+        {"uci": "h8g8", "san": "Rg8"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Rg8 лишает чёрных права короткой рокировки и оставляет короля в центре.",
+      "defense_explanation": "O-O немедленно решает проблему безопасности.",
+      "source_external_id": "local-blunder-28",
+      "difficulty": "basic"
+    },
+    {
+      "slug": "bl-under-29",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "e8f8",
+      "blunder_san": "Kf8",
+      "trap_line_uci": ["d2d4", "e5d4", "f3d4"],
+      "trap_line_san": ["d4", "exd4", "Nxd4"],
+      "candidates_json": [
+        {"uci": "e8f8", "san": "Kf8"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Kf8 теряет рокировку и оставляет короля уязвимым при открытии центра.",
+      "defense_explanation": "Рокировка одновременно прячет короля и активирует ладью.",
+      "source_external_id": "local-blunder-29",
+      "difficulty": "basic"
+    },
+    {
+      "slug": "bl-under-30",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "side": "black",
+      "blunder_uci": "e8d7",
+      "blunder_san": "Kd7",
+      "trap_line_uci": ["d2d4", "e5d4", "d1d4"],
+      "trap_line_san": ["d4", "exd4", "Qxd4+"],
+      "candidates_json": [
+        {"uci": "e8d7", "san": "Kd7"},
+        {"uci": "e8g8", "san": "O-O"},
+        {"uci": "d7d6", "san": "d6"}
+      ],
+      "refutation_explanation": "Kd7 выводит короля в центр, а после d4 и Qxd4+ белые получают решающую инициативу.",
+      "defense_explanation": "Короткая рокировка — единственный разумный способ обеспечить безопасность.",
+      "source_external_id": "local-blunder-30",
+      "difficulty": "basic"
     }
   ]
 }
