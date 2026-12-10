@@ -188,6 +188,8 @@ export function ChessBoard({
         className="board"
         role="img"
         aria-label="Шахматная доска"
+        // A panel can move the board without resizing it between two clicks.
+        onPointerDownCapture={() => ground.current?.state.dom.bounds.clear()}
         onClick={clickSquare}
       />
       {numbered &&

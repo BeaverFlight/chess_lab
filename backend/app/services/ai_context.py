@@ -276,6 +276,10 @@ def analytics_context(selection, theme):
             "games": data["games"],
             "causes": [c for c in data["causes"] if c["theme"] == theme],
         }
+    from app.services import preparation
+    practice = preparation.report(settings().username, **selection)
+    data["preparation"] = {k: practice[k] for k in ("sessions","coverage","games","journal_counts","needs_side")}
+    data["preparation"]["top_openings"] = practice["openings"][:8]
     data["phase_b"] = advanced_analytics.phase_b_context(settings().username, selection)
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)
 

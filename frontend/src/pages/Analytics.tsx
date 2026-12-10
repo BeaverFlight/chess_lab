@@ -1,3 +1,4 @@
+import { PreparationReport } from '../components/PreparationReport'
 import { useMemo, useState } from 'react'
 import { Chess } from 'chess.js'
 import {
@@ -328,6 +329,7 @@ function ProgressTab({ query }: { query: string }) {
 
 const tabs = [
   ['overview', 'Обзор и Радар'],
+  ['preparation', 'Моя подготовка'],
   ['errors', 'Ошибки и Тепловые карты'],
   ['openings', 'Дебюты и Структуры'],
   ['progress', 'Время, Сессии и Прогресс'],
@@ -365,6 +367,7 @@ export default function Analytics() {
       <Notice text={note} />
       <nav className="analytics-tabs" aria-label="Разделы аналитики">{tabs.map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
       {tab === 'overview' && (overview.data ? <OverviewTab d={overview.data} query={query} /> : <Loading error={overview.error} />)}
+      {tab === 'preparation' && <PreparationReport key={query} query={query} />}
       {tab === 'errors' && <ErrorsTab query={query} />}
       {tab === 'openings' && <Openings query={query} />}
       {tab === 'progress' && <ProgressTab query={query} />}

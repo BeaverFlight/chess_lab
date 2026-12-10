@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from app.api.workspace import filters
 from app.config import settings
-from app.services import advanced_analytics, game_metrics
+from app.services import advanced_analytics, calculation, game_metrics, preparation
 
 router = APIRouter(prefix="/analytics")
 
@@ -59,3 +59,27 @@ async def recompute(body: RecomputeInput | None = None):
     return await game_metrics.recompute(
         settings().username, bool(body and body.backfill_multipv)
     )
+
+
+@router.get("/preparation")
+def preparation_report(
+    window: Literal["5", "10", "20"] = "10", selection: dict = Depends(filters)
+):
+    return preparation.report(settings().username, int(window), **selection)
+
+
+class CalculationEntry(BaseModel):
+    candidate: str
+    alternative: str | None = None
+    reply: str | None = None
+    estimate: Literal["better", "equal", "worse"]
+
+
+@router.get("/journal/{game_id}/{ply}")
+def journal_position(game_id: int, ply: int):
+    return calculation.position(game_id, ply)
+
+
+@router.post("/journal/{game_id}/{ply}")
+def save_calculation(game_id: int, ply: int, body: CalculationEntry):
+    return calculation.submit(game_id, ply, body.model_dump())

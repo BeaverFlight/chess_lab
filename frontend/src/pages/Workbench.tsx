@@ -1,3 +1,4 @@
+import { CalculationJournal } from '../components/CalculationJournal'
 import { askCoach, useCoachSources } from '../components/CoachDrawer'
 import { withNotes } from '../components/gameNotes'
 import { BookStats } from '../components/BookStats'
@@ -150,6 +151,7 @@ function Workbench({
     [notice, setNotice] = useState(''),
     [saving, setSaving] = useState(false),
     [dirty, setDirty] = useState(false)
+  const [journal, openJournal] = useState(false)
   const [blind, setBlind] = useState(false)
   const [drill, setDrill] = useState(false)
   const config = useData<Settings>('/settings')
@@ -325,6 +327,7 @@ function Workbench({
           .join(' ')
       })()
     : ''
+  if (journal && game) return <CalculationJournal gameId={game.id} ply={path.length+1} close={()=>openJournal(false)} backLabel="К партии" />
   return (
     <>
       <Header
@@ -346,6 +349,7 @@ function Workbench({
       />
       {game && (
         <div className="toolbar drill-toggle">
+          {main && game.moves[path.length]?.best && <button onClick={()=>openJournal(true)}>Записать свой расчёт</button>}
           <label>
             <input
               type="checkbox"

@@ -1047,3 +1047,10 @@ input::file-selector-button {
 
 .position-coach {position:absolute;top:100%;right:0;z-index:2;font-size:.76rem}
 .board-shell:has(>.position-coach) {margin-bottom:2.5rem}
+
+.prep-table { overflow-x: auto; }
+.prep-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.prep-table th, .prep-table td { padding: .7rem .5rem; vertical-align: top; border-bottom: 1px solid var(--border, #39413e); }
+.prep-table td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.prep-table small { display: block; max-width: 32rem; margin: .25rem 0; }
+.prep-table summary { cursor: pointer; }

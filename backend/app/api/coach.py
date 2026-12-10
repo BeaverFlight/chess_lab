@@ -101,3 +101,23 @@ def master_context(lesson_id: int, preset: str = "lesson"):
 
     game, stops, row = lesson(lesson_id)
     return row["title"] + "\n\n" + str(game) + "\n\n" + json.dumps(stops,ensure_ascii=False) + ctx.contract(preset)
+
+
+@router.get("/context/preparation", response_class=PlainTextResponse)
+def preparation_context(
+    selection: Annotated[dict, Depends(filters)],
+    window: Literal["5", "10", "20"] = "10",
+    preset: str = "training",
+):
+    from app.services import preparation
+
+    report = preparation.report(settings().username, int(window), **selection)
+    return (
+        "# Подготовка по сыгранным партиям\nОкна по "
+        + window
+        + " последовательных разобранных партий каждого контроля.\n"
+        + ctx.compact(selection)
+        + "\n"
+        + ctx.compact(report)
+        + ctx.contract(preset)
+    )
