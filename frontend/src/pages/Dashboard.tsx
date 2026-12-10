@@ -1,3 +1,4 @@
+import {Focus} from '../components/Focus'
 import {
   Activity,
   ArrowDownToLine,
@@ -81,6 +82,7 @@ export default function Dashboard() {
           </a>
         }
       />
+      <Focus/>
       <div className="metrics">
         {metrics.map(({ name, value, icon: Icon }) => (
           <div className="metric" key={name}>

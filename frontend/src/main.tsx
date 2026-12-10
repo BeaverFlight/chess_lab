@@ -111,7 +111,7 @@ function App() {
       content = <Training />
       break
     case 'coach':
-      content = <Coach />
+      content = <Coach gameId={id}/>
       break
     default:
       content = (

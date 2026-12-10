@@ -107,8 +107,24 @@ def attempt(puzzle_id: int, body: Attempt):
 
 
 @router.get("/coach/dossier", response_class=PlainTextResponse)
-def dossier():
-    return ai_bridge.dossier(settings().username)
+def dossier(selection:dict=Depends(filters)):
+    return ai_bridge.dossier(settings().username,**selection)
+
+@router.get("/coach/dossier/game/{game_id}", response_class=PlainTextResponse)
+def game_dossier(game_id:int):
+    return ai_bridge.game_dossier(game_id)
+
+@router.get("/coach/focus")
+def focus():
+    return ai_bridge.active_focus()
+
+@router.post("/coach/preview")
+def preview(body:CoachPrescription):
+    return body
+
+@router.get("/repertoire/position")
+def position(fen:str,side:Literal["white","black"]):
+    return repertoire.position_stats(fen,settings().username,side)
 
 
 @router.post("/coach/plans")

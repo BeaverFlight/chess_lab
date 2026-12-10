@@ -1,3 +1,4 @@
+import {Focus} from '../components/Focus'
 import { themeNames } from '../components/themes'
 import { useEffect, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
@@ -116,6 +117,7 @@ export default function Training() {
           </select>
         }
       />
+      <Focus/>
       <section className="panel toolbar"><a className="btn" href="#sparring">Эндшпили и спарринг</a><label>Тема <input value={theme} disabled={busy||!!setId} onChange={e=>setTheme(e.target.value)}/></label><label>Рейтинг от <input type="number" value={min} disabled={busy||!!setId} onChange={e=>setMin(e.target.value)}/></label><label>до <input type="number" value={max} disabled={busy||!!setId} onChange={e=>setMax(e.target.value)}/></label><label><input type="checkbox" checked={ignore} disabled={busy} onChange={e=>setIgnore(e.target.checked)}/> Включить карантинные задачи</label><label><input type="checkbox" checked={brake} onChange={e=>setBrake(e.target.checked)}/> Пауза 5 секунд</label></section>
       <div className="workbench">
         <section className="panel">

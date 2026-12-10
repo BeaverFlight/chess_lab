@@ -1,3 +1,4 @@
+import {BookStats} from '../components/BookStats'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import {
@@ -392,7 +393,8 @@ function Workbench({
             </section>
           )}
         </div>
-        <aside className="stack">
+        <aside className="stack">{book.kind==='repertoire'&&<BookStats fen={fen} side={book.side} comment={node.comment}/>}
+          {game&&!blind&&<a className="btn" href={'#coach/'+game.id}>Досье этой партии</a>}
           {game&&annotation&&onReview&&<BlindNote key={annotation.ply} id={game.id} move={annotation} saved={onReview}/>}
           {!blind&&game?.reviewed===1&&<ScoreGrid scores={game.scores[book.side]} title={book.side==="white"?"Точность белых":"Точность чёрных"}/>}
           {!blind&&<EnginePanel startFen={book.fen} history={pos.history({verbose:true}).map(m=>m.lan).join(" ")}

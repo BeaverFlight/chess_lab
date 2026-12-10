@@ -3,26 +3,31 @@ import { Clipboard, Download } from 'lucide-react'
 import { api, download, message, useData } from '../api/client'
 import { Plan } from '../types'
 import { Header, Notice } from '../components/ui'
-export default function Coach() {
-  const { data: d, error } = useData<string>('/coach/dossier'),
+export default function Coach({gameId}:{gameId?:string}) {
+  const [cat,setCat]=useState(''),[last,setLast]=useState(''),[rated,setRated]=useState(true)
+  const [preview,setPreview]=useState<(Plan&{weekly_focus?:{title:string}|null;custom_drills:unknown[];repertoire_updates:unknown[];sparring_tasks:unknown[]})|null>(null)
+  const query=new URLSearchParams({category:cat,rated_only:String(rated),...(last?{last_n:last}:{})})
+  const { data: d, error } = useData<string>(gameId?'/coach/dossier/game/'+gameId:'/coach/dossier?'+query),
     plans = useData<Plan[]>('/coach/plans')
   const [json, setJson] = useState(''),
     [note, status] = useState('')
-  async function save() {
+  async function inspect() {
     try {
       let value
       try {
-        value = JSON.parse(json.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
+        const block=json.match(/```json\s*([\s\S]*?)```/i)??json.match(/```\s*([\s\S]*?)```/)
+        value = JSON.parse(block?block[1]:json.trim())
       } catch {
         throw new Error('Проверьте синтаксис JSON')
       }
-      await api('/coach/plans', 'POST', value)
-      setJson('')
-      plans.refresh()
-      status('План тренера сохранён')
+      setPreview(await api('/coach/preview','POST',value));status('')
     } catch (e) {
       status(message(e))
     }
+  }
+  async function save(){
+    if(!preview)return
+    try{await api('/coach/plans','POST',preview);setPreview(null);setJson('');plans.refresh();status('План тренера сохранён')}catch(e){status(message(e))}
   }
   return (
     <>
@@ -32,7 +37,7 @@ export default function Coach() {
       />
       <div className="columns">
         <section className="panel form">
-          <h2>Досье игрока</h2>
+          <h2>{gameId?'Досье партии №'+gameId:'Досье игрока'}</h2>{gameId?<a href="#coach">К сводному досье</a>:<div className="toolbar"><label>Контроль<select value={cat} onChange={e=>setCat(e.target.value)}>{['','Пуля','Блиц','Рапид','Классика','Другое'].map(c=><option key={c} value={c}>{c||'Все'}</option>)}</select></label><label>Последние N<input type="number" value={last} min="1" onChange={e=>setLast(e.target.value)}/></label><label><input type="checkbox" checked={rated} onChange={e=>setRated(e.target.checked)}/> Рейтинговые</label></div>}
           <p>
             Статистика, критические позиции и формат ответа для внешнего ИИ.
           </p>
@@ -71,12 +76,12 @@ export default function Coach() {
             aria-label="Ответ тренера JSON"
             rows={10}
             value={json}
-            onChange={(e) => setJson(e.target.value)}
+            onChange={(e) => {setJson(e.target.value);setPreview(null)}}
             placeholder={'{"schema_version": "coach_prescription_v1", …}'}
           />
-          <button className="primary" disabled={!json.trim()} onClick={save}>
-            Сохранить план
-          </button>
+          <button className="primary" disabled={!json.trim()} onClick={inspect}>
+            Предпросмотр
+          </button>{preview&&<div><h3>{preview.summary}</h3><p>Задания: {preview.tasks.length} · Задачи: {preview.custom_drills.length} · Главы: {preview.repertoire_updates.length} · Спарринги: {preview.sparring_tasks.length}</p>{preview.weekly_focus&&<p>Фокус: {preview.weekly_focus.title}</p>}<details><summary>Содержимое плана</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(preview,null,2)}</pre></details><button className="primary" onClick={save}>Сохранить план</button></div>}
         </section>
       </div>
       <Notice text={note || error || plans.error} />
