@@ -15,6 +15,18 @@ def cpu_budget():
     return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
 
 
+def group_openings(ids):
+    """Stable prefix ordering keeps similar move sequences adjacent in the queue."""
+    selected = set(ids)
+    prefixes = {game_id: [] for game_id in ids}
+    starts = {r["id"]: r["start_fen"] for r in rows("SELECT id,start_fen FROM games")
+              if r["id"] in selected}
+    for row in rows("SELECT game_id,uci FROM moves WHERE ply<=16 ORDER BY game_id,ply"):
+        if row["game_id"] in selected:
+            prefixes[row["game_id"]].append(row["uci"])
+    return sorted(ids, key=lambda i: (starts.get(i, ""), tuple(prefixes[i])))
+
+
 class BatchQueue:
     def __init__(self):
         self.task = None
@@ -61,6 +73,7 @@ class BatchQueue:
             selected = [i for i in selected if not available[i]]
         if not selected:
             raise ValueError("Все выбранные партии уже разобраны")
+        selected = group_openings(selected)
         budget = cpu_budget()
         threads = min(config.threads, budget)
         workers = min(config.workers, len(selected), max(1, budget // threads))
@@ -77,6 +90,7 @@ class BatchQueue:
             "total_plies": sum(r["n"] for r in rows("SELECT game_id,count(*) AS n FROM moves GROUP BY game_id")
                                if r["game_id"] in selected_set),
             "saved_plies": 0, "truncated_searches": 0, "cache_hits": 0,
+            "cache_sources": {"local": 0, "sqlite": 0, "legacy": 0},
             "started": time.time(), "elapsed": 0,
             "workers": [{"id": i + 1, "phase": "starting", "phase_started": time.time()}
                         for i in range(workers)],
@@ -122,6 +136,9 @@ class BatchQueue:
                     w["last_info"] = time.time()
                     if values["search_update"].get("source") == "cache":
                         self.telemetry["cache_hits"] += 1
+                        source = values["search_update"].get("cache_source")
+                        if source in self.telemetry["cache_sources"]:
+                            self.telemetry["cache_sources"][source] += 1
                 else:
                     if values.get("truncated_search"):
                         w["truncated_searches"] = w.get("truncated_searches", 0) + 1

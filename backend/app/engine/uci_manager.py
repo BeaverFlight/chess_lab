@@ -24,6 +24,8 @@ class UciEngine:
     def __init__(self, protocol, identity, runtime=None):
         self.protocol = protocol
         self.identity = identity
+        # Threads and Hash affect search cost, not practical cache compatibility.
+        self.cache_identity = json.dumps(json.loads(identity)[:4], sort_keys=True)
         self.runtime = runtime or {}
 
     @classmethod

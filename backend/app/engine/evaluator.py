@@ -1,11 +1,10 @@
-import asyncio
-import hashlib
 import json
 import math
 
 import chess
 
-from app.db.database import db, one, required, rows
+from app.db.database import db, required, rows
+from app.engine.eval_cache import ReviewCache, cached
 from app.engine.motif_detector import causes, critical_gap_cp, detect
 from app.services.game_metrics import derived_game
 
@@ -68,57 +67,12 @@ def grade(before, after, white, played):
     )
 
 
-async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0):
-    # Positions with identical pieces can have different repetition histories.
-    history = board.copy()
-    reversible = []
-    while history.move_stack:
-        last = history.pop()
-        if history.is_irreversible(last):
-            break
-        reversible.append(last.uci())
-    # Fullmove numbers do not affect play. Keep the halfmove counter when the
-    # search can encounter a draw claim, including FENs imported midgame.
-    fen_key = board.fen() if reversible else " ".join(board.fen().split()[:4])
-    draw_clock = board.halfmove_clock if board.halfmove_clock + depth >= 100 else None
-    key = hashlib.sha256(
-        json.dumps([engine.identity, depth, multipv, fen_key, draw_clock, reversible]).encode()
-    ).hexdigest()
-    hit = one("SELECT value FROM eval_cache WHERE key=?", (key,))
-    if hit:
-        value = json.loads(hit["value"])
-        if observe:
-            observe({"source": "cache", "depth": value.get("depth")})
-        return value
-    if observe:
-        observe({"source": "terminal" if board.is_game_over() else "engine"})
-        # Hard watchdog: allow the UCI soft limit to finish normally first.
-        try:
-            result = await asyncio.wait_for(
-                engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit),
-                (time_limit + 30) if time_limit else 300,
-            )
-        except TimeoutError as exc:
-            raise TimeoutError(f"UCI не завершил поиск (глубина {depth})") from exc
-        observe({"depth": result.get("depth")})
-    elif time_limit:
-        result = await engine.evaluate(board, depth, multipv, time_limit=time_limit)
-    else:
-        result = await engine.evaluate(board, depth, multipv)
-    # Never reuse a search cut short by a time limit as a full-depth result.
-    if result.get("depth", 0) >= depth and all(
-        line.get("depth", 0) >= depth for line in result.get("top_lines", [])
-    ):
-        with db() as conn:
-            conn.execute("INSERT OR REPLACE INTO eval_cache VALUES(?,?)", (key, json.dumps(result)))
-    return result
-
-
 async def review(game_id, engine, config, progress=None):
     game = required("SELECT * FROM games WHERE id=?", (game_id,))
     board = chess.Board(game["start_fen"])
     moves = rows("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game_id,))
     output = []
+    local_cache = ReviewCache()
     if not moves:
         raise ValueError("В партии нет ходов")
 
@@ -132,7 +86,7 @@ async def review(game_id, engine, config, progress=None):
             if progress:
                 progress({"search_update": values})
         result = await cached(engine, board, depth, multipv, observe if progress else None,
-                              getattr(config, "position_time_limit", 0))
+                              getattr(config, "position_time_limit", 0), local=local_cache)
         if result.get("depth", 0) < depth or any(
             line.get("depth", 0) < depth for line in result.get("top_lines", [])
         ):
