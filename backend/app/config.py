@@ -32,7 +32,7 @@ class Settings(BaseModel):
     hash_mb: int = Field(64, ge=16, le=1024)
     multipv: int = Field(3, ge=1, le=5)
     quarantine_days: int = Field(5, ge=0, le=365)
-    position_time_limit: int = Field(0, ge=0, le=120)
+    position_time_limit: int = Field(10, ge=0, le=120)
 
 
 def settings() -> Settings:

@@ -59,6 +59,25 @@ export function Batch({
       setBusy(false)
     }
   }
+  async function stop() {
+    if (!job) return
+    setBusy(true)
+    try {
+      setJob(await api<Job>('/engine/jobs/' + job.id + '/stop', 'POST'))
+      onDone()
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const t = job?.telemetry
+  const phases: Record<string, string> = {
+    starting: 'Запуск движка', prepare: 'Подготовка партии', quick_before: 'Первый проход · до хода',
+    quick_after: 'Первый проход · после хода', deep_before: 'Уточнение · до хода',
+    deep_after: 'Уточнение · после хода', classify: 'Классификация', save: 'Сохранение',
+    finished: 'Завершён', failed: 'Ошибка', interrupted: 'Остановлен',
+  }
   return (
     <div className="batch">
       <button
@@ -76,7 +95,38 @@ export function Batch({
         <button onClick={() => start(true)}>Возобновить пакет</button>
       )}
       {job?.status === 'running' && (
-        <progress max={job.total || 1} value={job.done} />
+        <>
+          <progress max={job.total || 1} value={job.done} />
+          <button disabled={busy} onClick={stop}>Остановить анализ</button>
+        </>
+      )}
+      {t && job && (
+        <section style={{ width: '100%', flexBasis: '100%' }}>
+          <h3>Диагностика пакета №{job.id}</h3>
+          <p>Выбрано: {t.requested_games} · Пропущено разобранных: {t.skipped_games} ·
+            Успешно: {job.completed_ids?.length ?? 0}/{job.total} · Время: {Math.round(t.elapsed)} с</p>
+          <p>План: {t.settings.workers} движков × {t.settings.threads} UCI-потоков
+            ({t.settings.requested_workers} × {t.settings.requested_threads} запрошено);
+            доступно логических CPU: {t.settings.cpu_budget}. Хэш: {t.settings.hash_mb} МБ на движок.</p>
+          <p>Глубина: {t.settings.quick_depth}/{t.settings.deep_depth} · MultiPV: 1/{t.settings.multipv} ·
+            Лимит поиска: {t.settings.position_time_limit || 'без мягкого лимита'} {t.settings.position_time_limit ? 'с' : ''}.
+            Настройки зафиксированы при старте.</p>
+          {t.workers.map((w) => (
+            <div className="panel" key={w.id} style={{ marginTop: 8 }}>
+              <strong>Движок {w.id} · {phases[w.phase] || w.phase}</strong>
+              {w.engine && <p>{w.engine.name} · PID {w.engine.pid} · Threads: {w.engine.threads ?? 'не поддерживается'} · Hash: {w.engine.hash_mb ?? 'не поддерживается'} МБ</p>}
+              {w.engine && <small>Параметры отправлены через UCI, ответ readyok получен. Системные потоки ОС могут отличаться.</small>}
+              {w.game_id != null && <p>Партия №{w.game_id} · Полуходы: {w.done_plies ?? 0}/{w.total_plies ?? 0} · {w.san ?? ''}</p>}
+              {!!w.total_plies && <progress max={w.total_plies} value={w.done_plies ?? 0} />}
+              {w.phase.includes('_') && <p>Глубина {w.search?.depth ?? '—'}/{w.target_depth} · MultiPV {w.multipv} ·
+                Узлы {w.search?.nodes?.toLocaleString('ru-RU') ?? '—'} · NPS {w.search?.nps?.toLocaleString('ru-RU') ?? '—'} ·
+                Поиск {w.phase_elapsed ?? 0} с · {w.search?.source === 'cache' ? 'Кэш' : w.search?.source === 'terminal' ? 'Конечная позиция' : 'UCI'}</p>}
+              {w.phase.includes('_') && (w.info_age ?? w.phase_elapsed ?? 0) > 10 && <p>Давно нет нового UCI info; это может быть длительный поиск.</p>}
+              {!!w.truncated_searches && <p>Поисков ниже целевой глубины: {w.truncated_searches}</p>}
+              {w.error && <Notice text={w.error} />}
+            </div>
+          ))}
+        </section>
       )}
       <Notice
         text={

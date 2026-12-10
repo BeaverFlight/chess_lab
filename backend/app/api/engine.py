@@ -7,7 +7,6 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.config import settings
-from app.engine.jobs import job_state
 from app.schemas.models import Batch, valid_fen
 
 router = APIRouter(prefix="/engine")
@@ -58,18 +57,28 @@ async def start(body: Batch, request: Request):
 
 
 @router.get("/jobs/latest")
-def latest():
-    return job_state()
+async def latest(request: Request):
+    return request.app.state.batch.state()
+
+
+@router.post("/jobs/{job_id}/stop")
+async def stop(job_id: int, request: Request):
+    batch = request.app.state.batch
+    if batch.job != job_id or not batch.task or batch.task.done():
+        raise ValueError("Этот пакет не выполняется")
+    await batch.close()
+    return batch.state(job_id)
 
 
 @router.get("/jobs/{job_id}/events")
-async def progress(job_id: int):
-    if not job_state(job_id):
+async def progress(job_id: int, request: Request):
+    batch = request.app.state.batch
+    if not batch.state(job_id):
         raise KeyError("Пакет не найден")
 
     async def feed():
         while True:
-            value = job_state(job_id)
+            value = batch.state(job_id)
             yield event(value)
             if value["status"] != "running":
                 break

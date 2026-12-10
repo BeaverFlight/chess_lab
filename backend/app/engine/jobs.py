@@ -1,14 +1,41 @@
 import asyncio
 import json
+import logging
+import os
+import time
 
 from app.db.database import db, one, rows
 from app.engine.evaluator import review
 from app.engine.uci_manager import UciEngine
 
+log = logging.getLogger("uvicorn.error")
+
+
+def cpu_budget():
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+
 
 class BatchQueue:
     def __init__(self):
         self.task = None
+        self.job = None
+        self.telemetry = None
+
+    def state(self, job=None):
+        value = job_state(job)
+        if value and value["id"] == self.job and self.telemetry:
+            # The event loop owns the live state. Persist only checkpoints.
+            value["telemetry"] = json.loads(json.dumps(self.telemetry))
+        t = value and value.get("telemetry")
+        if t and value["status"] == "running":
+            now = time.time()
+            t["elapsed"] = round(now - t["started"], 1)
+            for w in t["workers"]:
+                if w.get("phase_started") is not None:
+                    w["phase_elapsed"] = round(now - w["phase_started"], 1)
+                if w.get("last_info") is not None:
+                    w["info_age"] = round(now - w["last_info"], 1)
+        return value
 
     def start(self, ids, config, only_unreviewed=True, resume_id=None):
         if self.task and not self.task.done():
@@ -29,55 +56,129 @@ class BatchQueue:
         selected = list(dict.fromkeys(ids)) if ids else sorted(available)
         if not selected or not set(selected) <= available.keys():
             raise ValueError("Выберите импортированные партии")
+        requested = len(selected)
         if only_unreviewed:
             selected = [i for i in selected if not available[i]]
         if not selected:
             raise ValueError("Все выбранные партии уже разобраны")
+        budget = cpu_budget()
+        threads = min(config.threads, budget)
+        workers = min(config.workers, len(selected), max(1, budget // threads))
+        self.telemetry = {
+            "settings": {
+                **config.model_dump(exclude={"username", "quarantine_days"}),
+                "requested_threads": config.threads, "requested_workers": config.workers,
+                "threads": threads, "workers": workers, "cpu_budget": budget,
+                "quick_multipv": 1,
+            },
+            "requested_games": requested, "skipped_games": requested - len(selected),
+            "started": time.time(), "elapsed": 0,
+            "workers": [{"id": i + 1, "phase": "starting", "phase_started": time.time()}
+                        for i in range(workers)],
+        }
         with db() as conn:
             job = conn.execute(
-                "INSERT INTO jobs(status,total,selected_ids) VALUES('running',?,?)",
-                (len(selected), json.dumps(selected)),
+                "INSERT INTO jobs(status,total,selected_ids,telemetry) VALUES('running',?,?,?)",
+                (len(selected), json.dumps(selected), json.dumps(self.telemetry)),
             ).lastrowid
-        self.task = asyncio.create_task(self.run(job, selected, config))
+        self.job = job
+        log.info("ChessLab batch %s: %s games; %s engines x %s UCI threads; hash %s MiB; depth %s/%s; MultiPV 1/%s; limit %ss",
+                 job, len(selected), workers, threads, config.hash_mb, config.quick_depth,
+                 config.deep_depth, config.multipv, config.position_time_limit)
+        self.task = asyncio.create_task(self.run(job, selected, config, threads, workers))
         return {"id": job}
 
-    async def run(self, job, ids, config):
+    async def run(self, job, ids, config, threads, workers):
         queue = iter(ids)
         errors = []
         completed = []
+        attempted = 0
 
-        async def worker():
-            async with UciEngine.open(config.engine_path, config.threads, config.hash_mb) as engine:
-                for game_id in queue:
-                    try:
-                        await review(game_id, engine, config)
-                        completed.append(game_id)
-                    except Exception as exc:
-                        errors.append(f"Партия №{game_id}: {exc}")
-                    with db() as conn:
-                        conn.execute(
-                            "UPDATE jobs SET done=done+1,errors=?,completed_ids=? WHERE id=?",
-                            (json.dumps(errors), json.dumps(completed), job),
-                        )
-
-        try:
-            results = await asyncio.gather(
-                *(worker() for _ in range(min(config.workers, len(ids)))), return_exceptions=True
-            )
-            errors.extend(str(e) for e in results if isinstance(e, BaseException))
-            status = "failed" if errors else "complete"
-        except asyncio.CancelledError:
-            status = "interrupted"
-        finally:
+        def checkpoint(status="running"):
+            self.telemetry["elapsed"] = round(time.time() - self.telemetry["started"], 1)
             with db() as conn:
                 conn.execute(
-                    "UPDATE jobs SET status=?,errors=? WHERE id=?", (status, json.dumps(errors), job)
+                    "UPDATE jobs SET status=?,done=?,errors=?,completed_ids=?,telemetry=? WHERE id=?",
+                    (status, attempted, json.dumps(errors), json.dumps(completed),
+                     json.dumps(self.telemetry), job),
                 )
+
+        async def worker(index):
+            nonlocal attempted
+            w = self.telemetry["workers"][index]
+            def progress(values):
+                if "phase" in values:
+                    w["phase_started"] = time.time()
+                if "search" in values:
+                    w.pop("last_info", None)
+                    w.pop("info_age", None)
+                if "search_update" in values:
+                    w.setdefault("search", {}).update(values["search_update"])
+                    w["last_info"] = time.time()
+                else:
+                    if values.get("truncated_search"):
+                        w["truncated_searches"] = w.get("truncated_searches", 0) + 1
+                    w.update(values)
+            try:
+                async with UciEngine.open(config.engine_path, threads, config.hash_mb) as engine:
+                    w["engine"] = engine.runtime
+                    log.info("ChessLab batch %s worker %s: %s", job, index + 1, engine.runtime)
+                    for game_id in queue:
+                        w.update(game_id=game_id, done_plies=0, total_plies=0,
+                                 search={}, truncated_searches=0, truncated_search=False)
+                        w.pop("ply", None)
+                        w.pop("san", None)
+                        w.pop("last_info", None)
+                        progress({"phase": "prepare"})
+                        try:
+                            await review(game_id, engine, config, progress)
+                            completed.append(game_id)
+                            log.info("ChessLab batch %s: game %s complete (%s/%s)",
+                                     job, game_id, len(completed), len(ids))
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as exc:
+                            errors.append(f"Партия №{game_id}: {exc}")
+                            log.exception("ChessLab batch %s game %s failed", job, game_id)
+                            if engine.protocol.returncode.done() or isinstance(exc, TimeoutError):
+                                attempted += 1
+                                checkpoint()
+                                raise
+                        attempted += 1
+                        checkpoint()
+                progress({"phase": "finished"})
+            except asyncio.CancelledError:
+                progress({"phase": "interrupted"})
+                raise
+            except Exception as exc:
+                progress({"phase": "failed", "error": str(exc)})
+                raise
+
+        tasks = [asyncio.create_task(worker(i)) for i in range(workers)]
+        status = "failed"
+        try:
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            errors.extend(str(e) or type(e).__name__ for e in results if isinstance(e, BaseException))
+            status = "failed" if errors or len(completed) != len(ids) else "complete"
+        except asyncio.CancelledError:
+            status = "interrupted"
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+        finally:
+            checkpoint(status)
+            log.info("ChessLab batch %s: %s, %s/%s complete", job, status, len(completed), len(ids))
 
     async def close(self):
         if self.task and not self.task.done():
             self.task.cancel()
-            await self.task
+            try:
+                await self.task
+            except asyncio.CancelledError:
+                # Cancellation before the coroutine first runs.
+                if self.job:
+                    with db() as conn:
+                        conn.execute("UPDATE jobs SET status='interrupted' WHERE id=? AND status='running'", (self.job,))
 
 
 def job_state(job=None):
@@ -89,4 +190,5 @@ def job_state(job=None):
     if row:
         for key in ("errors", "selected_ids", "completed_ids"):
             row[key] = json.loads(row[key])
+        row["telemetry"] = json.loads(row["telemetry"]) if row.get("telemetry") else None
     return row

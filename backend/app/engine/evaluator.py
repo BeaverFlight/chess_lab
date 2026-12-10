@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import math
@@ -90,7 +91,14 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0):
         return value
     if observe:
         observe({"source": "terminal" if board.is_game_over() else "engine"})
-        result = await engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit)
+        # Hard watchdog: allow the UCI soft limit to finish normally first.
+        try:
+            result = await asyncio.wait_for(
+                engine.evaluate(board, depth, multipv, observe=observe, time_limit=time_limit),
+                (time_limit + 30) if time_limit else 300,
+            )
+        except TimeoutError as exc:
+            raise TimeoutError(f"UCI не завершил поиск (глубина {depth})") from exc
         observe({"depth": result.get("depth")})
     elif time_limit:
         result = await engine.evaluate(board, depth, multipv, time_limit=time_limit)

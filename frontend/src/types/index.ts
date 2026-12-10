@@ -1,5 +1,6 @@
 export type Side = 'white' | 'black'
 export interface Settings {
+  position_time_limit: number
   threads: number
   hash_mb: number
   multipv: number
@@ -137,6 +138,24 @@ export interface Job {
   total: number
   done: number
   errors: string[]
+  selected_ids?: number[]
+  completed_ids?: number[]
+  telemetry?: {
+    settings: {
+      engine_path: string; threads: number; workers: number; requested_threads: number
+      requested_workers: number; cpu_budget: number; hash_mb: number
+      quick_depth: number; deep_depth: number; multipv: number; quick_multipv: number
+      position_time_limit: number
+    }
+    requested_games: number; skipped_games: number; elapsed: number
+    workers: {
+      id: number; phase: string; game_id?: number; ply?: number; san?: string
+      done_plies?: number; total_plies?: number; phase_elapsed?: number; info_age?: number
+      target_depth?: number; multipv?: number; truncated_searches?: number; error?: string
+      engine?: { pid: number; name: string; path: string; threads: number | null; hash_mb: number | null }
+      search?: { source?: string; depth?: number; nps?: number; nodes?: number; time?: number }
+    }[]
+  } | null
 }
 export interface Scores {
   combat_accuracy: number | null
