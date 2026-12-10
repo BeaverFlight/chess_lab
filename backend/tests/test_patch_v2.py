@@ -465,3 +465,4 @@ def test_specialised_ai_drill_actions(client, action_type, path, mode):
     assert any(card["source"] == "coach" for card in client.get(f"/api/training/{path}").json())
     client.post(f"/api/coach/patch/{applied['id']}/undo").raise_for_status()
     assert not rows("SELECT * FROM puzzles WHERE source='coach'")
+    assert not any(card["source"] == "coach" for card in client.get(f"/api/training/{path}").json())

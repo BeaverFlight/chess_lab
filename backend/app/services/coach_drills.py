@@ -4,7 +4,7 @@ import json
 
 import chess
 
-from app.db.database import db, library_db
+from app.db.database import db
 
 
 def _forcing(board):
@@ -23,7 +23,10 @@ def sync():
                 "SELECT * FROM puzzles WHERE source='coach' AND mode IN ('exchange','blunder_check','prophylaxis')"
             )
         ]
-    with library_db() as library:
+    with db() as library:
+        for table in ("exchange_drills","blunder_drills","prophylaxis_drills"):
+            library.execute(f"""DELETE FROM own_{table} WHERE source='coach' AND slug NOT IN
+                (SELECT 'coach-' || replace(external_id,':','-') FROM puzzles WHERE source='coach')""")
         for row in rows:
             board = chess.Board(row["fen"])
             line = json.loads(row["line"])
@@ -40,7 +43,7 @@ def sync():
                 if not candidate:
                     continue
                 library.execute(
-                    """INSERT OR IGNORE INTO exchange_drills
+                    """INSERT OR IGNORE INTO own_exchange_drills
                     (slug,fen,side,candidate_move_uci,candidate_move_san,should_exchange,best_moves_uci,explanation_md,themes,source)
                     VALUES(?,?,?,?,?,?,?,?,?,'coach')""",
                     (
@@ -65,7 +68,7 @@ def sync():
                 if len(candidates) < 3:
                     continue
                 library.execute(
-                    """INSERT OR IGNORE INTO blunder_drills
+                    """INSERT OR IGNORE INTO own_blunder_drills
                     (slug,fen,side,candidates_json,safe_move_uci,trap_explanations_json,source,source_game_id)
                     VALUES(?,?,?,?,?,?,'coach',?)""",
                     (
@@ -85,7 +88,7 @@ def sync():
                 if not threat:
                     continue
                 library.execute(
-                    """INSERT OR IGNORE INTO prophylaxis_drills
+                    """INSERT OR IGNORE INTO own_prophylaxis_drills
                     (slug,fen,side,threat_uci,threat_san,threat_explanation,defense_moves_uci,defense_explanation,source,source_game_id)
                     VALUES(?,?,?,?,?,?,?,?,'coach',?)""",
                     (

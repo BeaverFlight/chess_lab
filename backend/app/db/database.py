@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 7:
+        if version > 8:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -102,7 +102,11 @@ def migrate():
                     if column in present:
                         continue
                 conn.execute(statement)
-        conn.execute("PRAGMA user_version=7")
+        if version < 8:
+            for statement in (directory / "v8.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    conn.execute(statement)
+            conn.execute("PRAGMA user_version=8")
         from app.services.sparring import seed
 
         seed(conn)
@@ -113,6 +117,8 @@ def migrate():
         version = library.execute("PRAGMA user_version").fetchone()[0]
         if version > 2:
             raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
+        if version == 1 and "loaded" not in {r[1] for r in library.execute("PRAGMA table_info(content_packs)")}:
+            library.execute("ALTER TABLE content_packs ADD COLUMN loaded TEXT")
         if version < 2:
             for statement in (Path(__file__).parent / "library.sql").read_text("utf-8").split(";"):
                 if statement.strip():
@@ -121,6 +127,18 @@ def migrate():
         from app.services.seed_loader import load_all
 
         load_all(library)
+
+    # Recover generated cards from older libraries before removing their old copies.
+    with db() as conn:
+        conn.execute("ATTACH DATABASE ? AS content", (str(data_dir() / "library.sqlite3"),))
+        for table,kind in (("exchange_drills","exchange"),("blunder_drills","blunder"),("prophylaxis_drills","prophylaxis")):
+            for row in conn.execute(f"SELECT * FROM content.{table} WHERE source IN ('personal','coach')").fetchall():
+                keys=[k for k in row.keys() if k!="id"]
+                conn.execute(f"INSERT OR IGNORE INTO own_{table}({','.join(keys)}) VALUES({','.join('?' for _ in keys)})",tuple(row[k] for k in keys))
+                new_id=conn.execute(f"SELECT id FROM own_{table} WHERE slug=?",(row["slug"],)).fetchone()[0]
+                conn.execute("UPDATE OR IGNORE library_progress SET item_id=? WHERE item_type=? AND item_id=?",(-new_id,kind,row["id"]))
+                conn.execute(f"DELETE FROM content.{table} WHERE id=?",(row["id"],))
+
 
 
 def rows(sql, params=()):
@@ -139,3 +157,14 @@ def required(sql, params=()):
     if result is None:
         raise KeyError("Запись не найдена")
     return result
+
+
+@contextmanager
+def drill_db():
+    """Read built-in and personal cards together. Negative IDs identify personal cards."""
+    with db() as conn:
+        conn.execute("ATTACH DATABASE ? AS content", (str(data_dir() / "library.sqlite3"),))
+        for table in ("exchange_drills","blunder_drills","prophylaxis_drills","endgame_lessons"):
+            columns=",".join(r[1] for r in conn.execute(f"PRAGMA main.table_info(own_{table})") if r[1]!="id")
+            conn.execute(f"CREATE TEMP VIEW {table} AS SELECT id,{columns} FROM content.{table} UNION ALL SELECT -id,{columns} FROM main.own_{table}")
+        yield conn

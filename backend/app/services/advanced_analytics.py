@@ -158,7 +158,7 @@ def heatmaps(username, mode, side, **selection):
         games = analytics.selected_games(conn, username, **selection)
         own, _, _ = _records(conn, games, username, side)
     for row in own:
-        if mode in ("bishop", "knight") and row["piece"] != mode[0]:
+        if mode in ("bishop", "knight") and row["piece"] != {"bishop":"b","knight":"n"}[mode]:
             continue
         if mode == "blunders" and not (row["loss"] >= 10 or row["cpl_loss"] >= 150):
             continue
@@ -207,8 +207,9 @@ def opening_explorer(username, side, fen=chess.STARTING_FEN, **selection):
                         branch["strict"].append(review["strict_accuracy"])
                         if review["is_competitive"]:
                             branch["competitive"].append(review["strict_accuracy"])
-                        if move_row["ply"] <= 20 and review["cp"] is not None:
-                            branch["eval10"].append(review["cp"] * (1 if side == "white" else -1))
+                    tenth = records.get(20)
+                    if tenth and tenth["cp"] is not None:
+                        branch["eval10"].append(tenth["cp"] * (1 if side == "white" else -1))
                     break
                 position.push_uci(move_row["uci"])
     moves = []

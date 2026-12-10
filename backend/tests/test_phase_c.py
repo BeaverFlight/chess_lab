@@ -214,3 +214,15 @@ def test_endgame_move_requires_valid_body(client):
         f"/api/training/endgames/{lesson_id}/move",
         json={"run_id": "missing", "ply": -1, "move": "e2e4"},
     ).status_code == 422
+
+
+def test_migrate_phase_a_library(tmp_path,monkeypatch):
+    import sqlite3
+    monkeypatch.setenv("CHESSLAB_DATA",str(tmp_path))
+    with sqlite3.connect(tmp_path/"library.sqlite3") as conn:
+        conn.execute("CREATE TABLE content_packs(name TEXT PRIMARY KEY,version INTEGER NOT NULL)")
+        conn.execute("PRAGMA user_version=1")
+    migrate()
+    migrate()
+    with library_db() as conn:
+        assert conn.execute("SELECT count(*) FROM lib_puzzles").fetchone()[0]==300

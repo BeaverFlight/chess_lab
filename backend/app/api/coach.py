@@ -43,7 +43,7 @@ async def study(chapter_id: int, fen: str = "", preset: str = "repertoire"):
 
 
 @router.get("/context/puzzle/{puzzle_id}", response_class=PlainTextResponse)
-async def puzzle(puzzle_id: int, played: str = "", preset: str = "training"):
+async def puzzle(puzzle_id: str, played: str = "", preset: str = "training"):
     return await ctx.puzzle_context(puzzle_id, played) + ctx.contract(preset)
 
 

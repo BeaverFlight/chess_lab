@@ -1044,3 +1044,6 @@ input::file-selector-button {
   .training-modes button { transition:none; }
   .replay-box .board * { animation:none !important; transition:none !important; }
 }
+
+.position-coach {position:absolute;top:100%;right:0;z-index:2;font-size:.76rem}
+.board-shell:has(>.position-coach) {margin-bottom:2.5rem}

@@ -162,7 +162,7 @@ export function Tactics({
     url: '/coach/context/puzzle/' + puzzle?.id + '?played=' + encodeURIComponent(moves.join(' ')),
     preset: 'training',
   }
-  useCoachSources(puzzle && !String(puzzle.id).startsWith('lib:') ? [context] : [])
+  useCoachSources(puzzle ? [context] : [])
   const refutation = answer?.played_uci ? [answer.played_uci, ...answer.refutation_pv] : []
 
   return (
@@ -213,7 +213,7 @@ export function Tactics({
               <button className="primary" disabled={busy} onClick={next}>
                 <Crosshair size={16} /> {answer?.finished || setId ? 'Следующая задача' : 'Другая задача'}
               </button>
-              {!String(puzzle.id).startsWith('lib:') && <button onClick={() => askCoach(context)}>Спросить ИИ</button>}
+              {<button onClick={() => askCoach(context)}>Спросить ИИ</button>}
             </div>
           </>
         ) : (

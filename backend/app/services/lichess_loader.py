@@ -221,7 +221,7 @@ def run_download(
                             job_id, batch, counts, processed, inserted, skipped
                         )
                     elif processed % 1000 == 0:
-                        _checkpoint(job_id, status, processed, inserted, skipped, counts)
+                        _checkpoint(job_id, "running", processed, inserted, skipped, counts)
                     if sum(counts.values()) >= limit or all(
                         counts[theme] >= quota for theme in selected
                     ):

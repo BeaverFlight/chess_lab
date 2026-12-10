@@ -4,13 +4,13 @@ import json
 
 import chess
 
-from app.db.database import db, library_db
+from app.db.database import db
 
 
 def _insert(conn, table, slug, values):
     columns = list(values)
     cursor = conn.execute(
-        f"INSERT OR IGNORE INTO {table}(slug,{','.join(columns)}) VALUES(?,{','.join('?' for _ in columns)})",
+        f"INSERT OR IGNORE INTO own_{table}(slug,{','.join(columns)}) VALUES(?,{','.join('?' for _ in columns)})",
         (slug, *values.values()),
     )
     return cursor.rowcount == 1
@@ -36,7 +36,7 @@ def generate():
             )
         ]
     counts = {"exchange": 0, "blunder": 0, "prophylaxis": 0}
-    with library_db() as library:
+    with db() as library:
         for row in rows:
             board = chess.Board(row["fen"])
             best = chess.Move.from_uci(row["best"])

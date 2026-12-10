@@ -4,7 +4,7 @@ from uuid import uuid4
 import chess
 
 from app.config import settings
-from app.db.database import db, library_db
+from app.db.database import db, drill_db
 from app.engine.uci_manager import UciEngine
 from app.services.sparring import bot
 from app.services.training import record_progress
@@ -13,7 +13,7 @@ RUNS = {}
 
 
 def lessons():
-    with library_db() as conn:
+    with drill_db() as conn:
         items = [dict(row) for row in conn.execute("SELECT * FROM endgame_lessons ORDER BY tier,id")]
     with db() as conn:
         for item in items:
@@ -26,7 +26,7 @@ def lessons():
 
 
 def lesson(lesson_id):
-    with library_db() as conn:
+    with drill_db() as conn:
         row = conn.execute("SELECT * FROM endgame_lessons WHERE id=?", (lesson_id,)).fetchone()
     if not row:
         raise KeyError("Урок эндшпиля не найден")
@@ -70,7 +70,7 @@ async def _evaluate(board, player):
     return value["cp"] * (1 if player else -1)
 
 
-async def _assess(run, board):
+async def _assess(run, board, completed_move=True):
     item = run["lesson"]
     player = item["side"] == "white"
     outcome = board.outcome(claim_draw=True)
@@ -78,12 +78,12 @@ async def _assess(run, board):
         if item["goal"] == "draw":
             return "won" if outcome.winner in (None, player) else "lost"
         return "won" if outcome.winner == player else "lost"
-    if item["goal"] == "win":
+    if completed_move and item["goal"] == "win":
         cp = await _evaluate(board, player)
         run["advantage_streak"] = run["advantage_streak"] + 1 if cp >= 400 else 0
         if run["advantage_streak"] >= 5:
             return "won"
-    if run["player_moves"] >= item["move_limit"]:
+    if completed_move and run["player_moves"] >= item["move_limit"]:
         return "lost"
     return "playing"
 
@@ -107,7 +107,7 @@ async def play(lesson_id, run_id, ply, uci):
     board.push(move)
     run["moves"].append(uci)
     run["player_moves"] += 1
-    status = await _assess(run, board)
+    status = await _assess(run, board, False)
     reply = None
     effective_elo = None
     if status == "playing":

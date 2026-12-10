@@ -17,6 +17,7 @@ from app.schemas.patch import (
     Annotate,
     BlunderDrills,
     Envelope,
+    EndgameLessons,
     ExchangeDrills,
     Lesson,
     Plan,
@@ -326,6 +327,11 @@ def write_action(journal, a, patch):
                 },
             )
         return {"задач": len(a.items)}
+    if isinstance(a, EndgameLessons):
+        for lesson in a.items:
+            valid_fen(lesson.fen)
+            journal.write("own_endgame_lessons", {**lesson.model_dump(exclude={"bot_elo"}),"slug":"coach-"+uuid4().hex})
+        return {"уроков":len(a.items)}
     if isinstance(a, Sparring):
         for p in a.items:
             journal.write(

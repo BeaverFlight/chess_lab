@@ -3,7 +3,7 @@ import json
 import chess
 
 from app.config import settings
-from app.db.database import db, library_db
+from app.db.database import drill_db, db, library_db
 from app.engine.uci_manager import UciEngine
 from app.services.training import record_progress
 
@@ -66,7 +66,7 @@ async def evaluation_attempt(drill_id, estimate, factors, plan):
 
 
 async def exchange_evaluation(drill_id):
-    with library_db() as conn:
+    with drill_db() as conn:
         row = conn.execute("SELECT * FROM exchange_drills WHERE id=?", (drill_id,)).fetchone()
     if not row:
         raise KeyError("Карточка размена не найдена")

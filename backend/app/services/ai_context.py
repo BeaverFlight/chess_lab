@@ -7,13 +7,14 @@ import chess
 
 from app.api.engine import tension
 from app.config import settings
-from app.db.database import db, required, rows
+from app.db.database import library_db, db, required, rows
 from app.engine.evaluator import cached, win_percent
 from app.engine.scores import summary
 from app.engine.uci_manager import UciEngine
 from app.schemas.models import valid_fen
 from app.schemas.patch import (
     Annotate,
+    EndgameLessons, ExchangeDrills, BlunderDrills, ProphylaxisDrills,
     Lesson,
     Plan,
     Puzzles,
@@ -28,10 +29,10 @@ from app.services.ai_patcher import normalize
 
 PRESETS = {
     "game": [Annotate],
-    "training": [Puzzles, Sparring, Wood, Plan],
+    "training": [Puzzles, ExchangeDrills, BlunderDrills, ProphylaxisDrills, EndgameLessons, Sparring, Wood, Plan],
     "repertoire": [Repertoire],
     "lesson": [Study, Lesson],
-    "all": [Annotate, Repertoire, Study, Lesson, Puzzles, Sparring, Plan, Wood],
+    "all": [Annotate, Repertoire, Study, Lesson, EndgameLessons, Puzzles, ExchangeDrills, BlunderDrills, ProphylaxisDrills, Sparring, Plan, Wood],
 }
 PIECES = ["", "пешка", "конь", "слон", "ладья", "ферзь", "король"]
 
@@ -314,7 +315,13 @@ async def study_context(chapter_id, fen):
 
 
 async def puzzle_context(puzzle_id, played):
-    p = required("SELECT * FROM puzzles WHERE id=?", (puzzle_id,))
+    source, _, key = str(puzzle_id).rpartition(":")
+    if source=="lib":
+        with library_db() as conn:
+            p=conn.execute("SELECT fen,line_uci AS line,prompt FROM lib_puzzles WHERE id=?",(key,)).fetchone()
+            if p is None: raise KeyError("Задача не найдена")
+    else:
+        p = required("SELECT * FROM puzzles WHERE id=?", (key,))
     board = chess.Board(p["fen"])
     parts = [
         f"# Задача №{puzzle_id}",

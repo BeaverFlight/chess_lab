@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import chess
 from fsrs import Card, Rating, Scheduler
 
-from app.db.database import db, library_db, one
+from app.db.database import drill_db, db, library_db, one
 from app.services import coach_drills
 from app.services import puzzles as personal_puzzles
 
@@ -331,7 +331,7 @@ def db_rows(sql, args=()):
 
 def exchange_list():
     coach_drills.sync()
-    with library_db() as conn:
+    with drill_db() as conn:
         return [
             {**dict(row), "themes": json.loads(row["themes"])}
             for row in conn.execute(
@@ -342,7 +342,7 @@ def exchange_list():
 
 
 def exchange_attempt(drill_id, exchange, move):
-    with library_db() as conn:
+    with drill_db() as conn:
         row = conn.execute("SELECT * FROM exchange_drills WHERE id=?", (drill_id,)).fetchone()
     if not row:
         raise KeyError("Карточка размена не найдена")
@@ -363,7 +363,7 @@ def exchange_attempt(drill_id, exchange, move):
 
 def blunder_list():
     coach_drills.sync()
-    with library_db() as conn:
+    with drill_db() as conn:
         result = []
         for row in conn.execute("SELECT * FROM blunder_drills ORDER BY RANDOM() LIMIT 100"):
             candidates = [
@@ -386,7 +386,7 @@ def blunder_list():
 
 
 def blunder_attempt(drill_id, move):
-    with library_db() as conn:
+    with drill_db() as conn:
         row = conn.execute("SELECT * FROM blunder_drills WHERE id=?", (drill_id,)).fetchone()
     if not row:
         raise KeyError("Карточка зевка не найдена")
@@ -408,7 +408,7 @@ def blunder_attempt(drill_id, move):
 
 def prophylaxis_list():
     coach_drills.sync()
-    with library_db() as conn:
+    with drill_db() as conn:
         return [
             dict(row)
             for row in conn.execute(
@@ -418,7 +418,7 @@ def prophylaxis_list():
 
 
 def prophylaxis_attempt(drill_id, step, move):
-    with library_db() as conn:
+    with drill_db() as conn:
         row = conn.execute("SELECT * FROM prophylaxis_drills WHERE id=?", (drill_id,)).fetchone()
     if not row:
         raise KeyError("Задача профилактики не найдена")

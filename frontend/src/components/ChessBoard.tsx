@@ -1,3 +1,4 @@
+import {askCoach} from './CoachDrawer'
 import { useData } from '../api/client'
 import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Chessground } from 'chessground'
@@ -209,6 +210,7 @@ export function ChessBoard({
               </span>
             )
           })}
+      {location.hash.startsWith('#training') && <button className="position-coach" onClick={()=>askCoach({label:'Текущая позиция тренажёра',url:'/coach/context/position?fen='+encodeURIComponent(fen),preset:'training'})}>Спросить ИИ по позиции</button>}
       {tension && <Tension fen={fen} side={side} />}
       {promotion && (
         <div className="promotion">

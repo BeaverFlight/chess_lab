@@ -124,3 +124,15 @@ def test_phase_b_endpoints_and_ai_export(client):
     context = client.get("/api/coach/context/analytics?min_moves=0")
     assert context.status_code == 200 and '"phase_b"' in context.text
     assert '"opening_explorer"' in context.text and '"period_compare"' in context.text
+
+
+def test_knight_heatmap_and_opening_eval_on_short_game(client):
+    client.post("/api/games/import", json={"pgn":"1. Nf3 d5 *"}).raise_for_status()
+    fill_one = """INSERT INTO reviews(game_id,ply,cp,best,pv,loss,accuracy,label,motifs,cp_before,strict_accuracy)
+                  VALUES(1,1,17,'g1f3','["g1f3"]',0,100,'Точно','[]',0,100)"""
+    with db() as conn:
+        conn.execute(fill_one)
+    grid = client.get("/api/analytics/heatmaps?side=white&mode=knight&min_moves=0").json()
+    assert next(c for c in grid["cells"] if c["square"]=="g1")["count"]==1
+    explorer = client.get("/api/analytics/opening-explorer?side=white&min_moves=0").json()
+    assert explorer["moves"][0]["avg_eval_move10"] is None

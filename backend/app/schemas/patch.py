@@ -102,11 +102,25 @@ class ExchangeDrills(Puzzles):
 
 
 class BlunderDrills(Puzzles):
-    type: Literal["create_blunder_drills"]
+    type: Literal["create_blunder_checks","create_blunder_drills"]
 
 
 class ProphylaxisDrills(Puzzles):
     type: Literal["create_prophylaxis_drills"]
+
+
+class EndgameItem(SparTask):
+    description: Text
+    category: Text
+    tier: int = Field(1,ge=1,le=10)
+    move_limit: int = Field(30,ge=1,le=150)
+    ideal_plan_md: Text
+    target_wins: int = Field(3,ge=1,le=100)
+
+
+class EndgameLessons(Model):
+    type: Literal["create_endgame_lessons"]
+    items: list[EndgameItem] = Field(min_length=1)
 
 
 class Spar(SparTask):
@@ -144,7 +158,7 @@ class Wood(Model):
 
 
 Action = Annotated[
-    Annotate | Repertoire | Study | Lesson | Puzzles | ExchangeDrills | BlunderDrills | ProphylaxisDrills | Sparring | Plan | Wood,
+    Annotate | Repertoire | Study | Lesson | Puzzles | ExchangeDrills | BlunderDrills | ProphylaxisDrills | Sparring | EndgameLessons | Plan | Wood,
     Field(discriminator="type"),
 ]
 actions = TypeAdapter(Action)

@@ -196,18 +196,16 @@ async def backfill_gaps(username=""):
             """SELECT m.game_id,m.ply,m.fen FROM moves m JOIN reviews r USING(game_id,ply)
             WHERE r.critical_gap_cp IS NULL ORDER BY m.game_id,m.ply"""
         )
-        with db() as conn:
-            for item in pending:
-                board = chess.Board(item["fen"])
-                result = await cached(
-                    engine, board, cfg.quick_depth, 2, time_limit=cfg.position_time_limit
-                )
-                gap = critical_gap_cp(result, board.legal_moves.count())
-                conn.execute(
-                    "UPDATE reviews SET critical_gap_cp=?,top_lines=? WHERE game_id=? AND ply=?",
-                    (gap, json.dumps(result["top_lines"]), item["game_id"], item["ply"]),
-                )
-                filled += int(gap is not None)
+        for item in pending:
+            board = chess.Board(item["fen"])
+            result = await cached(
+                engine, board, cfg.quick_depth, 2, time_limit=cfg.position_time_limit
+            )
+            gap = critical_gap_cp(result, board.legal_moves.count())
+            with db() as conn:
+                conn.execute("UPDATE reviews SET critical_gap_cp=?,top_lines=? WHERE game_id=? AND ply=? AND critical_gap_cp IS NULL",
+                             (gap, json.dumps(result["top_lines"]), item["game_id"], item["ply"]))
+            filled += int(gap is not None)
     return filled
 
 
