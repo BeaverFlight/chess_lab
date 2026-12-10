@@ -86,7 +86,7 @@ class Puzzle(Model):
     fen: Text
     moves: Moves
     themes: list[Text]
-    mode: Literal["standard", "exchange", "blunder_check", "calculation"] = "standard"
+    mode: Literal["standard", "exchange", "blunder_check", "calculation", "prophylaxis"] = "standard"
     prompt: Text
     explanation: Text
     source_game_id: int | None = None
@@ -95,6 +95,18 @@ class Puzzle(Model):
 class Puzzles(Model):
     type: Literal["create_puzzles"]
     items: list[Puzzle] = Field(min_length=1)
+
+
+class ExchangeDrills(Puzzles):
+    type: Literal["create_exchange_drills"]
+
+
+class BlunderDrills(Puzzles):
+    type: Literal["create_blunder_drills"]
+
+
+class ProphylaxisDrills(Puzzles):
+    type: Literal["create_prophylaxis_drills"]
 
 
 class Spar(SparTask):
@@ -132,7 +144,7 @@ class Wood(Model):
 
 
 Action = Annotated[
-    Annotate | Repertoire | Study | Lesson | Puzzles | Sparring | Plan | Wood,
+    Annotate | Repertoire | Study | Lesson | Puzzles | ExchangeDrills | BlunderDrills | ProphylaxisDrills | Sparring | Plan | Wood,
     Field(discriminator="type"),
 ]
 actions = TypeAdapter(Action)

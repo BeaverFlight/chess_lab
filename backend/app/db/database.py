@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 6:
+        if version > 7:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -72,8 +72,14 @@ def migrate():
             for statement in (directory / "v5.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
-        if 0 < version < 6:
-            for statement in (directory / "v6.sql").read_text("utf-8").split(";"):
+        if 0 < version < 7:
+            migration = "v6.sql" if version < 6 else "v7.sql"
+            if version < 6:
+                statements = (directory / "v6.sql").read_text("utf-8").split(";")
+                statements += (directory / "v7.sql").read_text("utf-8").split(";")
+            else:
+                statements = (directory / migration).read_text("utf-8").split(";")
+            for statement in statements:
                 statement = statement.strip()
                 if not statement:
                     continue
@@ -84,7 +90,19 @@ def migrate():
                     if column in present:
                         continue
                 conn.execute(statement)
-        conn.execute("PRAGMA user_version=6")
+        elif version == 0:
+            for statement in (directory / "v7.sql").read_text("utf-8").split(";"):
+                statement = statement.strip()
+                if not statement:
+                    continue
+                parts = statement.split()
+                if len(parts) >= 6 and parts[0].upper() == "ALTER" and parts[3].upper() == "ADD":
+                    table, column = parts[2], parts[5]
+                    present = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+                    if column in present:
+                        continue
+                conn.execute(statement)
+        conn.execute("PRAGMA user_version=7")
         from app.services.sparring import seed
 
         seed(conn)
@@ -93,11 +111,16 @@ def migrate():
     with library_db() as library:
         library.execute("BEGIN IMMEDIATE")
         version = library.execute("PRAGMA user_version").fetchone()[0]
-        if version > 1:
+        if version > 2:
             raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
-        if not version:
-            library.execute("CREATE TABLE content_packs(name TEXT PRIMARY KEY, version INTEGER NOT NULL)")
-            library.execute("PRAGMA user_version=1")
+        if version < 2:
+            for statement in (Path(__file__).parent / "library.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    library.execute(statement)
+        library.execute("PRAGMA user_version=2")
+        from app.services.seed_loader import load_all
+
+        load_all(library)
 
 
 def rows(sql, params=()):
