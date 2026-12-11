@@ -87,3 +87,9 @@ def test_library_progress_backfill_and_new_attempt(client):
     with db() as conn:
         assert conn.execute("SELECT count(*),sum(success) FROM skill_opportunities WHERE source_type='repertoire'").fetchone()[:]==(4,3)
         assert [r[0] for r in conn.execute("SELECT id FROM skill_opportunities ORDER BY id")][:3]==old_ids
+
+def test_puzzle_theme_formats():
+    assert sg.puzzle_skills("fork pin opening")=={"tactics.forks","tactics.pins"}
+    assert sg.puzzle_skills('["fork","pin"]')=={"tactics.forks","tactics.pins"}
+    assert sg.puzzle_skills("Упущенная вилка · Тихий ход")=={"tactics.forks","tactics.quiet_combo"}
+    assert sg.puzzle_skills("opening")==set()

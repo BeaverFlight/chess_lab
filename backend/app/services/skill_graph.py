@@ -47,8 +47,25 @@ def decode(value):
 
 def puzzle_skills(themes):
     result = set()
-    for tag in decode(themes) or []:
-        key = tag.casefold()
+    # The library stores a JSON list; personal cards use either Lichess
+    # whitespace-separated tags or Russian multiword tags joined by a middle dot.
+    if isinstance(themes,str):
+        try:
+            decoded=json.loads(themes)
+        except ValueError:
+            decoded=themes
+        if isinstance(decoded,str):
+            if "·" in decoded:
+                themes=[tag.strip() for tag in decoded.split("·")]
+            elif any(ord(c)>127 for c in decoded):
+                themes=[decoded.strip()]
+            else:
+                themes=decoded.split()
+        else:
+            themes=decoded
+    for tag in themes or []:
+        if not isinstance(tag,str): continue
+        key = tag.casefold().strip()
         if key in THEMES:
             result.add(THEMES[key])
         if key.startswith("matein") or "мат" in key:
