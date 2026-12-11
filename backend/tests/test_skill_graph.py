@@ -69,3 +69,21 @@ def test_rebuild_real_game_and_incremental(client):
     assert sg.rebuild("Student")["changed_games"]==1
     with db() as conn:
         assert conn.execute("SELECT success FROM skill_opportunities WHERE skill_id='tactics.forks' AND game_id=?",(gid,)).fetchone()[0]==0
+
+def test_library_progress_backfill_and_new_attempt(client):
+    from app.services.training import record_progress
+    with db() as conn:
+        # Explicit repertoire card exercises history independent of seed themes.
+        key=conn.execute("INSERT INTO repertoire_cards(side,position_key,fen,moves) VALUES('white','test',?,'[\"e2e4\"]')",
+                         (chess.STARTING_FEN,)).lastrowid
+        conn.execute("""INSERT INTO library_progress(item_type,item_id,wins,attempts)
+                         VALUES('repertoire',?,2,3)""",(key,))
+    sg.rebuild("")
+    with db() as conn:
+        assert conn.execute("SELECT count(*),sum(success) FROM skill_opportunities WHERE source_type='repertoire'").fetchone()[:]==(3,2)
+        old_ids=[r[0] for r in conn.execute("SELECT id FROM skill_opportunities ORDER BY id")]
+    record_progress("repertoire",key,True)
+    sg.rebuild("")
+    with db() as conn:
+        assert conn.execute("SELECT count(*),sum(success) FROM skill_opportunities WHERE source_type='repertoire'").fetchone()[:]==(4,3)
+        assert [r[0] for r in conn.execute("SELECT id FROM skill_opportunities ORDER BY id")][:3]==old_ids

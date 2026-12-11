@@ -327,26 +327,41 @@ def _history_training(conn):
     # Old library progress retains counts, not per-attempt timestamps. Restore the
     # missing aggregate evidence explicitly as historical records, never invent moves.
     with library_db() as lib:
-        for p in conn.execute("SELECT * FROM library_progress WHERE item_type IN ('puzzle','repertoire')").fetchall():
-            kind=p["item_type"]; key=p["item_id"]
-            if kind=="puzzle":
+        for p in conn.execute("""SELECT * FROM library_progress WHERE item_type IN
+                                  ('puzzle','repertoire','exchange','blunder','prophylaxis','calculation','endgame')""").fetchall():
+            kind=p["item_type"]; key=p["item_id"]; difficulty=None
+            if kind in ("puzzle","calculation"):
                 row=lib.execute("SELECT * FROM lib_puzzles WHERE id=?",(key,)).fetchone()
                 if not row: continue
-                skills=puzzle_skills(row["themes"]); difficulty=row["rating"]
-            else:
+                skills=puzzle_skills(row["themes"]) if kind=="puzzle" else {DRILL_SKILLS[kind]}
+                difficulty=row["rating"]
+            elif kind=="repertoire":
                 row=conn.execute("SELECT * FROM repertoire_cards WHERE id=?",(key,)).fetchone()
                 if not row: continue
-                skills={"opening.repertoire_knowledge"}; difficulty=None
+                skills={"opening.repertoire_knowledge"}
+            else:
+                table={"exchange":"exchange_drills","blunder":"blunder_drills","prophylaxis":"prophylaxis_drills","endgame":"endgame_lessons"}[kind]
+                row=(conn.execute(f"SELECT * FROM own_{table} WHERE id=?",(-key,)).fetchone()
+                     if key<0 else lib.execute(f"SELECT * FROM {table} WHERE id=?",(key,)).fetchone())
+                if not row: continue
+                skills=sparring_skills(row) if kind=="endgame" else {DRILL_SKILLS[kind]}
+            source=kind if kind in ("puzzle","repertoire") else "sparring" if kind=="endgame" else "puzzle"
             prefix=f"{kind}:library:{key}:attempt:"
             for skill in skills:
-                conn.execute("DELETE FROM skill_opportunities WHERE skill_id=? AND source_type=? AND source_ref LIKE ?",
-                             (skill,kind,prefix+"historical:%"))
-                existing=conn.execute("SELECT count(*),coalesce(sum(success),0) FROM skill_opportunities WHERE skill_id=? AND source_type=? AND source_ref LIKE ?",
-                                      (skill,kind,prefix+"%")).fetchone()
+                existing=conn.execute("""SELECT count(*),coalesce(sum(success),0) FROM skill_opportunities
+                    WHERE skill_id=? AND source_type=? AND source_ref LIKE ? AND source_ref NOT LIKE ?""",
+                    (skill,source,prefix+"%",prefix+"historical:%")).fetchone()
                 missing=max(0,p["attempts"]-existing[0]); wins=max(0,min(missing,p["wins"]-existing[1]))
-                for i in range(missing):
-                    record_opportunity(skill,kind,prefix+f"historical:{i}",row["fen"],i<wins,
-                                       difficulty=difficulty,occurred_at=p["updated"],connection=conn)
+                desired={prefix+f"historical:{i}":int(i<wins) for i in range(missing)}
+                old={r["source_ref"]:r["success"] for r in conn.execute("""SELECT source_ref,success FROM skill_opportunities
+                       WHERE skill_id=? AND source_type=? AND source_ref LIKE ?""",(skill,source,prefix+"historical:%"))}
+                for ref in old.keys()-desired.keys():
+                    conn.execute("DELETE FROM skill_opportunities WHERE skill_id=? AND source_type=? AND source_ref=?",
+                                 (skill,source,ref))
+                for ref,success in desired.items():
+                    if old.get(ref)!=success:
+                        record_opportunity(skill,source,ref,row["fen"],success,
+                                           difficulty=difficulty,occurred_at=p["updated"],connection=conn)
     for row in conn.execute("""SELECT p.*,r.id AS run_id,r.status FROM sparring_runs r
                                JOIN sparring_positions p ON p.id=r.position_id WHERE r.status IN ('won','lost')"""):
         record_sparring(conn,row,row["run_id"],row["status"])
