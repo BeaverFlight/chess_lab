@@ -296,6 +296,12 @@ def analytics_context(selection, theme):
     data["skill_graph_global"] = skill_graph.graph()
     from app.services import cognitive_lab
     data["cognitive_lab"] = cognitive_lab.analytics()
+    from app.services import opening_intelligence
+    sides = [selection["side"]] if selection.get("side") in ("white","black") else ["white","black"]
+    data["opening_intelligence"] = {side: {
+        "passports": opening_intelligence.passports(side, selection.get("category",""))[:12],
+        "gaps": opening_intelligence.gaps(side, selection.get("category",""))[:12],
+    } for side in sides}
     data["cognitive_lab_note"] = "Наблюдения по выполнению заданий, не психологический диагноз."
     data["skill_graph_note"] = "Карта навыков общая, не ограничена фильтрами этого аудита. Первопричины — гипотезы, а не диагноз."
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)

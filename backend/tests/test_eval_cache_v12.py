@@ -104,7 +104,7 @@ def test_legacy_archive_switch(client, monkeypatch):
     result = asyncio.run(cached(Engine([10]), chess.Board(), 10, local=ReviewCache(legacy_enabled=False)))
     assert result["depth"] == 10
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 17
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 18
 
 
 

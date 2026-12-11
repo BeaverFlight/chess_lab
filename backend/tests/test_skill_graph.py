@@ -15,7 +15,7 @@ def test_smoothing_and_transfer():
 
 def test_taxonomy_root_and_history(client):
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0]==17
+        assert conn.execute("PRAGMA user_version").fetchone()[0]==18
         assert conn.execute("SELECT count(*) FROM skills").fetchone()[0]==36
         assert conn.execute("SELECT count(*) FROM skill_dependencies").fetchone()[0]>=25
         for i in range(10):

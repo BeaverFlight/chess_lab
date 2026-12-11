@@ -19,6 +19,7 @@ import {
 import Dashboard from './pages/Dashboard'
 import { GamesList, ImportGames } from './pages/GamesList'
 const AtlasPractice = lazy(() => import('./pages/AtlasPractice'))
+const OpeningIntelligence = lazy(() => import('./pages/OpeningIntelligence'))
 const Dna = lazy(() => import('./pages/Dna'))
 const Cognitive = lazy(() => import('./pages/Cognitive'))
 const Skills = lazy(() => import('./pages/Skills'))
@@ -122,12 +123,14 @@ function App() {
       content = <Settings />
       break
     case 'repertoire':
+      content = <OpeningIntelligence />
+      break
     case 'studies':
-      content = <Library repertoire={page === 'repertoire'} />
+      content = <Library repertoire={false} />
       break
     case 'line':
     case 'chapter':
-      content = <StudyBoard id={id} />
+      content = <StudyBoard id={id} ply={ply} />
       break
     case 'example':
       content = <Example />

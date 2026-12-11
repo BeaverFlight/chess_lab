@@ -113,7 +113,7 @@ def test_api_session_and_skills(client,monkeypatch):
     assert response.json()["is_success"]
     assert client.post("/api/cognitive/finish",json=submit).status_code==400
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0]==17
+        assert conn.execute("PRAGMA user_version").fetchone()[0]==18
         assert conn.execute("SELECT count(*) FROM cognitive_sessions").fetchone()[0]==1
         assert conn.execute("SELECT success FROM skill_opportunities WHERE source_type='cognitive' AND skill_id='calculation.candidates'").fetchone()[0]==1
     assert client.get("/api/cognitive/analytics").json()["calibration"]["brier"]==pytest.approx(.04)

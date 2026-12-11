@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "slug": "scotch",
+      "side": "white",
+      "family_ru": "Шотландская партия",
+      "eco_prefix": "C45",
+      "start_moves_uci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "d2d4",
+        "e5d4",
+        "f3d4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 75,
+        "risk_vs_cautious": 60,
+        "initiative_vs_reactive": 70,
+        "open_vs_closed": 85,
+        "complicating_vs_simplifying": 65,
+        "attack_vs_defense": 70,
+        "dynamic_vs_static": 75,
+        "initiative_vs_material": 60,
+        "flank_vs_central": 25,
+        "maneuver_vs_direct": 25
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "opening.development",
+        "calculation.candidates",
+        "tactics.pins"
+      ],
+      "structures_json": [
+        "Открытый центр",
+        "Изолированная пешка d"
+      ],
+      "description_ru": "Раннее вскрытие центра; развивать слонов с темпом, контролировать d4/e5 и открытые линии."
+    },
+    {
+      "slug": "italian",
+      "side": "white",
+      "family_ru": "Итальянская партия",
+      "eco_prefix": "C50",
+      "start_moves_uci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 55,
+        "risk_vs_cautious": 45,
+        "initiative_vs_reactive": 55,
+        "open_vs_closed": 50,
+        "complicating_vs_simplifying": 45,
+        "attack_vs_defense": 55,
+        "dynamic_vs_static": 55,
+        "initiative_vs_material": 40,
+        "flank_vs_central": 45,
+        "maneuver_vs_direct": 60
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "strategy.pawn_structures",
+        "opening.development",
+        "strategy.prophylaxis"
+      ],
+      "structures_json": [
+        "Закрытый центр d3/e4",
+        "Центр c3–d4"
+      ],
+      "description_ru": "Постепенное развитие с c3 и d3, манёвры коня и своевременный центральный прорыв d4."
+    },
+    {
+      "slug": "spanish",
+      "side": "white",
+      "family_ru": "Испанская партия",
+      "eco_prefix": "C60",
+      "start_moves_uci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 40,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 55,
+        "open_vs_closed": 35,
+        "complicating_vs_simplifying": 45,
+        "attack_vs_defense": 50,
+        "dynamic_vs_static": 45,
+        "initiative_vs_material": 45,
+        "flank_vs_central": 45,
+        "maneuver_vs_direct": 80
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "strategy.pawn_structures",
+        "strategy.prophylaxis",
+        "strategy.positional_exchanges",
+        "opening.middlegame_plans"
+      ],
+      "structures_json": [
+        "Закрытый испанский центр",
+        "Разменная структура"
+      ],
+      "description_ru": "Давление на e5, перегруппировка фигур и подготовка d4; важно выбирать размены и понимать пространство."
+    },
+    {
+      "slug": "london",
+      "side": "white",
+      "family_ru": "Лондонская система",
+      "eco_prefix": "D02",
+      "start_moves_uci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "g8f6",
+        "c1f4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 30,
+        "risk_vs_cautious": 30,
+        "initiative_vs_reactive": 45,
+        "open_vs_closed": 35,
+        "complicating_vs_simplifying": 30,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 35,
+        "initiative_vs_material": 25,
+        "flank_vs_central": 40,
+        "maneuver_vs_direct": 65
+      },
+      "target_skills_json": [
+        "opening.development",
+        "strategy.piece_activity",
+        "strategy.pawn_structures",
+        "strategy.prophylaxis"
+      ],
+      "structures_json": [
+        "Треугольник c3–d4–e3"
+      ],
+      "description_ru": "Надёжное развитие слона до e3, контроль e5 и выбор момента для c4 или e4."
+    },
+    {
+      "slug": "queens-gambit",
+      "side": "white",
+      "family_ru": "Ферзевый гамбит",
+      "eco_prefix": "D06",
+      "start_moves_uci": [
+        "d2d4",
+        "d7d5",
+        "c2c4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 40,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 55,
+        "open_vs_closed": 45,
+        "complicating_vs_simplifying": 45,
+        "attack_vs_defense": 50,
+        "dynamic_vs_static": 45,
+        "initiative_vs_material": 40,
+        "flank_vs_central": 30,
+        "maneuver_vs_direct": 65
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.space",
+        "strategy.positional_exchanges",
+        "strategy.piece_activity"
+      ],
+      "structures_json": [
+        "Карлсбад",
+        "Изолированная пешка d"
+      ],
+      "description_ru": "Давление на центр и пешечные слабости; атака меньшинства либо игра на активность фигур."
+    },
+    {
+      "slug": "english",
+      "side": "white",
+      "family_ru": "Английское начало",
+      "eco_prefix": "A10",
+      "start_moves_uci": [
+        "c2c4",
+        "e7e5",
+        "b1c3"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 40,
+        "risk_vs_cautious": 45,
+        "initiative_vs_reactive": 50,
+        "open_vs_closed": 40,
+        "complicating_vs_simplifying": 50,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 45,
+        "initiative_vs_material": 40,
+        "flank_vs_central": 75,
+        "maneuver_vs_direct": 75
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.weak_squares",
+        "strategy.piece_activity",
+        "opening.middlegame_plans"
+      ],
+      "structures_json": [
+        "Обращённая сицилианская",
+        "Симметрия c-пешек"
+      ],
+      "description_ru": "Гибкие транспозиции, давление на d5 и борьба за открывающиеся линии ферзевого фланга."
+    },
+    {
+      "slug": "reti",
+      "side": "white",
+      "family_ru": "Дебют Рети",
+      "eco_prefix": "A05",
+      "start_moves_uci": [
+        "g1f3",
+        "d7d5",
+        "c2c4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 35,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 45,
+        "open_vs_closed": 40,
+        "complicating_vs_simplifying": 40,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 40,
+        "initiative_vs_material": 40,
+        "flank_vs_central": 80,
+        "maneuver_vs_direct": 80
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.prophylaxis",
+        "strategy.weak_squares",
+        "opening.middlegame_plans"
+      ],
+      "structures_json": [
+        "Гипермодернистский центр",
+        "Фианкетто"
+      ],
+      "description_ru": "Контроль центра фигурами и переход в каталонские или английские структуры."
+    },
+    {
+      "slug": "vienna",
+      "side": "white",
+      "family_ru": "Венская партия",
+      "eco_prefix": "C25",
+      "start_moves_uci": [
+        "e2e4",
+        "e7e5",
+        "b1c3"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 75,
+        "risk_vs_cautious": 75,
+        "initiative_vs_reactive": 75,
+        "open_vs_closed": 65,
+        "complicating_vs_simplifying": 75,
+        "attack_vs_defense": 75,
+        "dynamic_vs_static": 75,
+        "initiative_vs_material": 70,
+        "flank_vs_central": 45,
+        "maneuver_vs_direct": 30
+      },
+      "target_skills_json": [
+        "calculation.candidates",
+        "tactics.pins",
+        "opening.development"
+      ],
+      "structures_json": [
+        "Открытый центр",
+        "Гамбит f4"
+      ],
+      "description_ru": "Гибкий выбор между спокойным развитием и f4; расчёт инициативы и безопасности короля."
+    },
+    {
+      "slug": "catalan",
+      "side": "white",
+      "family_ru": "Каталонское начало",
+      "eco_prefix": "E01",
+      "start_moves_uci": [
+        "d2d4",
+        "g8f6",
+        "c2c4",
+        "e7e6",
+        "g2g3"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 35,
+        "risk_vs_cautious": 45,
+        "initiative_vs_reactive": 55,
+        "open_vs_closed": 55,
+        "complicating_vs_simplifying": 40,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 50,
+        "initiative_vs_material": 60,
+        "flank_vs_central": 70,
+        "maneuver_vs_direct": 75
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "strategy.pawn_structures",
+        "strategy.positional_exchanges",
+        "strategy.weak_squares"
+      ],
+      "structures_json": [
+        "Фианкетто",
+        "Открытая диагональ g2–a8"
+      ],
+      "description_ru": "Долговременное давление слона g2, компенсация за пешку и грамотное вскрытие линий."
+    },
+    {
+      "slug": "alapin-white",
+      "side": "white",
+      "family_ru": "Сицилианская защита · Алапин",
+      "eco_prefix": "B22",
+      "start_moves_uci": [
+        "e2e4",
+        "c7c5",
+        "c2c3"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 45,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 55,
+        "open_vs_closed": 55,
+        "complicating_vs_simplifying": 40,
+        "attack_vs_defense": 50,
+        "dynamic_vs_static": 50,
+        "initiative_vs_material": 35,
+        "flank_vs_central": 25,
+        "maneuver_vs_direct": 45
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.space",
+        "strategy.piece_activity",
+        "opening.development"
+      ],
+      "structures_json": [
+        "Изолированная пешка d",
+        "Пешечный центр"
+      ],
+      "description_ru": "Строить центр d4, понимать размены и развитие при изолированной пешке."
+    },
+    {
+      "slug": "accelerated-dragon",
+      "side": "black",
+      "family_ru": "Сицилианская защита · Ускоренный дракон",
+      "eco_prefix": "B34",
+      "start_moves_uci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "b8c6",
+        "d2d4",
+        "c5d4",
+        "f3d4",
+        "g7g6"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 60,
+        "risk_vs_cautious": 55,
+        "initiative_vs_reactive": 60,
+        "open_vs_closed": 55,
+        "complicating_vs_simplifying": 65,
+        "attack_vs_defense": 55,
+        "dynamic_vs_static": 65,
+        "initiative_vs_material": 55,
+        "flank_vs_central": 65,
+        "maneuver_vs_direct": 50
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "strategy.weak_squares",
+        "strategy.pawn_structures",
+        "strategy.prophylaxis"
+      ],
+      "structures_json": [
+        "Кольцо Мароци",
+        "Полуоткрытая линия c"
+      ],
+      "description_ru": "Фианкетто слона, давление на центр и подготовка d5; против Мароци терпеливые манёвры."
+    },
+    {
+      "slug": "taimanov",
+      "side": "black",
+      "family_ru": "Сицилианская защита · Тайманов",
+      "eco_prefix": "B47",
+      "start_moves_uci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "e7e6",
+        "d2d4",
+        "c5d4",
+        "f3d4",
+        "b8c6"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 65,
+        "risk_vs_cautious": 55,
+        "initiative_vs_reactive": 65,
+        "open_vs_closed": 60,
+        "complicating_vs_simplifying": 60,
+        "attack_vs_defense": 60,
+        "dynamic_vs_static": 65,
+        "initiative_vs_material": 50,
+        "flank_vs_central": 40,
+        "maneuver_vs_direct": 50
+      },
+      "target_skills_json": [
+        "strategy.piece_activity",
+        "strategy.pawn_structures",
+        "opening.development",
+        "calculation.candidates"
+      ],
+      "structures_json": [
+        "Асимметричный центр",
+        "Полуоткрытая линия c"
+      ],
+      "description_ru": "Гибкая расстановка с ферзём c7, выбор между d5 и фланговой контригрой."
+    },
+    {
+      "slug": "najdorf",
+      "side": "black",
+      "family_ru": "Сицилианская защита · Найдорф",
+      "eco_prefix": "B90",
+      "start_moves_uci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d7d6",
+        "d2d4",
+        "c5d4",
+        "f3d4",
+        "g8f6",
+        "b1c3",
+        "a7a6"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 85,
+        "risk_vs_cautious": 80,
+        "initiative_vs_reactive": 80,
+        "open_vs_closed": 60,
+        "complicating_vs_simplifying": 85,
+        "attack_vs_defense": 80,
+        "dynamic_vs_static": 85,
+        "initiative_vs_material": 75,
+        "flank_vs_central": 65,
+        "maneuver_vs_direct": 30
+      },
+      "target_skills_json": [
+        "calculation.candidates",
+        "strategy.prophylaxis",
+        "strategy.piece_activity",
+        "opening.middlegame_plans"
+      ],
+      "structures_json": [
+        "Асимметрия e5/d6",
+        "Разносторонние рокировки"
+      ],
+      "description_ru": "Темповая контригра на ферзевом фланге, баланс между e5 и e6, точный расчёт атак."
+    },
+    {
+      "slug": "french",
+      "side": "black",
+      "family_ru": "Французская защита",
+      "eco_prefix": "C00",
+      "start_moves_uci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 45,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 45,
+        "open_vs_closed": 20,
+        "complicating_vs_simplifying": 50,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 40,
+        "initiative_vs_material": 40,
+        "flank_vs_central": 45,
+        "maneuver_vs_direct": 70
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.piece_activity",
+        "strategy.space",
+        "strategy.weak_squares"
+      ],
+      "structures_json": [
+        "Цепь e5–d4 против d5–e6"
+      ],
+      "description_ru": "Подрыв основания цепи c5 и f6, поиск активности белопольного слона."
+    },
+    {
+      "slug": "caro-kann",
+      "side": "black",
+      "family_ru": "Каро-Канн",
+      "eco_prefix": "B10",
+      "start_moves_uci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 35,
+        "risk_vs_cautious": 30,
+        "initiative_vs_reactive": 40,
+        "open_vs_closed": 45,
+        "complicating_vs_simplifying": 30,
+        "attack_vs_defense": 35,
+        "dynamic_vs_static": 35,
+        "initiative_vs_material": 25,
+        "flank_vs_central": 30,
+        "maneuver_vs_direct": 60
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.positional_exchanges",
+        "strategy.piece_activity",
+        "strategy.prophylaxis"
+      ],
+      "structures_json": [
+        "Карлсбад",
+        "Цепь e5"
+      ],
+      "description_ru": "Вывести белопольного слона до e6, сохранить здоровую структуру и своевременно провести c5."
+    },
+    {
+      "slug": "kings-indian",
+      "side": "black",
+      "family_ru": "Староиндийская защита",
+      "eco_prefix": "E60",
+      "start_moves_uci": [
+        "d2d4",
+        "g8f6",
+        "c2c4",
+        "g7g6",
+        "b1c3",
+        "f8g7"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 75,
+        "risk_vs_cautious": 75,
+        "initiative_vs_reactive": 70,
+        "open_vs_closed": 20,
+        "complicating_vs_simplifying": 80,
+        "attack_vs_defense": 75,
+        "dynamic_vs_static": 80,
+        "initiative_vs_material": 70,
+        "flank_vs_central": 85,
+        "maneuver_vs_direct": 65
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.space",
+        "calculation.candidates",
+        "strategy.prophylaxis",
+        "opening.middlegame_plans"
+      ],
+      "structures_json": [
+        "Закрытый центр d5/e5"
+      ],
+      "description_ru": "Контригра f5 против пространства белых; важно считать темпы на противоположных флангах."
+    },
+    {
+      "slug": "nimzo",
+      "side": "black",
+      "family_ru": "Защита Нимцовича",
+      "eco_prefix": "E20",
+      "start_moves_uci": [
+        "d2d4",
+        "g8f6",
+        "c2c4",
+        "e7e6",
+        "b1c3",
+        "f8b4"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 45,
+        "risk_vs_cautious": 40,
+        "initiative_vs_reactive": 50,
+        "open_vs_closed": 40,
+        "complicating_vs_simplifying": 40,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 45,
+        "initiative_vs_material": 45,
+        "flank_vs_central": 40,
+        "maneuver_vs_direct": 70
+      },
+      "target_skills_json": [
+        "strategy.positional_exchanges",
+        "strategy.pawn_structures",
+        "strategy.weak_squares",
+        "strategy.piece_activity"
+      ],
+      "structures_json": [
+        "Сдвоенные пешки c",
+        "Изолированная пешка d"
+      ],
+      "description_ru": "Давление на e4, выбор момента Bxc3 и игра против структурных слабостей."
+    },
+    {
+      "slug": "slav",
+      "side": "black",
+      "family_ru": "Славянская защита",
+      "eco_prefix": "D10",
+      "start_moves_uci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 40,
+        "risk_vs_cautious": 35,
+        "initiative_vs_reactive": 45,
+        "open_vs_closed": 50,
+        "complicating_vs_simplifying": 40,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 40,
+        "initiative_vs_material": 35,
+        "flank_vs_central": 35,
+        "maneuver_vs_direct": 60
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.piece_activity",
+        "opening.development",
+        "strategy.positional_exchanges"
+      ],
+      "structures_json": [
+        "Славянская структура",
+        "Изолированная пешка d"
+      ],
+      "description_ru": "Поддержать центр, развить слона и выбрать между удержанием d5 и разменом на c4."
+    },
+    {
+      "slug": "grunfeld",
+      "side": "black",
+      "family_ru": "Защита Грюнфельда",
+      "eco_prefix": "D80",
+      "start_moves_uci": [
+        "d2d4",
+        "g8f6",
+        "c2c4",
+        "g7g6",
+        "b1c3",
+        "d7d5"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 75,
+        "risk_vs_cautious": 65,
+        "initiative_vs_reactive": 70,
+        "open_vs_closed": 80,
+        "complicating_vs_simplifying": 75,
+        "attack_vs_defense": 60,
+        "dynamic_vs_static": 80,
+        "initiative_vs_material": 65,
+        "flank_vs_central": 65,
+        "maneuver_vs_direct": 35
+      },
+      "target_skills_json": [
+        "strategy.pawn_structures",
+        "strategy.piece_activity",
+        "calculation.candidates",
+        "strategy.space"
+      ],
+      "structures_json": [
+        "Пешечный центр белых",
+        "Открытая диагональ g7"
+      ],
+      "description_ru": "Отдать центр под давление фигур и пешечных подрывов c5; ценить активность выше пространства."
+    },
+    {
+      "slug": "scandinavian",
+      "side": "black",
+      "family_ru": "Скандинавская защита",
+      "eco_prefix": "B01",
+      "start_moves_uci": [
+        "e2e4",
+        "d7d5",
+        "e4d5",
+        "d8d5"
+      ],
+      "style_profile_json": {
+        "tactical_vs_positional": 50,
+        "risk_vs_cautious": 45,
+        "initiative_vs_reactive": 45,
+        "open_vs_closed": 65,
+        "complicating_vs_simplifying": 45,
+        "attack_vs_defense": 45,
+        "dynamic_vs_static": 50,
+        "initiative_vs_material": 35,
+        "flank_vs_central": 30,
+        "maneuver_vs_direct": 40
+      },
+      "target_skills_json": [
+        "opening.development",
+        "strategy.piece_activity",
+        "strategy.prophylaxis",
+        "calculation.candidates"
+      ],
+      "structures_json": [
+        "Открытый центр",
+        "Пешечная структура c6/e6"
+      ],
+      "description_ru": "Развивать фигуры без лишних темпов ферзя, контролировать центр и выбирать безопасную рокировку."
+    }
+  ]
+}

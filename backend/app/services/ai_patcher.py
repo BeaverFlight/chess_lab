@@ -504,6 +504,9 @@ def process(text, selected=None):
                 "UPDATE coach_patches SET selected=?,snapshot=? WHERE id=?",
                 (dump(applied), dump(journal.entries), patch),
             )
+            if any(e["table"]=="studies" for e in journal.entries):
+                from app.services.opening_intelligence import sync_studies_to_graph
+                sync_studies_to_graph(conn)
     return {
         "title": env.title,
         "summary_md": env.summary_md,
@@ -542,4 +545,6 @@ def undo(patch_id):
                 except sqlite3.IntegrityError as exc:
                     raise ValueError("Запись уже используется в тренировке") from exc
             conn.execute("UPDATE coach_patches SET undone=1 WHERE id=?", (patch_id,))
+            from app.services.opening_intelligence import sync_studies_to_graph
+            sync_studies_to_graph(conn)
     return {"id": patch_id, "undone": True}

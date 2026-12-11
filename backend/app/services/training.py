@@ -90,6 +90,8 @@ def record_progress(item_type, item_id, correct, score=100, connection=None, evi
             if puzzle:
                 record_puzzle(conn,puzzle,ref,correct)
         elif item_type == "repertoire":
+            from app.services.opening_intelligence import refresh_fsrs
+            refresh_fsrs(conn)
             card_row = conn.execute("SELECT fen FROM repertoire_cards WHERE id=?", (item_id,)).fetchone()
             if card_row:
                 record_opportunity("opening.repertoire_knowledge","repertoire",ref,card_row["fen"],correct,connection=conn)

@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 17:
+        if version > 18:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -154,6 +154,12 @@ def migrate():
             for statement in (directory / "v17.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
+        if version < 18:
+            for statement in (directory / "v18.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    conn.execute(statement)
+            from app.services.opening_intelligence import sync_studies_to_graph
+            sync_studies_to_graph(conn)
         conn.execute("UPDATE refinement_queue SET status='pending' WHERE status='running'")
         from app.services.sparring import seed
 
@@ -163,7 +169,7 @@ def migrate():
     with library_db() as library:
         library.execute("BEGIN IMMEDIATE")
         version = library.execute("PRAGMA user_version").fetchone()[0]
-        if version > 4:
+        if version > 5:
             raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
         if version == 1 and "loaded" not in {r[1] for r in library.execute("PRAGMA table_info(content_packs)")}:
             library.execute("ALTER TABLE content_packs ADD COLUMN loaded TEXT")
@@ -179,6 +185,12 @@ def migrate():
             for statement in (Path(__file__).parent / "library_v4.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     library.execute(statement)
+        if version < 5:
+            for statement in (Path(__file__).parent / "library_v5.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    library.execute(statement)
+        from app.services.opening_intelligence import seed_catalog
+        seed_catalog(library)
         from app.services.seed_loader import load_all
 
         load_all(library)

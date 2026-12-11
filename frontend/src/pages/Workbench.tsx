@@ -44,6 +44,7 @@ import {
 } from '../components/tree'
 import { Header, Loading, Notice, go } from '../components/ui'
 
+import { OpeningNodePanel } from '../components/OpeningNodePanel'
 import { RepertoireDrill } from '../components/RepertoireDrill'
 const EvaluationChart = lazy(() => import('../components/EvaluationChart'))
 interface Book {
@@ -97,9 +98,9 @@ export function Sandbox({ fen }: { fen?: string }) {
     return <Notice text="Некорректная позиция FEN" />
   }
 }
-export function StudyBoard({ id }: { id: string }) {
+export function StudyBoard({ id, ply }: { id: string; ply?: string }) {
   const { data, error } = useData<Chapter>('/studies/' + id)
-  return data ? <Workbench book={data} /> : <Loading error={error} />
+  return data ? <Workbench book={data} initial={Math.max(0,Number(ply)||0)} /> : <Loading error={error} />
 }
 export function GameBoard({ id, ply }: { id: string; ply?: string }) {
   const { data: g, error, refresh } = useData<FullGame>('/games/' + id),
@@ -293,7 +294,9 @@ function Workbench({
           tree: treePayload(root),
         },
       )
+      setDraft(undefined)
       setDirty(false)
+      if (book.id) window.dispatchEvent(new Event('coach-applied'))
       setNotice('Глава сохранена')
       if (!book.id) go('chapter/' + saved.id)
     } catch (e) {
@@ -653,7 +656,7 @@ function Workbench({
             </button>
           )}
           {book.kind === 'repertoire' && (
-            <BookStats fen={fen} side={book.side} comment={node.comment} />
+            <><BookStats fen={fen} side={book.side} comment={node.comment} />{dirty?<p className="muted">Сохраните изменения главы, чтобы редактировать общие узлы графа.</p>:<OpeningNodePanel fen={fen} side={book.side} />}</>
           )}
           {game && !blind && (
             <a className="btn" href={'#coach/' + game.id}>

@@ -1,0 +1,28 @@
+.opening-lab { display:grid; gap:16px; }
+.opening-tabs { flex-wrap:wrap; gap:8px; }
+.opening-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; align-items:start; }
+.opening-card h3,.opening-node h3 { margin:16px 0 8px; font-size:14px; }
+.opening-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:9px; margin:12px 0; }
+.opening-metrics>div { padding:12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+.opening-metrics strong { display:block; font-size:22px; margin:6px 0; font-variant-numeric:tabular-nums; }
+.opening-metrics small,.opening-table small { display:block; color:var(--muted); margin-top:5px; }
+.opening-bar { height:7px; border-radius:4px; background:var(--border); overflow:hidden; margin:6px 0; }
+.opening-bar span { display:block; height:100%; background:var(--accent); }
+.opening-variant,.opening-edge,.opening-passport,.opening-node details { padding:10px 0; border-bottom:1px solid var(--border); }
+.opening-variant summary { display:flex; justify-content:space-between; gap:8px; }
+.opening-lab summary,.opening-node summary { cursor:pointer; font-weight:550; }
+.opening-links { display:flex; flex-wrap:wrap; gap:8px; margin:7px 0; align-items:center; }
+.opening-links a,.opening-node a { text-decoration:underline; color:var(--accent); }
+.opening-table { overflow-x:auto; }
+.opening-table table { width:100%; border-collapse:collapse; min-width:660px; }
+.opening-table td,.opening-table th { padding:12px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border); }
+.opening-priority { display:inline-block; padding:4px 8px; border-radius:5px; font-size:12px; border:1px solid currentColor; }
+.opening-priority.high { color:#f2a39a; }.opening-priority.medium {color:#e7c88c;}.opening-priority.low {color:var(--muted);}
+.opening-recommendations,.opening-tabiyas { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+.opening-recommendation,.opening-tabiyas article { border:1px solid var(--border); padding:13px; margin-top:8px; border-radius:8px; background:var(--bg); }
+.opening-recommendation button { margin-top:9px; display:flex; }
+.opening-training { margin-top:14px; }
+.opening-training .form { margin-top:12px; }
+.opening-node ol,.opening-node ul { padding-left:20px; }
+.opening-node li { margin:5px 0; }
+.opening-node .form textarea { width:100%; }

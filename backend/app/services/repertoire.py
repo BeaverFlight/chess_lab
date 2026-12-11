@@ -57,6 +57,8 @@ def save_chapter(request, chapter_id=None):
             chapter_id = conn.execute(
                 "INSERT INTO studies(title,kind,side,book,pgn) VALUES(?,?,?,?,?)", values
             ).lastrowid
+        from app.services.opening_intelligence import sync_studies_to_graph
+        sync_studies_to_graph(conn)
     return chapter(chapter_id)
 
 
@@ -123,6 +125,8 @@ def import_book(request):
                 "INSERT INTO studies(title,kind,side,book,pgn) VALUES(?,?,?,?,?)",
                 (title, request.kind, request.side, request.title, str(game)),
             )
+        from app.services.opening_intelligence import sync_studies_to_graph
+        sync_studies_to_graph(conn)
     if not count:
         raise ValueError("В книге нет глав")
     return {"chapters": count}

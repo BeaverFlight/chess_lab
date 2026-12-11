@@ -143,3 +143,16 @@ def test_all_sparring_openings():
         assert board.is_valid() and not board.is_game_over()
         assert position["side"] in ("white","black")
         assert position["idea_md"] and position["stop_rules_json"]
+
+def test_opening_passports_and_catalog():
+    from app.services.opening_intelligence import plan_seeds, board_from_line
+    from app.services.move_preferences import AXES
+    assert len(plan_seeds()) == 8
+    catalog = seed("opening_catalog")
+    assert 18 <= len(catalog) <= 20
+    assert len({item["slug"] for item in catalog}) == len(catalog)
+    for item in catalog:
+        assert board_from_line(item["start_moves_uci"]).is_valid()
+        assert set(item["style_profile_json"]) == set(AXES)
+        assert all(0 <= v <= 100 for v in item["style_profile_json"].values())
+        assert item["target_skills_json"] and item["structures_json"] and item["description_ru"]

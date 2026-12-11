@@ -21,7 +21,7 @@ def test_migrate_existing_collection(tmp_path, monkeypatch):
     migrate()
     migrate()
     with db() as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == 17
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 18
         assert tuple(c.execute("SELECT white_elo,ply_count,reviewed FROM games").fetchone()) == (
             1500,
             1,
