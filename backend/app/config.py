@@ -32,8 +32,19 @@ class Settings(BaseModel):
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = ""
-    quick_depth: int = Field(10, ge=1, le=24)
-    deep_depth: int = Field(16, ge=2, le=32)
+    quick_depth: int = Field(16, ge=1, le=31)
+    deep_depth: int = Field(20, ge=2, le=32)
+    quick_multipv: int = Field(2, ge=1, le=5)
+    deep_multipv: int = Field(3, ge=1, le=5)
+    refine_all: bool = False
+    fast_depth: int = Field(12, ge=1, le=32)
+    fast_multipv: int = Field(2, ge=1, le=5)
+    research_depth: int = Field(22, ge=1, le=32)
+    research_multipv: int = Field(5, ge=1, le=5)
+    live_depth: int | None = Field(None, ge=1, le=32)
+    adaptive_volatility_cp: int = Field(40, ge=1, le=500)
+    adaptive_gap_cp: int = Field(120, ge=1, le=1000)
+    adaptive_recent_depths: int = Field(3, ge=1, le=10)
     max_total_threads: int = Field(default_factory=lambda: max(1,(os.cpu_count() or 2)-1), ge=1, le=1024)
     workers: int = Field(1, ge=1, le=4)
     threads: int = Field(1, ge=1, le=8)

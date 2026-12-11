@@ -6,6 +6,7 @@ import time
 
 from app.db.database import db, one, rows
 from app.engine.evaluator import review
+from app.engine.profiles import analysis_budget
 from app.engine.uci_manager import UciEngine
 from app.engine.scheduler import engine_session, budget as scheduler_budget, P2
 
@@ -64,7 +65,20 @@ class BatchQueue:
             ):
                 raise ValueError("Этот пакет нельзя возобновить")
             snapshot = (previous.get("telemetry") or {}).get("settings",{})
-            config = config.model_copy(update={k:snapshot[k] for k in ("analysis_mode","diagnostic_filter") if k in snapshot})
+            profile_fields = ("analysis_mode","diagnostic_filter","quick_depth","deep_depth",
+                              "quick_multipv","deep_multipv","refine_all","fast_depth","fast_multipv",
+                              "research_depth","research_multipv","adaptive_volatility_cp",
+                              "adaptive_gap_cp","adaptive_recent_depths","position_time_limit",
+                              "position_retry_limit","legacy_cache_enabled")
+            restored = {k:snapshot[k] for k in profile_fields if k in snapshot}
+            # Old telemetry recorded effective depths, including hard-coded modes.
+            if restored.get("analysis_mode") == "fast":
+                restored.setdefault("fast_depth",snapshot.get("quick_depth",config.fast_depth))
+                restored.setdefault("fast_multipv",snapshot.get("quick_multipv",config.fast_multipv))
+            if restored.get("analysis_mode") == "research":
+                restored.setdefault("research_depth",snapshot.get("quick_depth",config.research_depth))
+                restored.setdefault("research_multipv",snapshot.get("quick_multipv",config.research_multipv))
+            config = config.model_copy(update=restored)
             ids = [i for i in previous["selected_ids"] if i not in previous["completed_ids"]]
             if not ids:
                 raise ValueError("Пакет уже обработан")
@@ -86,11 +100,7 @@ class BatchQueue:
             workers = min(workers,len(selected))
             if not workers:
                 raise ValueError("Нет бюджета для пакетного анализа")
-        if config.analysis_mode:
-            quick, deep, p1, p2 = {"fast":(12,12,2,2),"standard":(12,18,2,3),"adaptive":(12,22,2,3),
-                "research":(22,22,5,5),"diagnostic":(12,22,2,3)}[config.analysis_mode]
-        else:
-            quick,deep,p1,p2 = config.quick_depth,config.deep_depth,2,3
+        quick,deep,p1,p2 = analysis_budget(config)
         selected_set = set(selected)
         self.telemetry = {
             "settings": {
@@ -106,6 +116,7 @@ class BatchQueue:
             "saved_plies": 0, "truncated_searches": 0, "cache_hits": 0,
             "cache_sources": {"local": 0, "sqlite": 0, "legacy": 0, "partial_local": 0, "singleflight": 0},
             "partial_saved": 0, "retries": 0, "singleflight_waits": 0, "pv_hints": 0,
+            "refinements": 0, "refinement_reasons": {},
             "started": time.time(), "elapsed": 0,
             "workers": [{"id": i + 1, "phase": "starting", "phase_started": time.time()}
                         for i in range(workers)],
@@ -116,9 +127,9 @@ class BatchQueue:
                 (len(selected), json.dumps(selected), json.dumps(self.telemetry)),
             ).lastrowid
         self.job = job
-        log.info("ChessLab batch %s: %s games; %s engines x %s UCI threads; hash %s MiB; depth %s/%s; MultiPV 2/3; limit %ss",
-                 job, len(selected), workers, threads, config.hash_mb, config.quick_depth,
-                 config.deep_depth, config.position_time_limit)
+        log.info("ChessLab batch %s: %s games; %s engines x %s UCI threads; hash %s MiB; depth %s/%s; MultiPV %s/%s; limit %ss",
+                 job, len(selected), workers, threads, config.hash_mb, quick,
+                 deep, p1, p2, config.position_time_limit)
         self.task = asyncio.create_task(self.run(job, selected, config, threads, workers))
         return {"id": job}
 
@@ -163,6 +174,11 @@ class BatchQueue:
                     if values.get("truncated_search"):
                         w["truncated_searches"] = w.get("truncated_searches", 0) + 1
                         self.telemetry["truncated_searches"] += 1
+                    if values.get("refinement_reason"):
+                        reason = values["refinement_reason"]
+                        counts = self.telemetry["refinement_reasons"]
+                        counts[reason] = counts.get(reason,0)+1
+                        self.telemetry["refinements"] += 1
                     w.update(values)
             try:
                 async with engine_session(config,P2,affinity=(job,index),scheduler=self.scheduler) as engine:

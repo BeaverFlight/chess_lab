@@ -17,6 +17,17 @@ export interface Settings {
   max_total_threads: number
   quick_depth: number
   deep_depth: number
+  quick_multipv: number
+  deep_multipv: number
+  refine_all: boolean
+  fast_depth: number
+  fast_multipv: number
+  research_depth: number
+  research_multipv: number
+  live_depth: number | null
+  adaptive_volatility_cp: number
+  adaptive_gap_cp: number
+  adaptive_recent_depths: number
 }
 export interface Game {
   id: number
@@ -223,6 +234,7 @@ export interface Job {
       phase_elapsed?: number
       info_age?: number
       target_depth?: number
+      refinement_reason?: string | null
       multipv?: number
       truncated_searches?: number
       error?: string
