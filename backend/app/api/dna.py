@@ -85,3 +85,24 @@ async def maia_predict(body: MaiaPrediction):
     from app.schemas.models import valid_fen
     from app.engine.maia_adapter import MaiaAdapter
     return await MaiaAdapter(settings()).predict_human_moves(chess.Board(valid_fen(body.fen)),body.top_k)
+
+
+class MasterStyleRequest(BaseModel):
+    names: list[str]=Field(default_factory=list,max_length=100)
+    depth: int=Field(16,ge=2,le=32)
+    multipv: int=Field(3,ge=2,le=5)
+
+
+@router.get("/dna/masters")
+def master_status(request: Request):
+    return request.app.state.master_styles.status()
+
+
+@router.post("/dna/masters/start")
+async def master_start(body: MasterStyleRequest,request: Request):
+    return request.app.state.master_styles.start(body.names,body.depth,body.multipv)
+
+
+@router.post("/dna/masters/cancel")
+async def master_cancel(request: Request):
+    return await request.app.state.master_styles.cancel()

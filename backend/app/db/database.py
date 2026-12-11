@@ -159,7 +159,7 @@ def migrate():
     with library_db() as library:
         library.execute("BEGIN IMMEDIATE")
         version = library.execute("PRAGMA user_version").fetchone()[0]
-        if version > 3:
+        if version > 4:
             raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
         if version == 1 and "loaded" not in {r[1] for r in library.execute("PRAGMA table_info(content_packs)")}:
             library.execute("ALTER TABLE content_packs ADD COLUMN loaded TEXT")
@@ -169,6 +169,10 @@ def migrate():
                     library.execute(statement)
         if version < 3:
             for statement in (Path(__file__).parent / "library_v3.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    library.execute(statement)
+        if version < 4:
+            for statement in (Path(__file__).parent / "library_v4.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     library.execute(statement)
         from app.services.seed_loader import load_all

@@ -14,6 +14,7 @@ from app.db.database import migrate
 from app.engine.jobs import BatchQueue
 from app.engine.scheduler import EngineScheduler
 from app.engine.refinement import RefinementQueue
+from app.services.master_styles import MasterStyleJob
 
 
 @asynccontextmanager
@@ -23,10 +24,12 @@ async def lifespan(app):
     app.state.batch = BatchQueue(app.state.scheduler)
     app.state.live = app.state.scheduler
     app.state.refinement = RefinementQueue(app.state.scheduler)
+    app.state.master_styles = MasterStyleJob(app.state.scheduler)
     try:
         yield
     finally:
         try:
+            await app.state.master_styles.close()
             await app.state.refinement.close()
             await app.state.batch.close()
         finally:

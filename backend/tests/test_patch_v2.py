@@ -215,7 +215,7 @@ def test_layers_and_private_settings(client, tmp_path):
     assert len(client.get("/api/games/1").json()["annotations"]) == 1
     with sqlite3.connect(tmp_path / "library.sqlite3") as c:
         assert c.execute("pragma journal_mode").fetchone()[0] == "wal"
-        assert c.execute("pragma user_version").fetchone()[0] == 3
+        assert c.execute("pragma user_version").fetchone()[0] == 4
         assert not c.execute(
             "select name from sqlite_master where name='games'"
         ).fetchone()

@@ -1,7 +1,5 @@
 """Relative, mover-oriented style descriptors, not engine evaluation components."""
-import math
 from collections import Counter
-from statistics import mean
 
 import chess
 
@@ -10,7 +8,7 @@ from app.engine.motif_detector import PIECE_VALUES
 
 AXES = ("tactical_vs_positional", "risk_vs_cautious", "initiative_vs_reactive", "open_vs_closed", "complicating_vs_simplifying", "attack_vs_defense", "dynamic_vs_static", "initiative_vs_material", "flank_vs_central", "maneuver_vs_direct")
 MACROS = ("attack", "tactics", "positional", "defense", "endgame")
-VERSION = 1
+VERSION = 2
 EXTRACTOR = PositionFeatureExtractor()
 
 
@@ -144,6 +142,20 @@ def macro(vector, initial):
     return "positional"
 
 
+# Minimal differences on the native descriptor scales. Identical choices are
+# missing evidence, not evidence of neutrality. Thresholds are heuristic.
+MIN_CONTRAST = (.25,.07,.10,.10,.125,.10,.10,.12,.25,.25)
+
+
+def relative_rank(chosen, alternatives, threshold):
+    """Pairwise preference: +1 beats all alternatives, -1 loses to all.
+    Only distinguishable counterfactual pairs contribute; no scale amplification.
+    """
+    comparisons=[1 if chosen-v>=threshold else -1 for v in alternatives
+                 if abs(chosen-v)>=threshold]
+    return (sum(comparisons)/len(comparisons),len(comparisons)) if comparisons else (None,0)
+
+
 def analyze_choice(board, ply, played, cp_before, mate_before, raw_lines, effectiveness,
                    refutation=(), volatility=None, previous=None):
     lines = valid_lines(board, raw_lines)
@@ -170,9 +182,12 @@ def analyze_choice(board, ply, played, cp_before, mate_before, raw_lines, effect
     others = [v for x,v in zip(alts,vectors) if x["pv"][0] != played.uci()]
     if not others:
         return None
-    # Preference baseline uses all viable options, including the selected one.
     distribution = Counter(macro(v,initial) for v in vectors)
+    rank={key:relative_rank(v,[o[i] for o in others],MIN_CONTRAST[i])
+          for i,(key,v) in enumerate(zip(AXES,chosen))}
     return dict(is_choice_point=1, alt_count=len(alts),
-                **{key:clamp(v-mean(o[i] for o in others)) for i,(key,v) in enumerate(zip(AXES,chosen))},
+                **{key:rank[key][0] for key in AXES},
                 macro_type=macro(chosen,initial), move_effectiveness=effectiveness,
-                opportunity={k:distribution[k]/len(vectors) for k in MACROS})
+                opportunity={**{k:distribution[k]/len(vectors) for k in MACROS},
+                             "_version":VERSION,"_comparisons":{k:rank[k][1] for k in AXES},
+                             "_played":board.san(played),"_alternatives":[board.san(board.parse_uci(x["pv"][0])) for x in alts]})

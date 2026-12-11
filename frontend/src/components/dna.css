@@ -11,3 +11,12 @@
 .dna-index small{font-size:.9rem;color:#94a3b8}
 .dna-master{display:flex;flex-direction:column;gap:6px;border-top:1px solid #293142;padding:12px 0}
 .dna-samples{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:#94a3b8}
+
+.dna-interval{position:absolute;top:-4px;height:18px;background:#818cf833;border:1px solid #818cf880;border-radius:5px}
+.dna-axis-detail{font-size:.85rem;margin:8px 0 4px}
+.dna-axis details{font-size:.83rem;margin-top:8px}
+.dna-axis summary,.dna-master summary{cursor:pointer}
+.dna-job{border:1px solid #394151;border-radius:8px;padding:14px;margin:12px 0}
+.dna-job progress{width:100%;accent-color:#818cf8;height:12px;margin:12px 0}
+.dna-master-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.dna-filter input[type=number]{width:90px}

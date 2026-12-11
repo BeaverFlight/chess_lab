@@ -27,7 +27,7 @@ def test_choice_filter_and_actual():
     assert not is_choice_point(board,14,20,None,forced)
     choice=analyze_choice(board,14,chess.Move.from_uci("e2e4"),20,None,lines,80)
     assert choice and choice["alt_count"]==2
-    assert all(-1<=choice[key]<=1 for key in AXES)
+    assert all(choice[key] is None or -1<=choice[key]<=1 for key in AXES)
     assert choice["move_effectiveness"]==80
     assert len(valid_lines(board,[lines[0],lines[0]]))==1
     assert complexity_index(board,lines,40,4) is not None
@@ -66,7 +66,7 @@ def test_migration_and_empty_profiles(client):
         for table in ("move_style_features","practical_game_metrics","style_snapshots"):
             assert conn.execute("SELECT count(*) FROM "+table).fetchone()[0]==0
     with library_db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0]==3
+        assert conn.execute("PRAGMA user_version").fetchone()[0]==4
         assert conn.execute("SELECT count(*) FROM master_style_baselines").fetchone()[0]==0
     p=client.get("/api/dna/profile")
     assert p.status_code==200 and p.json()["n_choice_points"]==0
@@ -149,3 +149,38 @@ def test_recompute_incremental_and_refresh(client):
     with db() as conn:
         assert conn.execute("SELECT count(*) FROM style_snapshots").fetchone()[0]>=2
         assert conn.execute("SELECT move_effectiveness FROM move_style_features WHERE game_id=? AND ply=15",(gid,)).fetchone()[0]==20
+
+
+def test_rank_excludes_indistinguishable_options():
+    from app.services.move_preferences import relative_rank
+    assert relative_rank(.2,[.21,.19],.1)==(None,0)
+    assert relative_rank(.2,[.05,.19],.1)==(1,1)
+    assert relative_rank(.2,[.05,.4],.1)==(0,2)
+
+
+def test_preference_uses_only_mixed_choices():
+    base=dict(**{k:None for k in AXES},move_effectiveness=65)
+    forced=[dict(base,macro_type="endgame",opportunity={"endgame":1}) for _ in range(100)]
+    mixed=[dict(base,macro_type="attack",opportunity={"attack":.5,"positional":.5}) for _ in range(5)]
+    profile=aggregate(forced+mixed)
+    assert profile["preference_vs_eff"]["attack"]["preference_score"]==100
+    assert profile["preference_vs_eff"]["attack"]["n_opportunities"]==5
+    assert profile["preference_vs_eff"]["endgame"]["preference_score"] is None
+    assert profile["axis_stats"][AXES[0]]["n"]==0
+
+
+def test_master_catalog_and_checkpoint(client):
+    from app.services.master_styles import catalog,checkpoint,persist,publish
+    by_name,_=catalog()
+    name=next(n for n in by_name if "Tal" in n)
+    game=by_name[name][0]
+    choice=dict(**{k:1 for k in AXES},game_id=game["id"],ply=15,macro_type="attack",move_effectiveness=70,opportunity={"attack":.5})
+    persist(game,"test-key",[choice],1,1)
+    record=checkpoint(game,"test-key")
+    assert record["checked_positions"]==1
+    assert checkpoint(game,"different-key") is None
+    publish(name,[record],16,3)
+    status=client.get("/api/dna/masters").json()
+    tal=next(x for x in status["masters"] if x["name"]==name)
+    assert tal["analyzed_games"]==1 and tal["available_games"]>=1
+    assert client.post("/api/dna/masters/start",json={"names":["unknown"]}).status_code==400

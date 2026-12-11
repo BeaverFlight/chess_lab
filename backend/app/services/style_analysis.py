@@ -18,7 +18,7 @@ LOCK=Lock()
 EXTRACTOR=PositionFeatureExtractor()
 LABELS=dict(attack="Атака",tactics="Тактические осложнения",positional="Позиционная игра",defense="Защита",endgame="Эндшпиль")
 DISCLAIMER="Сравнивается геометрия стилевых предпочтений, а не сила, рейтинг или качество игры. Малая выборка мастера ненадёжна."
-NOTE="Шкалы отражают относительный выбор в сопоставимых позициях, а не абсолютную частоту атак или силу игры."
+NOTE="Шкала показывает долю предпочтения одного полюса среди различимых альтернатив: 50 — баланс. Неразличимые варианты не входят в знаменатель. Пороги различимости эвристические."
 
 
 def dump(value):
@@ -33,46 +33,95 @@ def confidence(n):
     return "low" if n<30 else "medium" if n<100 else "high"
 
 
+def axis_summary(choices,key):
+    usable=[x for x in choices if x.get(key) is not None]
+    n=len(usable)
+    values=[x[key] for x in usable]
+    positive=sum(v>0 for v in values)
+    negative=sum(v<0 for v in values)
+    balanced=n-positive-negative
+    score=round(50+50*mean(values),1) if n else None
+    # Cluster by game to avoid treating consecutive correlated moves as independent.
+    grouped={}
+    for i,x in enumerate(usable):
+        grouped.setdefault(x.get("game_id",i),[]).append(x[key])
+    clusters=[mean(v) for v in grouped.values()]
+    interval=None
+    if len(clusters)>=2:
+        center=mean(values)
+        # Cluster sandwich standard error for the move-weighted mean.
+        residuals=[sum(v-center for v in group) for group in grouped.values()]
+        se=math.sqrt(len(clusters)/(len(clusters)-1)*sum(v*v for v in residuals))/n
+        interval=[round(max(0,50+50*(center-1.96*se)),1),round(min(100,50+50*(center+1.96*se)),1)]
+    evidence=sorted((x for x in usable if x.get("game_id") is not None and x.get("ply") is not None),
+                    key=lambda x:(-abs(x[key]),x["game_id"],x["ply"]))
+    examples=[]
+    for direction in (1,-1):
+        for x in [v for v in evidence if v[key]*direction>0][:2]:
+            examples.append(dict(game_id=x["game_id"],ply=x["ply"],direction=direction,
+                                 played=x["opportunity"].get("_played"),alternatives=x["opportunity"].get("_alternatives",[])))
+    reliable=bool(n>=30 and len(clusters)>=10 and interval and (interval[0]>50 or interval[1]<50))
+    level=confidence(n) if len(clusters)>=10 else "low"
+    return dict(score=score,n=n,n_games=len(clusters),positive=positive,negative=negative,balanced=balanced,
+                interval=interval,confidence=level,clear_direction=reliable,examples=examples)
+
+
 def aggregate(choices):
     n=len(choices)
-    dimensions={key:round(50+50*mean(x[key] for x in choices),2) if n else None for key in AXES}
+    stats={key:axis_summary(choices,key) for key in AXES}
+    dimensions={key:v["score"] for key,v in stats.items()}
     pairs={}
     for key in MACROS:
         chosen=[x for x in choices if x["macro_type"]==key]
-        opportunity=[x["opportunity"].get(key,0.) for x in choices]
-        # Neutral=50, positive preference=chosen more often than offered.
-        pref=round(50+50*(len(chosen)/n-mean(opportunity)),2) if n else None
+        # Compare only mixed menus: a category available alongside another.
+        opportunities=[x for x in choices if 0<x["opportunity"].get(key,0)<1]
+        count=len(opportunities)
+        observed=sum(x["macro_type"]==key for x in opportunities)
+        expected=sum(x["opportunity"][key] for x in opportunities)
+        # Relative to the available headroom in each direction. 50 means
+        # observed equals expected, 100 always chosen, 0 never chosen.
+        diff=observed-expected
+        denom=count-expected if diff>=0 else expected
+        pref=round(50+50*diff/denom,1) if count and denom else None
         values=[x["move_effectiveness"] for x in chosen if x["move_effectiveness"] is not None]
         eff=round(mean(values),2) if values else None
-        insight="Недостаточно решений этого типа." if eff is None else (
-            f"Предпочтение {pref:.0f}, точность {eff:.0f}. "
-            + ("Частый выбор относительно альтернатив, но точность ниже." if pref>=60 and eff<75 else "Предпочтение и качество измеряются отдельно."))
+        if key=="endgame":
+            insight="Эндшпиль — стадия партии, не альтернатива атаке или защите. Здесь оценивается только качество решений."
+        elif not count:
+            insight="Не найдено ситуаций, в которых этот тип конкурировал с другим."
+        else:
+            insight=(f"Выбрано {observed} из {count} смешанных возможностей; при равномерном выборе ожидалось {expected:.1f}. "
+                     + ("Выбор чаще ожидаемого." if diff>0 else "Выбор реже ожидаемого." if diff<0 else "Выбор соответствует доступности.")
+                     + (" Точность низкая несмотря на предпочтение." if pref>=60 and eff is not None and eff<75 else ""))
         pairs[key]=dict(label_ru=LABELS[key],preference_score=pref,effectiveness_score=eff,
-                        n_samples=len(chosen),n_opportunities=sum(v>0 for v in opportunity),insight_ru=insight)
-    return dict(dimensions=dimensions,preference_vs_eff=pairs,n_choice_points=n,confidence=confidence(n))
+                        n_samples=len(chosen),n_opportunities=count,observed=observed,expected=round(expected,2),
+                        confidence=confidence(count),insight_ru=insight)
+    return dict(dimensions=dimensions,axis_stats=stats,preference_vs_eff=pairs,n_choice_points=n,confidence=confidence(n))
 
-
-def similar(dimensions, masters, n):
-    if n<30 or any(dimensions[k] is None for k in AXES):
-        return []
-    a=[dimensions[k]-50 for k in AXES]
-    an=math.sqrt(sum(v*v for v in a))
-    if an<1e-9:
+def similar(dimensions, masters, n, axis_stats=None):
+    if n<30:
         return []
     result=[]
     for m in masters:
         try:
-            values=json.loads(m["dimensions_json"])
-            if m["n_choice_points"]<30 or any(values[k] is None for k in AXES):
+            data=json.loads(m["dimensions_json"])
+            if data.get("version")!=VERSION or m["n_choice_points"]<30 or m["n_games"]<2:
                 continue
-            b=[values[k]-50 for k in AXES]
+            values=data["dimensions"]
+            common=[k for k in AXES if dimensions[k] is not None and values.get(k) is not None
+                    and data["axis_n"].get(k,0)>=30 and (not axis_stats or axis_stats[k]["n"]>=30)]
+            if len(common)<4:
+                continue
+            a=[dimensions[k]-50 for k in common]
+            b=[values[k]-50 for k in common]
+            an=math.sqrt(sum(v*v for v in a))
             bn=math.sqrt(sum(v*v for v in b))
-            if not bn:
+            if not an or not bn:
                 continue
             similarity=max(-1,min(1,sum(x*y for x,y in zip(a,b))/(an*bn)))
             result.append(dict(master_name=m["master_name"],label_ru=m["label_ru"],n_games=m["n_games"],
                                n_choice_points=m["n_choice_points"],similarity=round(similarity,4),
-                               description=m["description"],confidence=confidence(m["n_choice_points"]),style_only_disclaimer=True))
+                               description=m["description"],confidence=confidence(m["n_choice_points"]),common_axes=len(common),dimensions={k:values[k] for k in common},style_only_disclaimer=True))
         except (KeyError,TypeError,ValueError):
             continue
     return sorted(result,key=lambda x:x["similarity"],reverse=True)
@@ -211,7 +260,8 @@ def read_selection(username,selection):
             if r["game_id"] in ids:
                 row=dict(r)
                 row["opportunity"]=json.loads(row.pop("opportunity_json"))
-                choices.append(row)
+                if row["opportunity"].get("_version")==VERSION:
+                    choices.append(row)
         for r in conn.execute("SELECT p.* FROM practical_game_metrics p JOIN dna_source_state s USING(game_id) WHERE s.username=?",(username.casefold(),)):
             if r["game_id"] in ids:
                 records.append(dict(r))
@@ -224,9 +274,11 @@ def profile(username=None,window="month",save=False,**selection):
     selection={"rated_only":True,**selection}
     games,choices,_,processed=read_selection(username,selection)
     result=aggregate(choices)
+    with db() as conn:
+        stale=conn.execute("SELECT count(*) FROM move_style_features f JOIN dna_source_state s USING(game_id) WHERE s.username=? AND f.is_choice_point=1 AND coalesce(json_extract(f.opportunity_json,'$._version'),0)<>?",(username.casefold(),VERSION)).fetchone()[0]
     with library_db() as conn:
         masters=[dict(r) for r in conn.execute("SELECT * FROM master_style_baselines")]
-    sims=similar(result["dimensions"],masters,result["n_choice_points"])
+    sims=similar(result["dimensions"],masters,result["n_choice_points"],result["axis_stats"])
     evolution=[]
     for label,group in style_evolution.groups(games,window):
         ids={g["id"] for g in group}
@@ -234,7 +286,7 @@ def profile(username=None,window="month",save=False,**selection):
         evolution.append(dict(period_key=label,n_games=len(ids),**a))
     result.update(n_games=len({r["game_id"] for r in choices}),selected_games=len(games),
                   processed_games=sum(g["id"] in processed for g in games),evolution=evolution,master_similarity=sims,
-                  master_baseline_count=len(masters),style_only_disclaimer=True,disclaimer_ru=DISCLAIMER,note_ru=NOTE,
+                  master_baseline_count=sum(json.loads(m["dimensions_json"]).get("version")==VERSION for m in masters),needs_recompute=bool(stale),method_version=VERSION,style_only_disclaimer=True,disclaimer_ru=DISCLAIMER,note_ru=NOTE,
                   needs_username=not bool(username))
     if save:
         filter_hash=fingerprint([VERSION,username.casefold(),selection,window])
@@ -242,7 +294,7 @@ def profile(username=None,window="month",save=False,**selection):
             conn.execute("DELETE FROM style_snapshots WHERE filter_hash=?",(filter_hash,))
             for item in [dict(result,period_key="all"),*evolution]:
                 conn.execute("INSERT INTO style_snapshots(period_key,filter_hash,n_games,n_choice_points,dimensions_json,preference_vs_eff_json,master_similarity_json) VALUES(?,?,?,?,?,?,?)",
-                             (item["period_key"],filter_hash,item["n_games"],item["n_choice_points"],dump(item["dimensions"]),dump(item["preference_vs_eff"]),dump(sims if item["period_key"]=="all" else similar(item["dimensions"],masters,item["n_choice_points"]))))
+                             (item["period_key"],filter_hash,item["n_games"],item["n_choice_points"],dump(item["dimensions"]),dump(item["preference_vs_eff"]),dump(sims if item["period_key"]=="all" else similar(item["dimensions"],masters,item["n_choice_points"],item["axis_stats"]))))
     return result
 
 
