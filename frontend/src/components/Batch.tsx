@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Cpu } from 'lucide-react'
-import { api, message } from '../api/client'
-import { Job } from '../types'
+import { api, message, useData } from '../api/client'
+import { Job, Settings } from '../types'
 import { Notice } from './ui'
 export function Batch({
   ids = [], label,
@@ -11,6 +11,7 @@ export function Batch({
   ids?: number[]
   onDone: () => void
 }) {
+  const {data:profile}=useData<Settings>('/settings')
   const [job, setJob] = useState<Job | null>(null),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -76,6 +77,7 @@ export function Batch({
     }
   }
   const t = job?.telemetry
+  const reasons: Record<string,string> = {all:'все ходы',score_jump:'скачок оценки',mate:'матовая оценка',critical_gap:'критический разрыв вариантов',volatility:'колебания оценки',recent_switch:'недавняя смена лучшего хода',diagnostic:'диагностический фильтр'}
   const phases: Record<string, string> = {
     starting: 'Запуск движка', prepare: 'Подготовка партии', quick_before: 'Первый проход · до хода',
     quick_after: 'Первый проход · после хода', deep_before: 'Уточнение · до хода',
@@ -85,10 +87,18 @@ export function Batch({
   return (
     <div className="batch">
       <label>Режим анализа <select disabled={job?.status==='running'} value={mode} onChange={e=>setMode(e.target.value)}>
-        <option value="fast">Быстрый</option><option value="standard">Стандартный</option>
+        <option value="fast">Быстрый</option><option value="standard">Двухпроходный (стандартный)</option>
         <option value="adaptive">Адаптивный</option><option value="research">Исследовательский</option>
         <option value="diagnostic">Диагностический</option>
       </select></label>
+      {profile&&<small style={{width:'100%'}}>
+        {mode==='fast'?`Цель: D${profile.fast_depth} / MultiPV ${profile.fast_multipv}`:
+          mode==='research'?`Цель: D${profile.research_depth} / MultiPV ${profile.research_multipv}`:
+          `Первый проход: D${profile.quick_depth} / PV${profile.quick_multipv} · уточнение: D${profile.deep_depth} / PV${profile.deep_multipv}`+
+          (mode==='standard'?(profile.refine_all?' · все ходы':' · только подозрительные ходы'):mode==='adaptive'?' · по конкретным причинам нестабильности':' · по фильтру и ошибкам')}
+        {' · лимит '+(profile.position_time_limit||'без мягкого ограничения')+(profile.position_time_limit?' с':'')}.
+        {' '}Настраивается в разделе «Профили анализа».
+      </small>}
       {mode==='diagnostic'&&<><label>Фигура <select value={piece} onChange={e=>setPiece(e.target.value)}>
         <option value="">Все</option>{[['P','Пешка'],['N','Конь'],['B','Слон'],['R','Ладья'],['Q','Ферзь'],['K','Король']].map(([v,l])=><option key={v} value={v}>{l}</option>)}
       </select></label><label>Стадия <select value={phase} onChange={e=>setPhase(e.target.value)}>
@@ -122,6 +132,7 @@ export function Batch({
             Попаданий в кэш: {t.cache_hits ?? 0} · Поисков ниже цели: {t.truncated_searches ?? 0}</p>
           <p>Частичных сохранений: {t.partial_saved ?? 0} · Повторных поисков: {t.retries ?? 0} ·
             Ожиданий общего поиска: {t.singleflight_waits ?? 0} · PV-подсказок: {t.pv_hints ?? 0}</p>
+          {t.refinements!=null&&<p>Уточнений запрошено: {t.refinements}{Object.entries(t.refinement_reasons??{}).map(([k,v])=>' · '+(reasons[k]||k)+': '+v)}</p>}
           {t.cache_sources && <p>Локальный: {t.cache_sources.local ?? 0} · SQLite: {t.cache_sources.sqlite ?? 0} ·
             Старый: {t.cache_sources.legacy ?? 0} · Общий поиск: {t.cache_sources.singleflight ?? 0} · Частичный: {t.cache_sources.partial_local ?? 0}</p>}
           {!!t.truncated_searches && <p>Часть оценок получена на меньшей глубине: учитывайте это при интерпретации статистики.</p>}
@@ -144,6 +155,7 @@ export function Batch({
                 Узлы {w.search?.nodes?.toLocaleString('ru-RU') ?? '—'} · NPS {w.search?.nps?.toLocaleString('ru-RU') ?? '—'} ·
                 Поиск {w.phase_elapsed ?? 0} с · {w.search?.source === 'cache' ? 'Кэш' : w.search?.source === 'terminal' ? 'Конечная позиция' : w.search?.source === 'waiting' ? 'Ожидание общего поиска' : 'UCI'}</p>}
               {w.phase.includes('_') && (w.info_age ?? w.phase_elapsed ?? 0) > 10 && <p>Давно нет нового UCI info; это может быть длительный поиск.</p>}
+              {w.refinement_reason&&<p>Причина уточнения: {reasons[w.refinement_reason]||w.refinement_reason}</p>}
               {w.search?.completed_depth != null && <p>Завершённая итерация: {w.search.completed_depth} · Hashfull: {w.search.hashfull ?? '—'} ‰</p>}
               {w.search?.pv_hint && <p>Подсказка из ранее рассчитанной ветки (глубина родителя {w.search.pv_hint.root_depth}): {w.search.pv_hint.pv.join(' ')}. Не является оценкой позиции.</p>}
               {!!w.truncated_searches && <p>Поисков ниже целевой глубины: {w.truncated_searches}</p>}

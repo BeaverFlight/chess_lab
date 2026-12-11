@@ -1,7 +1,7 @@
 name: ChessLab verification
 on:
   push:
-    branches: [main, phase-e-integration]
+    branches: [main, phase-e-integration, phase-e-settings]
   workflow_dispatch:
 permissions:
   contents: read

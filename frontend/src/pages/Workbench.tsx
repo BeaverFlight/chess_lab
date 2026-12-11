@@ -684,7 +684,7 @@ function Workbench({
                 .map((m) => m.lan)
                 .join(' ')}
               fen={fen}
-              depth={config.data?.deep_depth ?? 16}
+              depth={config.data?.live_depth ?? config.data?.deep_depth ?? 16}
               onEval={setLive}
             />
           )}

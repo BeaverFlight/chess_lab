@@ -46,12 +46,26 @@ class Convergence:
         return {"iterations":kept,"stability":metrics}
 
 
-def needs_deeper(value):
+def deeper_reason(value, volatility_cp=40, gap_cp=120, recent_depths=3):
+    """Positive evidence, not absence of a perfect stability certificate."""
     if value.get("mate") is not None or abs(value["cp"]) > 900:
-        return False
+        return None
     lines = value.get("top_lines", [])
-    gap = abs(lines[0]["cp"]-lines[1]["cp"]) if len(lines)>1 else None
+    if len(lines)>1:
+        if lines[1].get("mate") is not None or abs(lines[0]["cp"]-lines[1]["cp"]) >= gap_cp:
+            return "critical_gap"
     s = value.get("stability", {})
     volatility = s.get("score_volatility")
-    return not (volatility is not None and volatility < 15 and
-                s.get("best_move_switches") == 0 and gap is not None and gap < 40)
+    if volatility is not None and volatility >= volatility_cp:
+        return "volatility"
+    stable_depth = s.get("pv_stability_depth")
+    if (s.get("best_move_switches",0)>0 and stable_depth is not None
+            and value.get("depth",0)-stable_depth < recent_depths):
+        return "recent_switch"
+    # A moderate gap, one legal move, old cache without trace, or a switch
+    # early in the search are not by themselves reasons to deepen.
+    return None
+
+
+def needs_deeper(value, volatility_cp=40, gap_cp=120, recent_depths=3):
+    return deeper_reason(value,volatility_cp,gap_cp,recent_depths) is not None

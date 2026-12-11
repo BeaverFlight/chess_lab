@@ -5,7 +5,8 @@ import chess
 
 from app.db.database import db, required, rows
 from app.engine.eval_cache import ReviewCache, cached, completed_depth
-from app.engine.convergence import needs_deeper
+from app.engine.convergence import deeper_reason
+from app.engine.profiles import analysis_budget
 from app.engine.motif_detector import causes, critical_gap_cp, detect
 from app.services.game_metrics import derived_game
 
@@ -71,9 +72,7 @@ def grade(before, after, white, played):
 async def review(game_id, engine, config, progress=None):
     mode = getattr(config,'analysis_mode',None) or 'legacy'
     diagnostic = getattr(config,'diagnostic_filter',None) or {}
-    quick,deep,pv1,pv2 = {'fast':(12,12,2,2),'standard':(12,18,2,3),
-        'adaptive':(12,22,2,3),'research':(22,22,5,5),'diagnostic':(12,22,2,3)}.get(
-        mode,(config.quick_depth,config.deep_depth,2,3))
+    quick,deep,pv1,pv2 = analysis_budget(config)
     game = required("SELECT * FROM games WHERE id=?", (game_id,))
     board = chess.Board(game["start_fen"])
     moves = rows("SELECT * FROM moves WHERE game_id=? ORDER BY ply", (game_id,))
@@ -103,7 +102,7 @@ async def review(game_id, engine, config, progress=None):
     update(phase="prepare", total_plies=len(moves), done_plies=0)
     for row in moves:
         move = chess.Move.from_uci(row["uci"])
-        update(ply=row["ply"], san=board.san(move))
+        update(ply=row["ply"], san=board.san(move), refinement_reason=None)
         before = await search(board, quick, pv1, "quick_before")
         legal_count = board.legal_moves.count()
         motifs = detect(board, move)
@@ -132,9 +131,18 @@ async def review(game_id, engine, config, progress=None):
         tactical = jump or before["mate"] is not None or after["mate"] is not None
         selected = bool(diagnostic) and all(str(row.get({"target_piece":"piece","target_phase":"phase"}[k],"")).lower() == v.lower()
             for k,v in diagnostic.items() if k in ("target_piece","target_phase") and v)
-        refine = (mode == "adaptive" and (jump or needs_deeper(before) or needs_deeper(after))) or (
-            mode == "diagnostic" and (selected or tactical)) or (mode in ("legacy","standard") and tactical)
-        if deep > quick and refine:
+        reason = None
+        if mode == "adaptive":
+            thresholds = (config.adaptive_volatility_cp,config.adaptive_gap_cp,config.adaptive_recent_depths)
+            reason = ("score_jump" if jump else
+                      deeper_reason(before,*thresholds) or deeper_reason(after,*thresholds))
+        elif mode == "diagnostic":
+            reason = "diagnostic" if selected else "score_jump" if tactical else None
+        elif mode in ("legacy","standard"):
+            reason = ("all" if getattr(config,"refine_all",False) else
+                      "score_jump" if jump else "mate" if tactical else None)
+        if deep > quick and reason:
+            update(refinement_reason=reason)
             board.pop()
             deep_before = await search(board, deep, pv2, "deep_before")
             board.push(move)

@@ -33,7 +33,7 @@ async def live(
     start_fen: str | None = None,
     moves: list[str] = Query(default=[]),
     show_threat: bool = False,
-    depth: int = Query(16, ge=1, le=32),
+    depth: int | None = Query(None, ge=1, le=32),
 ):
     board = chess.Board(valid_fen(start_fen or (chess.STARTING_FEN if moves and any(moves) else fen)))
     for uci in " ".join(moves).split():
@@ -42,9 +42,12 @@ async def live(
             raise ValueError("Нелегальный ход в истории позиции")
         board.push(move)
 
+    config = settings()
+    target = depth if depth is not None else (config.live_depth or config.deep_depth)
+
     async def feed():
         try:
-            async for update in request.app.state.live.stream(board, settings(), depth, show_threat):
+            async for update in request.app.state.live.stream(board, config, target, show_threat):
                 yield event(update)
         except (ValueError, OSError, chess.engine.EngineError) as exc:
             yield event({"error": str(exc)})
@@ -58,7 +61,7 @@ async def start(body: Batch, request: Request):
     if request.app.state.scheduler.benchmark_config is not None:
         raise ValueError("Дождитесь завершения бенчмарка")
     config = settings()
-    if body.mode:
+    if body.mode and body.resume_id is None:
         if set(body.diagnostic_filter) - {"target_piece","target_phase"} or (
             body.diagnostic_filter.get("target_piece") not in (None,"B","N","R","Q","P","K") or
             body.diagnostic_filter.get("target_phase") not in (None,"Дебют","Миттельшпиль","Эндшпиль")):
