@@ -294,6 +294,9 @@ def analytics_context(selection, theme):
     data["practical_chess"]=style_analysis.practical_profile(settings().username,**selection)
     from app.services import skill_graph
     data["skill_graph_global"] = skill_graph.graph()
+    from app.services import cognitive_lab
+    data["cognitive_lab"] = cognitive_lab.analytics()
+    data["cognitive_lab_note"] = "Наблюдения по выполнению заданий, не психологический диагноз."
     data["skill_graph_note"] = "Карта навыков общая, не ограничена фильтрами этого аудита. Первопричины — гипотезы, а не диагноз."
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)
 
@@ -358,3 +361,8 @@ async def puzzle_context(puzzle_id, played):
     async with engine_session() as session:
         parts.append(await calculation(session, board))
     return "\n".join(parts)
+
+
+def cognitive_context():
+    from app.services import cognitive_lab
+    return "# Журнал мышления\n" + compact(cognitive_lab.analytics()) + "\nПричины ошибок — проверяемые гипотезы по шахматным заданиям, не оценка личности. Предложи упражнения на основании фактических примеров и объёма выборки."

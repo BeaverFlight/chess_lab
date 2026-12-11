@@ -1,0 +1,9 @@
+.cog-tabs,.cog-toolbar,.cog-options,.cog-row{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.cog-tabs{margin:1rem 0}.cog-selected{outline:2px solid #60a5fa!important;background:#203a57!important;color:#fff!important}
+.cog-toolbar{margin-bottom:1rem}.cog-toolbar input{flex:1;min-width:180px}.cog-workspace,.cog-review-grid,.cog-analytics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.cog-workspace .panel,.cog-review .panel,.cog-analytics .panel{min-width:0}.cog-confidence{display:flex;flex-direction:column;gap:.65rem;margin:1.2rem 0}.cog-confidence input{width:100%}
+.cog-warning{color:#fbbf24}.cog-tree{margin:.8rem 0;border-left:2px solid #475569;padding-left:.7rem}.cog-tree div{margin-top:.5rem}
+.cog-row{margin:.5rem 0}.cog-row b{min-width:4rem}.cog-line{display:block;text-align:left;width:100%;margin:.4rem 0;white-space:normal;overflow-wrap:anywhere}
+.cog-stats{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.cog-stats span{display:flex;flex-direction:column}.cog-analytics table{width:100%;font-size:.85rem}.cog-analytics td,.cog-analytics th{padding:.35rem;text-align:left}.cog-example{max-width:350px;margin-top:.6rem}.cog-review-grid{margin-top:1rem}.cog-review-grid>div{min-width:0}
+.cog-workspace fieldset{border:0;padding:0;margin:.8rem 0}.cog-workspace fieldset legend{margin-bottom:.5rem}
+@media(max-width:900px){.cog-workspace,.cog-review-grid,.cog-analytics{grid-template-columns:1fr}}

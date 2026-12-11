@@ -121,3 +121,8 @@ def preparation_context(
         + ctx.compact(report)
         + ctx.contract(preset)
     )
+
+
+@router.get("/context/cognitive", response_class=PlainTextResponse)
+def cognitive_context(preset: str = "training"):
+    return ctx.cognitive_context() + ctx.contract(preset)

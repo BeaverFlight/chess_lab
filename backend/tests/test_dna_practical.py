@@ -62,7 +62,7 @@ def test_maia_fallback_and_policy(tmp_path):
 
 def test_migration_and_empty_profiles(client):
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0]==16
+        assert conn.execute("PRAGMA user_version").fetchone()[0]==17
         for table in ("move_style_features","practical_game_metrics","style_snapshots"):
             assert conn.execute("SELECT count(*) FROM "+table).fetchone()[0]==0
     with library_db() as conn:
