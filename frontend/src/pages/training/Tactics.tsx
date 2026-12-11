@@ -54,10 +54,11 @@ function PersonalPuzzles({ onDone }: { onDone: () => void }) {
 }
 
 export function Tactics({
-  setId, cardId, onResult,
+  setId, cardId, puzzleRef, onResult,
   onRoundComplete,
 }: {
   cardId?:number
+  puzzleRef?:string
   onResult?:()=>void
   setId?: number
   onRoundComplete?: () => void
@@ -97,7 +98,7 @@ export function Tactics({
     }
     setBusy(true)
     try {
-      const nextPuzzle = await api<Puzzle | null>(cardId ? '/training/daily-puzzle/'+cardId : '/training/puzzles/next?' + params)
+      const nextPuzzle = await api<Puzzle | null>(puzzleRef ? '/atlas/puzzle/'+encodeURIComponent(puzzleRef) : cardId ? '/training/daily-puzzle/'+cardId : '/training/puzzles/next?' + params)
       if (id !== generation.current) return
       setPuzzle(nextPuzzle)
       setFen(nextPuzzle?.fen ?? '')
@@ -112,7 +113,7 @@ export function Tactics({
   useEffect(() => {
     void next()
     return () => { generation.current++ }
-  }, [setId, cardId])
+  }, [setId, cardId, puzzleRef])
 
   useEffect(() => {
     if (!puzzle || !brake) {
@@ -213,7 +214,7 @@ export function Tactics({
               <AnimatedLine fen={puzzle.fen} line={refutation} title="Как наказывался ваш старый ход" />
             )}
             <div className="toolbar">
-              {!cardId && <button className="primary" disabled={busy} onClick={next}>
+              {!cardId && !puzzleRef && <button className="primary" disabled={busy} onClick={next}>
                 <Crosshair size={16} /> {answer?.finished || setId ? 'Следующая задача' : 'Другая задача'}
               </button>}
               {<button onClick={() => askCoach(context)}>Спросить ИИ</button>}
@@ -233,7 +234,7 @@ export function Tactics({
             <input type="checkbox" checked={brake} onChange={(event) => setBrake(event.target.checked)} />
             Пауза 5 секунд перед решением
           </label>
-          {!cardId && !setId && (
+          {!cardId && !setId && !puzzleRef && (
             <>
               <label>
                 Источник
@@ -259,8 +260,8 @@ export function Tactics({
           )}
           {setId && <p>После каждого круга сохраняются время и точность. Очередь начинается с первой позиции набора.</p>}
         </section>
-        {!cardId && !setId && <PersonalPuzzles onDone={next} />}
-        {!cardId && !setId && <LibraryDownload />}
+        {!cardId && !setId && !puzzleRef && <PersonalPuzzles onDone={next} />}
+        {!cardId && !setId && !puzzleRef && <LibraryDownload />}
       </aside>
     </div>
   )

@@ -75,19 +75,22 @@ def _mobility(board, color, enemy_pawn_attacks):
         sim.turn = color
         sim.ep_square = None
     result = {s: [] for t in MOBILE for s in sim.pieces(t, color)}
-    for move in list(sim.legal_moves):
-        if move.from_square not in result or move.to_square in enemy_pawn_attacks:
+    mobile_mask = sum(chess.BB_SQUARES[s] for s in result)
+    for move in list(sim.generate_legal_moves(from_mask=mobile_mask)):
+        if move.to_square in enemy_pawn_attacks:
             continue
         if sim.piece_type_at(move.to_square) == chess.KING:
             continue
-        gain = see(sim, move) if sim.is_capture(move) else 0
-        if gain < 0:
+        # A fast x-ray test uses occupancy after the move. Only contested
+        # destinations need actual make/unmake and legal SEE recursion.
+        occupied = (sim.occupied & ~chess.BB_SQUARES[move.from_square]) | chess.BB_SQUARES[move.to_square]
+        contested = sim.attackers_mask(not color, move.to_square, occupied)
+        capture = sim.is_capture(move)
+        if capture and contested and see(sim, move) < 0:
             continue
-        # For captures SEE already includes recaptures. For quiet moves check
-        # whether the opponent can profitably capture the relocated piece.
-        if not sim.is_capture(move):
+        if not capture and contested:
             sim.push(move)
-            unsafe = sim.is_attacked_by(not color, move.to_square) and any(see(sim, reply) > 0 for reply in sim.generate_legal_captures(to_mask=chess.BB_SQUARES[move.to_square]))
+            unsafe = any(see(sim, reply) > 0 for reply in sim.generate_legal_captures(to_mask=chess.BB_SQUARES[move.to_square]))
             sim.pop()
             if unsafe:
                 continue
@@ -137,7 +140,8 @@ def _side(board, color, phase_weight, attacks, pawn_attacks):
             elif t == chess.ROOK:
                 record.update(open_file=f not in files and f not in opp_files,
                               semi_open=f not in files and f in opp_files, seventh=r==6,
-                              connected=any(t2 != s and t2 in board.attacks(s) for t2 in board.pieces(chess.ROOK,color)))
+                              connected=any(t2 != s and t2 in board.attacks(s) for t2 in board.pieces(chess.ROOK,color)),
+                              doubled=any(t2 != s and chess.square_file(t2)==f and t2 in board.attacks(s) for t2 in board.pieces(chess.ROOK,color)))
             pieces[chess.square_name(s)] = record
     bishops = [p for p in pieces.values() if p["piece"]=="B"]
     knights = [p for p in pieces.values() if p["piece"]=="N"]
@@ -156,6 +160,7 @@ def _side(board, color, phase_weight, attacks, pawn_attacks):
     pressure = sum(len(board.attackers(enemy,s)) for s in ring)
     castled = king_rank==home and king_file in (2,6) and not board.has_castling_rights(color)
     escape = sum(s not in attacks[enemy] and s not in chess.SquareSet(own) for s in ring if s!=king)
+    luft = sum(relative_rank(s,color)>relative_rank(king,color) and s not in attacks[enemy] and s not in chess.SquareSet(own) for s in ring) if king is not None else 0
     minors = list(board.pieces(chess.KNIGHT,color)) + list(board.pieces(chess.BISHOP,color))
     developed = sum(chess.square_rank(s)!=home for s in minors)
     early_queen = phase_weight>=20 and developed<2 and any(chess.square_rank(s)!=home for s in board.pieces(chess.QUEEN,color))
@@ -198,10 +203,10 @@ def _side(board, color, phase_weight, attacks, pawn_attacks):
     if passed: tags.append("passed_pawn")
     if doubled: tags.append("doubled_pawns")
     if any(p["safe_mobility"]<=1 for p in pieces.values()): tags.append("passive_pieces")
-    return dict(material=material, bishop_pair="bishop_pair" in tags,
+    return dict(material=material, material_counts={chess.piece_symbol(t).upper():len(board.pieces(t,color)) for t in range(1,6)}, bishop_pair="bishop_pair" in tags,
                 minor_imbalance=len(bishops)-len(knights), pieces=pieces, safe_mobility={chess.piece_symbol(t).upper():sum(p["safe_mobility"] for p in pieces.values() if p["piece"]==chess.piece_symbol(t).upper()) for t in MOBILE},
-                pawn_structure=dict(isolated=names(isolated), doubled=names(doubled), backward=names(backward), passed=names(passed), islands=islands),
-                king=dict(square=chess.square_name(king) if king is not None else None, castled=castled, castling_rights=board.has_castling_rights(color), shield=names(shield), open_files=open_near, semi_open_files=semi_near, pressure=pressure, escape=escape),
+                pawn_structure=dict(isolated=names(isolated), doubled=names(doubled), backward=names(backward), passed=names(passed), islands=islands, files=sorted(files)),
+                king=dict(square=chess.square_name(king) if king is not None else None, castled=castled, castling_rights=board.has_castling_rights(color), shield=names(shield), open_files=open_near, semi_open_files=semi_near, pressure=pressure, escape=escape, luft=luft),
                 center=dict(control=central,pawn_control=pawn_central,wide=wide), space=space,
                 coordination=dict(protected=names(protected), hanging=names(hanging), total=len(nonking)),
                 weak_complexes={key:names(s for s in WIDE_CENTER if same_color(s,reference) and s not in pawn_attacks[color] and s in attacks[enemy]) for key,reference in (("dark",chess.A1),("light",chess.B1))},
@@ -222,7 +227,8 @@ class PositionFeatureExtractor:
         sides={side_name(c):_side(board,c,phase_weight,attacks,pawn_attacks) for c in chess.COLORS}
         for side,opp in (("white","black"),("black","white")):
             sides[side]["material_balance"]=sides[side]["material"]-sides[opp]["material"]
-            sides[side]["exchange_balance"]=sum(1 for p in sides[side]["pieces"].values() if p["piece"]=="R")-sum(1 for p in sides[opp]["pieces"].values() if p["piece"]=="R")
+            sides[side]["exchange_balance"]=sides[side]["material_counts"]["R"]-sides[opp]["material_counts"]["R"]
+            sides[side]["material_imbalance"]={k:v-sides[opp]["material_counts"][k] for k,v in sides[side]["material_counts"].items()}
         phase="Эндшпиль" if phase_weight<=8 else "Дебют" if phase_weight>=20 and sum(s["developed"] for s in sides.values())<6 else "Миттельшпиль"
         structure=classify_pawn_structure(board)
         if structure.startswith("Изолированная"): structure="Изолированная ферзевая"

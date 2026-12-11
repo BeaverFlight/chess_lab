@@ -72,6 +72,7 @@ def test_search_and_chapters(client):
     assert first.json()["positions"]>0
     second=client.post("/api/atlas/reindex").json()
     assert second["changed"]==0
+    assert second['error_count']==first['error_count']
     assert second["positions"]==first.json()["positions"]
     exact=client.post("/api/atlas/search",json={"mode":"exact","fen":chess.STARTING_FEN,"sources":["game"]})
     exact.raise_for_status()
@@ -79,6 +80,9 @@ def test_search_and_chapters(client):
     assert exact.json()["items"][0]["occurrences"][0]["ply"]==0
     related=client.post("/api/atlas/search",json={"fen":chess.STARTING_FEN,"sources":["game"]}).json()["items"]
     assert related[0]["similarity"]==100
+    filtered=client.get('/api/atlas/related',params={'fen':chess.STARTING_FEN,'game_id':1}).json()['items']
+    assert all(o['source_type']!='game' or o['source_id']!=1 for item in filtered for o in item['occurrences'])
+    assert client.get('/api/atlas/puzzle/lib:1').status_code==200
     assert all(a["similarity"]>=b["similarity"] for a,b in zip(related,related[1:]))
     for p in "BNRQPK":
         response=client.get("/api/analytics/piece-lab/"+p+"?rated_only=false&min_moves=0")

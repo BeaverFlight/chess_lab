@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import Dashboard from './pages/Dashboard'
 import { GamesList, ImportGames } from './pages/GamesList'
+const AtlasPractice = lazy(() => import('./pages/AtlasPractice'))
 const Atlas = lazy(() => import('./pages/Atlas'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
@@ -67,7 +68,7 @@ function App() {
   const active =
     (
       {
-        daily: 'training', sparring: 'training',
+        daily: 'training', sparring: 'training', 'atlas-training': 'training',
         game: 'games',
         import: 'games',
         chapter: 'studies',
@@ -92,6 +93,9 @@ function App() {
       break
     case 'game':
       content = <GameBoard id={id} ply={ply} />
+      break
+    case 'atlas-training':
+      content = <AtlasPractice kind={id||''} card={ply ? decodeURIComponent(ply) : ''}/>
       break
     case 'atlas':
       content = <Atlas initialFen={id ? decodeURIComponent(id) : ''} />
@@ -120,7 +124,7 @@ function App() {
       content = <Sparring id={id} />
       break
     case 'master-games':
-      content = <MasterGames />
+      content = <MasterGames initialId={id ? Number(id) : undefined} />
       break
     case 'daily':
       content = <Daily />

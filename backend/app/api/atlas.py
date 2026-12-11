@@ -39,8 +39,8 @@ def search(body: SearchInput):
 
 
 @router.get("/atlas/related")
-def related(fen: str,preset: str="balanced",sources: str=""):
-    return position_atlas.related(fen,preset,[s for s in sources.split(",") if s])
+def related(fen: str,preset: str="balanced",sources: str="",game_id: int | None=None):
+    return position_atlas.related(fen,preset,[s for s in sources.split(",") if s],game_id)
 
 
 @router.get("/atlas/game/{game_id}/{ply}")
@@ -61,3 +61,13 @@ def rebuild():
 @router.get("/textbook")
 def chapters():
     return textbook.get()
+
+@router.get("/atlas/puzzle/{ref}")
+def exercise(ref: str):
+    from app.services.training import get_puzzle
+    if ref.partition(":")[0] not in ("lib","personal"):
+        raise ValueError("Неизвестный источник задачи")
+    item=get_puzzle(ref)
+    for key in ("line","line_uci","refutation_pv","card","explanation","played_uci"):
+        item.pop(key,None)
+    return item

@@ -32,7 +32,7 @@ type Answer = {
   explanation: string
 }
 
-export default function MasterGames() {
+export default function MasterGames({initialId}:{initialId?:number}={}) {
   const catalog = useData<Lesson[]>('/master-games')
   const [book, setBook] = useState(''),
     [key, choose] = useState(0)
@@ -106,7 +106,7 @@ export default function MasterGames() {
       )
     })
   }
-  const browse = catalog.data?.filter((g) => !book || g.collection === book)
+  const browse = catalog.data?.filter((g) => !book || g.collection === book).sort((a,b)=>Number(b.id===initialId)-Number(a.id===initialId))
   let fen = position?.fen
   if (finished && run) fen = run.positions[savedPly].fen
   if (fen && answer && !answer.points && answer.pv.length > 1) {
@@ -137,7 +137,7 @@ export default function MasterGames() {
           ) : (
             browse.map((g) => (
               <button disabled={busy} key={g.id} onClick={() => begin(g.id)}>
-                {g.title} {g.year && ' · ' + g.year}{' '}
+                {g.id===initialId?'Из Атласа · ':''}{g.title} {g.year && ' · ' + g.year}{' '}
                 <small>{g.opening || g.collection}</small>
               </button>
             ))

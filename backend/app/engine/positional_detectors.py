@@ -158,7 +158,7 @@ def traded(c):
     board,move=c["board"],c["played"]
     old=_piece(c["old"],move.from_square)
     victim=_piece(c["enemy"],move.to_square)
-    if old.get("good") and victim.get("safe_mobility",99)<=3 and victim.get("piece") in ("B","N") and not any(p.get("good") for p in c["leaf"]["pieces"].values()):
+    if old.get("good") and victim.get("safe_mobility",99)<=3 and victim.get("piece") in ("B","N") and sum(p["piece"]=="B" for p in c["leaf"]["pieces"].values())<sum(p["piece"]=="B" for p in c["old"]["pieces"].values()):
         return "bishop_quality",[old["square"],victim["square"]],"Активный слон исчез после размена с малоподвижной лёгкой фигурой."
 
 

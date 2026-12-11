@@ -10,12 +10,12 @@ export default function Atlas({initialFen=''}:{initialFen?:string}){
   const [tab,setTab]=useState('atlas'),[fen,setFen]=useState(initialFen),[mode,setMode]=useState('similar'),[phase,setPhase]=useState(''),
     [structure,setStructure]=useState(''),[material,setMaterial]=useState(''),[piece,setPiece]=useState(''),[preset,setPreset]=useState('balanced'),
     [tags,setTags]=useState<string[]>([]),[sources,setSources]=useState<string[]>([]),[items,setItems]=useState<AtlasItem[]>([]),
-    [searched,setSearched]=useState(false),[note,setNote]=useState(''),[busy,setBusy]=useState(false)
+    [searched,setSearched]=useState(false),[searchStats,setSearchStats]=useState(''),[note,setNote]=useState(''),[busy,setBusy]=useState(false)
   const catalog=useData<Catalog>('/atlas/catalog')
   const chapters=useData<Chapter[]>('/textbook')
   async function act(fn:()=>Promise<void>){setBusy(true);setNote('');try{await fn()}catch(e){setNote(message(e))}finally{setBusy(false)}}
-  function find(){void act(async()=>{const result=await api<AtlasResult>('/atlas/search','POST',{fen:fen.trim()||null,mode,phase,pawn_structure:structure,material_bucket:material,piece,preset,tags,sources});setItems(result.items);setSearched(true)})}
-  function reindex(){void act(async()=>{const result=await api<{positions:number;changed:number;skipped:number;findings:number;errors:unknown[]}>('/atlas/reindex','POST');setNote('Позиций: '+result.positions+' · обновлено источников: '+result.changed+' · без изменений: '+result.skipped+' · находок: '+result.findings+' · ошибок: '+result.errors.length);catalog.refresh()})}
+  function find(){void act(async()=>{const result=await api<AtlasResult>('/atlas/search','POST',{fen:fen.trim()||null,mode,phase,pawn_structure:structure,material_bucket:material,piece,preset,tags,sources});setItems(result.items);setSearched(true);setSearchStats("Время поиска: "+result.elapsed_ms+" мс"+(result.candidate_count!==null?" · кандидатов: "+result.candidate_count:""))})}
+  function reindex(){void act(async()=>{const result=await api<{positions:number;changed:number;skipped:number;findings:number;errors:unknown[];error_count:number;elapsed_ms:number;removed:number}>('/atlas/reindex','POST');setNote('Позиций: '+result.positions+' · обновлено источников: '+result.changed+' · без изменений: '+result.skipped+' · находок: '+result.findings+' · ошибок: '+result.error_count+' · удалено источников: '+result.removed+' · '+Math.round(result.elapsed_ms/1000)+' с');catalog.refresh()})}
   function rebuild(){void act(async()=>{await api('/textbook/rebuild','POST');chapters.refresh();setNote('Учебник обновлён')})}
   function toggle(values:string[],value:string,set:(v:string[])=>void){set(values.includes(value)?values.filter(x=>x!==value):[...values,value])}
   return <>
@@ -40,6 +40,7 @@ export default function Atlas({initialFen=''}:{initialFen?:string}){
         <div className="toolbar">{catalog.data?.tags.map(id=><label className="check-label" key={id}><input type="checkbox" checked={tags.includes(id)} onChange={()=>toggle(tags,id,setTags)}/>{tagLabels[id]||id}</label>)}</div>
         <button disabled={busy||(mode==='exact'&&!fen.trim())} onClick={find}>Найти позиции</button>
       </section>
+      {searched&&<small>{searchStats}</small>}
       {searched&&!items.length&&<p>По этим условиям ничего не найдено. Измените фильтры или индексируйте базу.</p>}
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))',gap:12}}>{items.map(item=><AtlasCard key={item.id} item={item}/>)}</div>
     </>:<>

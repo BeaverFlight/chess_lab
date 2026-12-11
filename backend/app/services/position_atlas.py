@@ -1,13 +1,17 @@
 """Versioned, incremental position atlas; all geometry comes from python-chess."""
 import hashlib
-import heapq
 import io
 import json
+from threading import RLock
+from time import perf_counter
+from uuid import uuid4
+
+import numpy as np
 
 import chess
 import chess.pgn
 
-from app.config import settings
+from app.config import data_dir, settings
 from app.db.database import db, library_db
 from app.engine.position_features import AXES, VECTOR_AXES, FEATURE_VERSION, NOTE, PositionFeatureExtractor, consequences, pos_key, side_name
 from app.engine.positional_detectors import PositionalDetector
@@ -102,13 +106,48 @@ def _finding_rows(conn, game_id, moves):
     return count
 
 
+_vector_lock=RLock()
+_vector_cache=None
+
+
+def _vectors(conn):
+    """Load a single immutable snapshot of the compact, versioned feature matrix.
+
+    A revision in the same SQLite transaction prevents stale caches across imports,
+    concurrent readers and different CHESSLAB_DATA directories.
+    """
+    global _vector_cache
+    revision=conn.execute("SELECT fingerprint FROM atlas_source_state WHERE source_type='__meta__' AND source_id=0").fetchone()
+    key=(str(data_dir().resolve()),revision[0],FEATURE_VERSION) if revision else None
+    with _vector_lock:
+        if key is not None and _vector_cache is not None and _vector_cache[0]==key:
+            return _vector_cache[1:]
+        ids=[]
+        vectors=[]
+        for row in conn.execute("SELECT position_id,vector_json FROM position_features WHERE feature_version=? ORDER BY position_id",(FEATURE_VERSION,)):
+            v=json.loads(row["vector_json"])
+            if len(v)==len(VECTOR_AXES)*2:
+                ids.append(row["position_id"])
+                vectors.append(v)
+        ids=np.asarray(ids,dtype=np.int64)
+        vectors=np.asarray(vectors,dtype=np.float64).reshape((-1,len(VECTOR_AXES)*2))
+        if key is not None:
+            _vector_cache=(key,ids,vectors)
+        return ids,vectors
+
+
 def reindex():
+    started=perf_counter()
     extractor=PositionFeatureExtractor()
     username=settings().username.casefold()
-    stats=dict(sources=0,changed=0,skipped=0,occurrences_added=0,findings_added=0,errors=[])
+    stats=dict(sources=0,changed=0,skipped=0,occurrences_added=0,findings_added=0,errors=[],error_count=0,removed=0)
     seen=set()
     with db() as conn, library_db() as library:
         conn.execute("BEGIN IMMEDIATE")
+        # Upgrade the first v14 index in-place on its next incremental pass.
+        if not conn.execute("SELECT 1 FROM atlas_source_state WHERE source_type=\'__meta__\' AND source_id=0").fetchone():
+            conn.execute("UPDATE position_index SET feature_version=0")
+            conn.execute("UPDATE atlas_source_state SET feature_version=0")
         def add(kind,key,signature,positions,side=None,extra=None,review=None):
             seen.add((kind,key))
             stats["sources"]+=1
@@ -132,6 +171,7 @@ def reindex():
             except (ValueError,TypeError,KeyError,IndexError) as exc:
                 conn.execute("ROLLBACK TO atlas_source")
                 conn.execute("RELEASE atlas_source")
+                stats["error_count"]+=1
                 if len(stats["errors"])<50:
                     stats["errors"].append(dict(source_type=kind,source_id=key,message=str(exc)))
                 return
@@ -163,6 +203,10 @@ def reindex():
             (library,"blunder_drills","puzzle",3000000000,-1,"slug"),
             (library,"prophylaxis_drills","puzzle",4000000000,-1,"slug"),
             (library,"evaluation_drills","puzzle",5000000000,-1,"slug"),
+            (conn,"own_endgame_lessons","puzzle",1000000000,1,"title"),
+            (conn,"own_exchange_drills","puzzle",2000000000,1,"slug"),
+            (conn,"own_blunder_drills","puzzle",3000000000,1,"slug"),
+            (conn,"own_prophylaxis_drills","puzzle",4000000000,1,"slug"),
         ):
             for r in database.execute("SELECT * FROM "+table):
                 add(kind,sign*(offset+r["id"]),r["fen"],single(r["fen"]),
@@ -175,19 +219,27 @@ def reindex():
                 yield board.copy(stack=False),ply
         for r in conn.execute("""SELECT r.id,r.moves,r.saved_game_id,p.fen,p.title,p.side,p.id AS position_id
             FROM sparring_runs r JOIN sparring_positions p ON p.id=r.position_id"""):
-            # Stable signed 63-bit ID, separate namespace from template IDs.
-            key=-(2**61+int(hashlib.sha256(r["id"].encode()).hexdigest()[:15],16))
+            # Stable JavaScript-safe signed integer ID, separate namespace from template IDs.
+            key=-(2**52+int(hashlib.sha256(r["id"].encode()).hexdigest()[:13],16))
             add("sparring",key,[r["fen"],r["moves"]],run_positions(r["fen"],r["moves"]),r["side"],
                 {"title":r["title"],"run_id":r["id"],"position_id":r["position_id"],"game_id":r["saved_game_id"]})
         for r in conn.execute("SELECT source_type,source_id FROM atlas_source_state").fetchall():
             key=tuple(r)
-            if key not in seen:
+            if key[0]!="__meta__" and key not in seen:
+                stats["removed"]+=1
                 conn.execute("DELETE FROM position_occurrences WHERE source_type=? AND source_id=?",key)
                 conn.execute("DELETE FROM atlas_source_state WHERE source_type=? AND source_id=?",key)
         conn.execute("DELETE FROM position_index WHERE NOT EXISTS(SELECT 1 FROM position_occurrences o WHERE o.position_id=position_index.id)")
+        if stats["changed"] or stats["removed"] or not conn.execute("SELECT 1 FROM atlas_source_state WHERE source_type=\'__meta__\' AND source_id=0").fetchone():
+            conn.execute("INSERT OR REPLACE INTO atlas_source_state VALUES(\'__meta__\',0,?,?)",(uuid4().hex,FEATURE_VERSION))
         stats["positions"]=conn.execute("SELECT count(*) FROM position_index").fetchone()[0]
         stats["occurrences"]=conn.execute("SELECT count(*) FROM position_occurrences").fetchone()[0]
         stats["findings"]=conn.execute("SELECT count(*) FROM positional_findings").fetchone()[0]
+    # Warm the read-only numeric index after committing the SQLite transaction.
+    with db() as conn:
+        conn.execute("BEGIN")
+        _vectors(conn)
+    stats["elapsed_ms"]=round((perf_counter()-started)*1000,1)
     return stats
 
 
@@ -204,19 +256,22 @@ def distance(a,b,preset="balanced"):
     return sum(weight*abs(x-y) for weight,x,y in zip(w,a,b))/sum(w)
 
 
-def _occurrences(conn,pid,sources):
+def _occurrences(conn,pid,sources,exclude_game_id=None):
     sql="SELECT source_type,source_id,ply,side,extra_json FROM position_occurrences WHERE position_id=?"
     args=[pid]
     if sources:
         sql+=" AND source_type IN ("+",".join("?" for _ in sources)+")"
         args+=sources
+    if exclude_game_id is not None:
+        sql+=" AND NOT(source_type=\'game\' AND source_id=?)";args.append(exclude_game_id)
     out=[]
     for r in conn.execute(sql+" ORDER BY source_type,source_id,ply LIMIT 12",args):
         item=dict(r);item["extra"]=json.loads(item.pop("extra_json"));out.append(item)
     return out
 
 
-def search(fen=None, mode="similar", phase="", pawn_structure="", material_bucket="", tags=None, sources=None, preset="balanced", limit=24, piece="", exclude_source=None):
+def search(fen=None, mode="similar", phase="", pawn_structure="", material_bucket="", tags=None, sources=None, preset="balanced", limit=24, piece="", exclude_game_id=None):
+    started=perf_counter()
     sources=list(sources or [])
     tags=list(tags or [])
     if any(s not in SOURCES for s in sources):
@@ -245,28 +300,41 @@ def search(fen=None, mode="similar", phase="", pawn_structure="", material_bucke
             conditions.append("p."+key+"=?");args.append(value)
     for tag in tags:
         conditions.append("EXISTS(SELECT 1 FROM position_tags t WHERE t.position_id=p.id AND t.tag=?)");args.append(tag)
-    if sources:
-        conditions.append("EXISTS(SELECT 1 FROM position_occurrences o WHERE o.position_id=p.id AND o.source_type IN ("+",".join("?" for _ in sources)+"))");args+=sources
-    if exclude_source:
-        conditions.append("EXISTS(SELECT 1 FROM position_occurrences o WHERE o.position_id=p.id AND o.source_type<>?)");args.append(exclude_source)
+    if sources or exclude_game_id is not None:
+        occurrence_conditions=["o.position_id=p.id"]
+        if sources:
+            occurrence_conditions.append("o.source_type IN ("+",".join("?" for _ in sources)+")");args+=sources
+        if exclude_game_id is not None:
+            occurrence_conditions.append("NOT(o.source_type='game' AND o.source_id=?)");args.append(exclude_game_id)
+        conditions.append("EXISTS(SELECT 1 FROM position_occurrences o WHERE "+" AND ".join(occurrence_conditions)+")")
     if piece:
         # FEN piece placement is case-sensitive via instr; ignore castling fields.
         conditions.append("(instr(substr(p.pos_key,1,instr(p.pos_key,' ')-1),?)>0 OR instr(substr(p.pos_key,1,instr(p.pos_key,' ')-1),?)>0)")
         args.extend([piece,piece.lower()])
-    query="SELECT p.*,f.vector_json FROM position_index p JOIN position_features f ON f.position_id=p.id WHERE "+" AND ".join(conditions)
+    query=" FROM position_index p JOIN position_features f ON f.position_id=p.id WHERE "+" AND ".join(conditions)
     with db() as conn:
+        conn.execute("BEGIN")
         if mode=="similar" and target:
-            v=target["vector"];total=sum(w)
-            def ranked():
-                for r in conn.execute(query,args):
-                    vector=json.loads(r["vector_json"])
-                    if len(vector)!=len(v):
-                        continue
-                    d=sum(weight*abs(a-b) for weight,a,b in zip(w,v,vector))/total
-                    yield d,r["id"],dict(r)
-            chosen=heapq.nsmallest(limit,ranked())
+            ids,vectors=_vectors(conn)
+            candidate_ids=np.fromiter((r[0] for r in conn.execute("SELECT p.id"+query,args)),dtype=np.int64)
+            indexes=np.searchsorted(ids,candidate_ids)
+            valid=indexes<len(ids)
+            indexes=indexes[valid]
+            candidate_ids=candidate_ids[valid]
+            valid=ids[indexes]==candidate_ids
+            indexes=indexes[valid]
+            candidate_ids=candidate_ids[valid]
+            distances=np.sum(np.abs(vectors[indexes]-np.asarray(target["vector"]))*np.asarray(w),axis=1)/sum(w)
+            order=np.lexsort((candidate_ids,distances))[:limit]
+            candidate_count=len(candidate_ids)
+            chosen=[]
+            for i in order:
+                pid=int(candidate_ids[i])
+                r=conn.execute("SELECT p.*,f.vector_json FROM position_index p JOIN position_features f ON f.position_id=p.id WHERE p.id=?",(pid,)).fetchone()
+                chosen.append((float(distances[i]),pid,dict(r)))
         else:
-            chosen=[(0 if mode=="exact" else None,r["id"],dict(r)) for r in conn.execute(query+" ORDER BY p.id LIMIT ?",(*args,limit))]
+            chosen=[(0 if mode=="exact" else None,r["id"],dict(r)) for r in conn.execute("SELECT p.*,f.vector_json"+query+" ORDER BY p.id LIMIT ?",(*args,limit))]
+            candidate_count=None
         items=[]
         for d,pid,r in chosen:
             vector=json.loads(r.pop("vector_json"))
@@ -277,17 +345,15 @@ def search(fen=None, mode="similar", phase="", pawn_structure="", material_bucke
                 for i in sorted(range(len(vector)),key=lambda i:(abs(vector[i]-target["vector"][i]),-w[i]))[:4]:
                     if abs(vector[i]-target["vector"][i])<=.12:
                         reasons.append(AXIS_NAMES[VECTOR_AXES[i%len(VECTOR_AXES)]]+" ("+("белые" if i<len(VECTOR_AXES) else "чёрные")+")")
-            occurrences=_occurrences(conn,pid,sources)
-            if exclude_source:
-                occurrences=[o for o in occurrences if o["source_type"]!=exclude_source]
+            occurrences=_occurrences(conn,pid,sources,exclude_game_id)
             items.append({**r,"similarity":round(100*(1-d),1) if d is not None else None,
                 "reasons":reasons,"occurrences":occurrences,
                 "tags":[dict(t) for t in conn.execute("SELECT tag,side FROM position_tags WHERE position_id=? ORDER BY tag,side",(pid,))]})
-    return dict(items=items,note=NOTE,preset=preset)
+    return dict(items=items,note=NOTE,preset=preset,candidate_count=candidate_count,elapsed_ms=round((perf_counter()-started)*1000,2))
 
 
-def related(fen,preset="balanced",sources=None):
-    return search(fen=fen,preset=preset,sources=sources or ["master","study","repertoire","puzzle"],limit=6)
+def related(fen,preset="balanced",sources=None,game_id=None):
+    return search(fen=fen,preset=preset,sources=sources or list(SOURCES),exclude_game_id=game_id,limit=6)
 
 
 def move_context(game_id,ply):

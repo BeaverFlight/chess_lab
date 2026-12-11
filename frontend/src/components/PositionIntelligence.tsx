@@ -10,9 +10,9 @@ export const axes: Record<string,string> = {
 }
 export const sourceLabels: Record<string,string> = {game:'Мои партии',master:'Мастера',puzzle:'Задачи',repertoire:'Репертуар',study:'Книги',sparring:'Спарринги'}
 export const tagLabels: Record<string,string> = {bad_bishop:'Плохой слон',good_bishop:'Хороший слон',bishop_pair:'Пара слонов',knight_outpost:'Форпост',knight_on_rim:'Конь на краю',rook_open_file:'Открытая линия',rook_7th_rank:'Ладья на седьмой',weak_king:'Слабый король',iqp:'Изолированная ферзевая',passed_pawn:'Проходная пешка',doubled_pawns:'Сдвоенные пешки',passive_pieces:'Пассивные фигуры'}
-export type Occurrence = {source_type:string;source_id:number;ply:number;side:string;extra:{title?:string;table?:string;id?:number}}
+export type Occurrence = {source_type:string;source_id:number;ply:number;side:string;extra:{title?:string;table?:string;id?:number;game_id?:number;position_id?:number}}
 export type AtlasItem = {id:number;fen_sample:string;phase:string;pawn_structure:string;material_bucket:string;similarity:number|null;reasons:string[];occurrences:Occurrence[];tags:{tag:string;side:string}[]}
-export type AtlasResult={items:AtlasItem[];note:string}
+export type AtlasResult={items:AtlasItem[];note:string;candidate_count:number|null;elapsed_ms:number}
 type Finding={detector_id:string;title:string;affected_squares:string[];alt_move_uci:string;alt_move_san:string;eval_diff_cp:number;explanation:string;feature_delta:{axis:string;delta:number;alternative_gap:number}}
 type Consequences={fen:string;played:string;side:'white'|'black';before:Record<string,number>;after:Record<string,number>;delta:Record<string,number>;note:string;findings:Finding[]}
 export type Example={game_id:number;ply:number;fen:string;san:string;title:string;eval_diff_cp:number;alt_move_san?:string;models?:AtlasItem[];exercises?:AtlasItem[]}
@@ -20,6 +20,15 @@ export type Lab={piece:string;title:string;n:number;scores:{name:string;value:nu
 
 export function occurrenceHref(o:Occurrence,fen:string){
   if(o.source_type==='game') return '#game/'+o.source_id+'/'+o.ply
+  if(o.source_type==='master') return '#master-games/'+o.source_id
+  if(o.source_type==='puzzle'&&o.extra.table&&o.extra.id!==undefined){
+    const table=o.extra.table,id=o.extra.id
+    if(table==='lib_puzzles'||table==='puzzles') return '#atlas-training/puzzle/'+(table==='lib_puzzles'?'lib:':'personal:')+id
+    const modes:Record<string,string>={endgame_lessons:'endgame',exchange_drills:'exchange',blunder_drills:'blunder',prophylaxis_drills:'prophylaxis',evaluation_drills:'evaluation'}
+    const mode=modes[table.replace(/^own_/,'')]
+    if(mode) return '#atlas-training/'+mode+'/'+(table.startsWith('own_')?-id:id)
+  }
+  if(o.source_type==='sparring'&&o.extra.game_id) return '#game/'+o.extra.game_id+'/'+o.ply
   if(o.source_type==='study'||(o.source_type==='repertoire'&&o.source_id>0)) return '#'+(o.source_type==='study'?'chapter':'line')+'/'+o.source_id
   if(o.source_type==='sparring'&&o.source_id>0) return '#sparring/'+o.source_id
   return '#sandbox/'+encodeURIComponent(fen)
@@ -34,8 +43,8 @@ export function AtlasCard({item,compact=false}:{item:AtlasItem;compact?:boolean}
     {!compact&&<p>{item.tags.map(t=>(tagLabels[t.tag]||t.tag)+' ('+(t.side==='white'?'б':'ч')+')').join(' · ')}</p>}
     {item.occurrences.slice(0,compact?2:5).map(o=><div key={o.source_type+'/'+o.source_id+'/'+o.ply}>
       <a href={occurrenceHref(o,item.fen_sample)}>{sourceLabels[o.source_type]}: {o.extra.title||('№'+o.source_id)} · {o.ply} п/х</a>
-      {o.source_type==='master'&&<> · <a href="#master-games">Уроки мастеров</a></>}
-      {o.source_type==='puzzle'&&<> · <a href="#training">Тренировка</a></>}
+      {o.source_type==='master'&&<> · <a href={'#sandbox/'+encodeURIComponent(item.fen_sample)}>Точная позиция</a></>}
+      {o.source_type==='puzzle'&&<> · <a href={occurrenceHref(o,item.fen_sample)}>Решить</a></>}
     </div>)}
     <a href={'#sandbox/'+encodeURIComponent(item.fen_sample)}>Открыть позицию</a>
   </article>
@@ -72,7 +81,7 @@ export function PositionIntelligence({gameId,ply,fen}:{gameId:number;ply?:number
   const [related,setRelated]=useState<AtlasResult>(),[busy,setBusy]=useState(false),[note,setNote]=useState('')
   async function find(){
     setBusy(true);setNote('')
-    try{setRelated(await api<AtlasResult>('/atlas/related?fen='+encodeURIComponent(fen)))}catch(e){setNote(message(e))}finally{setBusy(false)}
+    try{setRelated(await api<AtlasResult>('/atlas/related?fen='+encodeURIComponent(fen)+'&game_id='+gameId))}catch(e){setNote(message(e))}finally{setBusy(false)}
   }
   return <section className="panel"><h2>Позиционные последствия хода</h2>
     {ply!==undefined&&<MoveConsequences gameId={gameId} ply={ply}/>}

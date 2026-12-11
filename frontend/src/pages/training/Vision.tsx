@@ -143,7 +143,7 @@ interface EvaluationAnswer {
   explanation: string
 }
 const FACTORS = ['Материал', 'Безопасность короля', 'Активность фигур', 'Пешечная структура', 'Качество разменов', 'Инициатива']
-function Evaluation() {
+export function Evaluation({cardId}:{cardId?:number}={}) {
   const cards = useData<EvaluationCard[]>('/training/vision/evaluations')
   const [index, setIndex] = useState(0)
   const [estimate, setEstimate] = useState('')
@@ -152,7 +152,7 @@ function Evaluation() {
   const [answer, setAnswer] = useState<EvaluationAnswer | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
-  const card = cards.data?.[index % (cards.data.length || 1)]
+  const card = cardId!==undefined ? cards.data?.find(c=>c.id===cardId) : cards.data?.[index % (cards.data.length || 1)]
   async function submit() {
     if (!card) return
     if (!estimate || !factors.length || plan.trim().length < 3) {
