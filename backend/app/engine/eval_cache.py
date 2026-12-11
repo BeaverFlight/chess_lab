@@ -247,13 +247,14 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
     if request in local.attempted:
         return hit(local.attempted[request], "partial_local")
     row = one(
-        "SELECT depth,multipv,value FROM eval_cache_v2 WHERE engine_key=? AND position_key=? " +
+        "SELECT depth,multipv,value,fen_key FROM eval_cache_v2 WHERE engine_key=? AND position_key=? " +
         ("AND depth=? " if strict_depth else "AND depth>=? ") + "AND multipv>=? ORDER BY depth DESC,multipv ASC LIMIT 1",
         (identity, position, depth, multipv),
     )
     if row:
         value = json.loads(row["value"])
-        index_existing(identity, position, row["depth"], row["multipv"], value, board)
+        if not row["fen_key"] or not value.get("pv_indexed"):
+            index_existing(identity, position, row["depth"], row["multipv"], value, board)
         local.remember(identity, position, row["depth"], row["multipv"], value)
         return hit(value, "sqlite")
     old = None if strict_depth else find_legacy(engine, board, depth, multipv, reversible, local)
@@ -325,9 +326,10 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
             if getattr(engine, "supports_iteration_callback", False):
                 kwargs["on_iteration"] = checkpoint
             try:
-                result = await asyncio.wait_for(
-                    engine.evaluate(board, depth, multipv, **kwargs),
-                    (time_limit + 30) if time_limit else 300,
+                search = engine.evaluate(board, depth, multipv, **kwargs)
+                # Scheduler budgets actual UCI execution; queue time is separate.
+                result = await search if getattr(engine,"manages_search_timeout",False) else await asyncio.wait_for(
+                    search,(time_limit + 30) if time_limit else 300,
                 )
             except (asyncio.CancelledError, Exception):
                 if latest is not None:

@@ -94,6 +94,8 @@ class EngineScheduler:
                 self.dispatcher = asyncio.create_task(self._dispatch())
 
     async def submit(self, config, operation, priority=P2, affinity=None, path=None, key=None):
+        if priority == P0:
+            return await self.live(config,operation)
         await self.configure(config)
         if not self.slots:
             raise ValueError("Нет свободного бюджета для фонового анализа")
@@ -226,14 +228,22 @@ class EngineScheduler:
                 passed.clear_stack()
                 value = await engine.evaluate(passed,min(depth,8))
                 threat = next(iter(value["pv"]),None)
+            latest = None
+            required = 0 if board.is_game_over() else min(config.multipv,board.legal_moves.count())
             def emit(v):
+                nonlocal latest
+                actual = completed_depth(v,required)
+                if actual and (latest is None or actual >= latest["depth"]):
+                    latest = v
                 updates.put_nowait({**v,"threat_move":threat})
-            value = await engine.evaluate(board,depth,config.multipv,on_iteration=emit,
-                                          origin="live")
-            emit(value)
-            actual = completed_depth(value,0 if board.is_game_over() else min(config.multipv,board.legal_moves.count()))
-            if actual:
-                save(practical_identity(engine),position_parts(board)[0],actual,config.multipv,value,board)
+            try:
+                value = await engine.evaluate(board,depth,config.multipv,on_iteration=emit,
+                                              origin="live")
+                emit(value)
+            finally:
+                if latest is not None:
+                    actual = completed_depth(latest,required)
+                    save(practical_identity(engine),position_parts(board)[0],actual,config.multipv,latest,board)
         async def producer():
             try:
                 await self.live(config,operation)
@@ -281,6 +291,7 @@ class EngineScheduler:
 
 class ScheduledEngine:
     supports_iteration_callback = True
+    manages_search_timeout = True
 
     def __init__(self,scheduler,config,priority,affinity,path,metadata):
         self.scheduler,self.config,self.priority,self.affinity,self.path = scheduler,config,priority,affinity,path
@@ -291,7 +302,11 @@ class ScheduledEngine:
         kwargs.setdefault("origin",{P1:"ai",P2:"batch",P3:"refinement"}[self.priority])
         key = None if kwargs.get("observe") or kwargs.get("on_iteration") else (
             position_parts(board)[0],depth,multipv,kwargs.get("time_limit",0),kwargs["origin"])
-        return await self.scheduler.submit(self.config,lambda e:e.evaluate(board,depth,multipv,**kwargs),
+        async def search(engine):
+            limit = kwargs.get("time_limit",0)
+            return await asyncio.wait_for(engine.evaluate(board,depth,multipv,**kwargs),
+                                          limit+30 if limit else 300)
+        return await self.scheduler.submit(self.config,search,
                                            self.priority,self.affinity,self.path,key)
 
     async def compare_moves(self,board,limit,move):

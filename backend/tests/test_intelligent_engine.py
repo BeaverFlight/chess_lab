@@ -129,3 +129,86 @@ def test_native_benchmark(client,monkeypatch):
         finally:
             await scheduler.close()
     asyncio.run(scenario())
+
+
+def test_scheduler_singleflight_and_recovery(monkeypatch):
+    monkeypatch.setattr(jobs,"cpu_budget",lambda:4)
+    opened,closed=[],[]
+    @asynccontextmanager
+    async def open_engine(*args):
+        engine=object()
+        opened.append(engine)
+        try:
+            yield engine
+        finally:
+            closed.append(engine)
+    monkeypatch.setattr(UciEngine,"open",open_engine)
+    async def scenario():
+        scheduler=EngineScheduler()
+        cfg=Settings(workers=1,threads=1,max_total_threads=3)
+        started,release=asyncio.Event(),asyncio.Event()
+        calls=[]
+        async def work(e):
+            calls.append(e)
+            started.set()
+            await release.wait()
+            return e
+        async def broken(e):
+            raise RuntimeError("worker failure")
+        async def identity(e):
+            return e
+        try:
+            first=asyncio.create_task(scheduler.submit(cfg,work,P2,key="same"))
+            await started.wait()
+            second=asyncio.create_task(scheduler.submit(cfg,work,P2,key="same"))
+            await asyncio.sleep(0)
+            release.set()
+            x,y=await asyncio.gather(first,second)
+            assert x is y and len(calls)==1
+            with pytest.raises(RuntimeError,match="worker failure"):
+                await scheduler.submit(cfg,broken,P1)
+            new=await scheduler.submit(cfg,identity,P1)
+            assert new is not x and x in closed
+            next_cfg=cfg.model_copy(update={"hash_mb":128})
+            next_engine=await scheduler.submit(next_cfg,identity,P1)
+            assert next_engine is not new and new in closed
+            assert scheduler.status()["slots"][1]["hash_mb"]==128
+        finally:
+            await scheduler.close()
+        assert set(opened)==set(closed)
+    asyncio.run(scenario())
+
+
+def test_native_scheduler_and_refinement(client,monkeypatch):
+    import time
+    from conftest import PGN
+    path=os.getenv("STOCKFISH_PATH") or shutil.which("stockfish")
+    if not path:
+        pytest.skip("Нужен Stockfish")
+    monkeypatch.setattr(jobs,"cpu_budget",lambda:4)
+    cfg=client.get("/api/settings").json()
+    client.put("/api/settings",json={**cfg,"engine_path":path,"max_total_threads":3,
+                                     "workers":1,"threads":1}).raise_for_status()
+    def live():
+        response=client.get("/api/engine/live",params={"depth":4})
+        events=[json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+        assert events[-1]["end"] and events[-2]["iterations"]
+        return client.get("/api/engine/scheduler/status").json()["slots"][0]["runtime"]["pid"]
+    first=live()
+    assert live()==first
+    client.post("/api/games/import",json={"pgn":PGN}).raise_for_status()
+    client.post("/api/engine/jobs",json={"ids":[1],"mode":"fast"}).raise_for_status()
+    response=client.get("/api/engine/jobs/1/events")
+    end=[json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")][-1]
+    assert end["status"]=="complete",end
+    game=client.get("/api/games/1").json()
+    assert game["moves"][0]["iterations_json"]
+    item=client.post("/api/engine/refinement/enqueue",json={"game_id":1,"ply":1,"target_depth":4}).json()
+    for _ in range(100):
+        row=client.get("/api/engine/refinement/status?game_id=1&ply=1").json()[0]
+        if row["status"] not in ("pending","running"):
+            break
+        time.sleep(.05)
+    assert row["id"]==item["id"] and row["status"]=="done",row
+    assert row["result"]["depth"]==4
+    assert client.get("/api/engine/cache/stats").json()["protected"]>=1

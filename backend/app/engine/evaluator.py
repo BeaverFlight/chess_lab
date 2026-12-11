@@ -110,6 +110,8 @@ async def review(game_id, engine, config, progress=None):
         white = board.turn
         board.push(move)
         after = await search(board, quick, pv1, "quick_after")
+        if mode != "legacy" and (before.get("snapshot_complete") is False or after.get("snapshot_complete") is False):
+            raise ValueError("Нет завершённой итерации MultiPV. Увеличьте лимит поиска.")
         if mode != "legacy" and before["depth"] != after["depth"]:
             # A soft time limit may finish different iterations. Compare the pair at
             # the last common attainable depth, not a deep score with a shallow one.
@@ -122,7 +124,8 @@ async def review(game_id, engine, config, progress=None):
                 board.push(move)
             if after["depth"] != common:
                 after = await search(board,common,pv1,"quick_after")
-            if before["depth"] != after["depth"]:
+            if (before["depth"] != after["depth"] or before.get("snapshot_complete") is False
+                    or after.get("snapshot_complete") is False):
                 raise ValueError("Не удалось получить сопоставимые глубины. Увеличьте лимит поиска.")
         first = grade(before, after, white, move.uci())
         jump = first["loss"] >= 5 or first["cpl_loss"] >= 80
