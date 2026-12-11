@@ -292,6 +292,9 @@ def analytics_context(selection, theme):
     dna=style_analysis.profile(settings().username,**selection)
     data["chess_dna"]={k:v for k,v in dna.items() if k!="evolution"}
     data["practical_chess"]=style_analysis.practical_profile(settings().username,**selection)
+    from app.services import skill_graph
+    data["skill_graph_global"] = skill_graph.graph()
+    data["skill_graph_note"] = "Карта навыков общая, не ограничена фильтрами этого аудита. Первопричины — гипотезы, а не диагноз."
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)
 
 

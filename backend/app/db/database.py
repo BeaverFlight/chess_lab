@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 15:
+        if version > 16:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -144,6 +144,12 @@ def migrate():
                     if statement.strip().startswith("ALTER TABLE sparring_runs") and "bot_kind" in {r[1] for r in conn.execute("PRAGMA table_info(sparring_runs)")}:
                         continue
                     conn.execute(statement)
+        if version < 16:
+            for statement in (directory / "v16.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    conn.execute(statement)
+            from app.services.skill_taxonomy import seed as seed_skills
+            seed_skills(conn)
         conn.execute("UPDATE refinement_queue SET status='pending' WHERE status='running'")
         from app.services.sparring import seed
 

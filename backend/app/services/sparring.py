@@ -241,6 +241,8 @@ async def play(position_id, body):
         ).rowcount
         if not changed:
             raise ValueError("Попытка уже обновлена")
+        from app.services.skill_graph import record_sparring
+        record_sparring(conn,pos,body.run_id,status)
         if status == "won":
             conn.execute(
                 "UPDATE sparring_positions SET wins=wins+1 WHERE id=?", (position_id,)

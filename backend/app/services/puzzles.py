@@ -240,6 +240,11 @@ def attempt(puzzle_id, moves, ignore_quarantine=False, set_id=None, round_number
             card, _ = scheduler.review_card(card, Rating.Good if correct else Rating.Again)
             due = card.due.isoformat()
             conn.execute("UPDATE puzzles SET card=?,due=? WHERE id=?", (card.to_json(), due, puzzle_id))
+        if finished:
+            from app.services.skill_graph import record_puzzle
+            ref = (f"puzzle:personal:{puzzle_id}:set:{set_id}:{round_number}:{entry['cursor']}"
+                   if entry else f"puzzle:personal:{puzzle_id}:attempt:{due}")
+            record_puzzle(conn,row,ref,correct)
         board = chess.Board(row["fen"])
         solution = board.variation_san([chess.Move.from_uci(m) for m in line]) if finished else None
         return {

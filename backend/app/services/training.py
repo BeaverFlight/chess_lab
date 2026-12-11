@@ -81,6 +81,18 @@ def record_progress(item_type, item_id, correct, score=100, connection=None):
                 now(),
             ),
         )
+        from app.services.skill_graph import record_opportunity, record_puzzle
+        attempt_no = (old["attempts"] if old else 0) + 1
+        ref = f"{item_type}:library:{item_id}:attempt:{attempt_no}"
+        if item_type == "puzzle":
+            with library_db() as content:
+                puzzle = content.execute("SELECT * FROM lib_puzzles WHERE id=?", (item_id,)).fetchone()
+            if puzzle:
+                record_puzzle(conn,puzzle,ref,correct)
+        elif item_type == "repertoire":
+            card_row = conn.execute("SELECT fen FROM repertoire_cards WHERE id=?", (item_id,)).fetchone()
+            if card_row:
+                record_opportunity("opening.repertoire_knowledge","repertoire",ref,card_row["fen"],correct,connection=conn)
         from app.services.daily import credit
         credit(conn,item_type,item_id)
     return due
@@ -265,6 +277,12 @@ def attempt(ref, moves, ignore_quarantine=False, set_id=None, round_number=None)
                 ).rowcount
             if not changed:
                 raise ValueError("Попытка уже обновлена")
+            if prefix == "lib":
+                from app.services.skill_graph import record_puzzle
+                with library_db() as content:
+                    puzzle = content.execute("SELECT * FROM lib_puzzles WHERE id=?", (int(raw_id),)).fetchone()
+                if puzzle:
+                    record_puzzle(conn,puzzle,f"puzzle:wood:{set_id}:{round_number}:{entry['cursor']}",result["correct"])
     return result
 
 

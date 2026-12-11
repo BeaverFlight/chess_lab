@@ -143,6 +143,18 @@ async def guess(run_id, ply, token):
         ).rowcount
         if not changed:
             raise ValueError("Ответ уже принят")
+        from app.services.skill_graph import motifs, record_opportunity
+        # Attribute the opportunity to the master move, not the student's error.
+        line = [(board, master)]
+        detected = motifs(board,line)
+        if board.is_check():
+            detected.add("strategy.prophylaxis")
+        if not detected:
+            # The task directly tests selecting a candidate, not depth or visualization.
+            detected.add("calculation.candidates")
+        for skill in detected:
+            record_opportunity(skill,"master_game",f"master:{run_id}:{ply}:{run['failures']}",
+                               board.fen(),bool(points),severity=loss or 0,connection=conn)
         if finished:
             record_progress("master", run["lesson_id"], True, score, conn)
     return dict(

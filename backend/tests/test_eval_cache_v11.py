@@ -78,7 +78,7 @@ def test_legacy_migration_and_promotion(client):
     result = asyncio.run(cached(new, board, 10, 2))
     assert new.calls == 0 and result["depth"] == 16
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 15
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 16
         assert conn.execute("SELECT count(*) FROM eval_cache").fetchone()[0] == 1
         assert conn.execute("SELECT count(*) FROM eval_cache_v2").fetchone()[0] == 1
 

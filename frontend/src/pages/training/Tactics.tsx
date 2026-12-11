@@ -54,9 +54,10 @@ function PersonalPuzzles({ onDone }: { onDone: () => void }) {
 }
 
 export function Tactics({
-  setId, cardId, puzzleRef, onResult,
+  setId, cardId, puzzleRef, onResult, initialTheme,
   onRoundComplete,
 }: {
+  initialTheme?:string
   cardId?:number
   puzzleRef?:string
   onResult?:()=>void
@@ -64,7 +65,7 @@ export function Tactics({
   onRoundComplete?: () => void
 }) {
   const [source, setSource] = useState(setId ? '' : 'all')
-  const [themes, setThemes] = useState<string[]>([])
+  const [themes, setThemes] = useState<string[]>(initialTheme ? [initialTheme] : [])
   const [min, setMin] = useState(900)
   const [max, setMax] = useState(1750)
   const [ignore, setIgnore] = useState(false)

@@ -21,8 +21,8 @@ const modes = [
 ] as const
 type Mode = (typeof modes)[number]['id']
 
-export default function Training() {
-  const [mode, setMode] = useState<Mode>('tactics')
+export default function Training({initialMode, theme}: {initialMode?: string; theme?: string}) {
+  const [mode, setMode] = useState<Mode>(modes.some(m => m.id === initialMode) ? initialMode as Mode : 'tactics')
   return (
     <>
       <Header title="Тренировка" description="От личных ошибок до спарринга в вашем дебюте. Прогресс и сроки повторений хранятся локально." />
@@ -36,7 +36,7 @@ export default function Training() {
       </nav>
       <div className="training-mode-content" key={mode}>
         {mode === 'arena' && <Arena />}
-        {mode === 'tactics' && <Tactics />}
+        {mode === 'tactics' && <Tactics initialTheme={theme} />}
         {mode === 'woodpecker' && <Woodpecker />}
         {mode === 'endgames' && <Endgames />}
         {mode === 'exchanges' && <Exchanges />}

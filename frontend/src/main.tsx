@@ -20,6 +20,7 @@ import Dashboard from './pages/Dashboard'
 import { GamesList, ImportGames } from './pages/GamesList'
 const AtlasPractice = lazy(() => import('./pages/AtlasPractice'))
 const Dna = lazy(() => import('./pages/Dna'))
+const Skills = lazy(() => import('./pages/Skills'))
 const Atlas = lazy(() => import('./pages/Atlas'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
@@ -40,6 +41,7 @@ const groups = [
       { id: 'analytics', title: 'Аналитика', icon: ChartNoAxesCombined },
       { id: 'atlas', title: 'Атлас и Учебник', icon: BookOpen },
       { id: 'dna', title: 'Chess DNA и Практика', icon: ChartNoAxesCombined },
+      { id: 'skills', title: 'Карта навыков', icon: ChartNoAxesCombined },
     ],
   },
   {
@@ -102,6 +104,9 @@ function App() {
     case 'atlas':
       content = <Atlas initialFen={id ? decodeURIComponent(id) : ''} />
       break
+    case 'skills':
+      content = <Skills />
+      break
     case 'dna':
       content = <Dna />
       break
@@ -135,7 +140,7 @@ function App() {
       content = <Daily />
       break
     case 'training':
-      content = <Training />
+      content = <Training initialMode={id} theme={ply ? decodeURIComponent(ply) : undefined} />
       break
     case 'coach':
       content = <Coach gameId={id} />
