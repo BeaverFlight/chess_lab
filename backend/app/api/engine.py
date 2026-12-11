@@ -8,7 +8,6 @@ from fastapi.responses import StreamingResponse
 
 from app.config import settings
 from app.engine.eval_cache import cache_stats, compact_cache
-from app.engine.profiles import analysis_budget
 from app.engine import benchmark, refinement
 from app.schemas.models import Batch, valid_fen
 
