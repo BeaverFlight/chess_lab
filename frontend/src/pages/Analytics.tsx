@@ -1,3 +1,4 @@
+import { PieceLabs } from '../components/PositionIntelligence'
 import { PreparationReport } from '../components/PreparationReport'
 import { useMemo, useState } from 'react'
 import { Chess } from 'chess.js'
@@ -333,6 +334,7 @@ const tabs = [
   ['errors', 'Ошибки и Тепловые карты'],
   ['openings', 'Дебюты и Структуры'],
   ['progress', 'Время, Сессии и Прогресс'],
+  ['piece-labs', 'Лаборатории фигур'],
 ]
 
 export default function Analytics() {
@@ -371,6 +373,7 @@ export default function Analytics() {
       {tab === 'errors' && <ErrorsTab query={query} />}
       {tab === 'openings' && <Openings query={query} />}
       {tab === 'progress' && <ProgressTab query={query} />}
+      {tab === 'piece-labs' && <PieceLabs query={query} />}
     </>
   )
 }

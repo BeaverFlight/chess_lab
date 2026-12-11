@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import Dashboard from './pages/Dashboard'
 import { GamesList, ImportGames } from './pages/GamesList'
+const Atlas = lazy(() => import('./pages/Atlas'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
 import Library from './pages/Library'
@@ -35,6 +36,7 @@ const groups = [
       { id: 'dashboard', title: 'Обзор', icon: LayoutDashboard },
       { id: 'games', title: 'База партий', icon: Database },
       { id: 'analytics', title: 'Аналитика', icon: ChartNoAxesCombined },
+      { id: 'atlas', title: 'Атлас и Учебник', icon: BookOpen },
     ],
   },
   {
@@ -90,6 +92,9 @@ function App() {
       break
     case 'game':
       content = <GameBoard id={id} ply={ply} />
+      break
+    case 'atlas':
+      content = <Atlas initialFen={id ? decodeURIComponent(id) : ''} />
       break
     case 'analytics':
       content = <Analytics />

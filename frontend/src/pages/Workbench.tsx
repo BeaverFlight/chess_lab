@@ -1,3 +1,4 @@
+import { PositionIntelligence } from '../components/PositionIntelligence'
 import { CalculationJournal } from '../components/CalculationJournal'
 import { askCoach, useCoachSources } from '../components/CoachDrawer'
 import { withNotes } from '../components/gameNotes'
@@ -687,6 +688,7 @@ function Workbench({
               onEval={setLive}
             />
           )}
+          {!blind && game && main && <PositionIntelligence key={path.length} gameId={game.id} ply={game.moves[path.length]?.ply} fen={fen}/>}
           {!blind && game && main && game.moves[path.length] && <ConvergencePanel key={path.length} gameId={game.id} move={game.moves[path.length]}/>}
           <section className="panel">
             <h2>Дерево вариантов</h2>

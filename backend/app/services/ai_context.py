@@ -25,7 +25,8 @@ from app.schemas.patch import (
     Wood,
 )
 from app.services import ai_bridge, analytics, repertoire
-from app.services import advanced_analytics
+from app.services import advanced_analytics, position_atlas
+from app.engine.position_features import PositionFeatureExtractor, NOTE
 from app.services.ai_patcher import normalize
 
 PRESETS = {
@@ -205,6 +206,7 @@ async def game_context(game_id, mode):
                 parts.extend(
                     [
                         move_facts(m),
+                        "Позиционные последствия (эвристика): " + compact(position_atlas.move_context(game_id, m["ply"])),
                         await calculation(session, chess.Board(m["fen"]), False),
                     ]
                 )
@@ -242,6 +244,10 @@ async def position_context(fen, game_id, ply):
         ]
         for m in moves[max(0, ply - 1) : ply + 1]:
             parts.append(move_facts(m))
+    parts.append("Позиционные признаки: " + NOTE + "\\n" + compact(PositionFeatureExtractor().extract(board)))
+    if game_id is not None:
+        for m in moves[max(0, ply - 1):ply + 1]:
+            parts.append("Позиционные последствия: " + compact(position_atlas.move_context(game_id, m["ply"])))
     async with engine_session() as session:
         parts.append(await calculation(session, board))
     return "\n".join(parts)
