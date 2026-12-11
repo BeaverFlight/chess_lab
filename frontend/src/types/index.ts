@@ -223,6 +223,8 @@ export interface Job {
     retries?: number
     singleflight_waits?: number
     pv_hints?: number
+    refinements?: number
+    refinement_reasons?: Record<string,number>
     workers: {
       id: number
       phase: string

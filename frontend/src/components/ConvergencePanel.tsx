@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { api, message } from '../api/client'
-import type { Move } from '../types'
+import { api, message, useData } from '../api/client'
+import type { Move, Settings } from '../types'
 export function ConvergencePanel({move,gameId}:{move:Move;gameId:number}) {
   const [note,setNote]=useState('')
+  const {data:profile}=useData<Settings>('/settings')
   type Refinement = {id:number;status:string;error?:string;result?:{iterations:NonNullable<Move['iterations_json']>;stability:NonNullable<Move['stability_json']>;depth:number}}
   const [items,setItems]=useState<Refinement[]>([])
   useEffect(()=>{
@@ -18,13 +19,17 @@ export function ConvergencePanel({move,gameId}:{move:Move;gameId:number}) {
   const trace=refined?.result?.iterations??move.iterations_json??[], stability=refined?.result?.stability??move.stability_json??{}
   const volatility=stability.score_volatility
   const gap=trace.length?trace[trace.length-1]:undefined
-  const stable=volatility!=null && volatility<15 && stability.best_move_switches===0 &&
-    gap?.second_score_cp!=null && Math.abs(gap.score_cp-gap.second_score_cp)<40
+  const unstable=(volatility!=null && volatility>=(profile?.adaptive_volatility_cp??40)) ||
+    (!!gap && gap.second_score_cp!=null && Math.abs(gap.score_cp-gap.second_score_cp)>=(profile?.adaptive_gap_cp??120)) ||
+    (!!gap && (stability.best_move_switches??0)>0 && stability.pv_stability_depth!=null &&
+      gap.depth-stability.pv_stability_depth<(profile?.adaptive_recent_depths??3))
+  const state=gap?.mate!=null || (gap && Math.abs(gap.score_cp)>900)?'Решающая оценка':
+    unstable?'Есть признаки нестабильности':volatility==null?'Недостаточно данных':'Нет признаков для углубления'
   const chart=trace.map(p=>({...p,score:p.mate==null?p.score_cp/100:null}))
   return <details className="panel"><summary>Сходимость оценки</summary>
     {refined&&<small>Уточнённая трасса, глубина {refined.result?.depth}. Оценки партии не переписаны.</small>}
     {items[0]&&<p>Уточнение №{items[0].id}: {({pending:'В очереди',running:'Выполняется',done:'Завершено',failed:'Ошибка'} as Record<string,string>)[items[0].status]} {items[0].error??''}</p>}
-    {trace.length>0?<><p><strong>{volatility==null?'Недостаточно данных':stable?'Стабильная позиция':'Нестабильная позиция'}</strong> · оценка за белых</p>
+    {trace.length>0?<><p><strong>{state}</strong> · оценка за белых</p><small>По текущим порогам адаптивного профиля, без сравнения с соседней позицией.</small>
       <div style={{width:'100%',height:180}}><ResponsiveContainer><LineChart data={chart}>
         <CartesianGrid stroke="#374151" strokeDasharray="3 3"/><XAxis dataKey="depth" stroke="#94a3b8"/><YAxis stroke="#94a3b8"/>
         <Tooltip contentStyle={{background:'#111827',border:'1px solid #475569'}} labelFormatter={v=>'Глубина '+v}/>
