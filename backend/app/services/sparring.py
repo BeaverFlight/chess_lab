@@ -134,26 +134,46 @@ async def bot(board, pos):
         )
 
 
-async def start(position_id):
+async def bot_with_status(board,pos,kind):
+    if kind=="maia":
+        from app.engine.maia_adapter import MaiaAdapter
+        prediction=await MaiaAdapter(settings()).predict_human_moves(board)
+        if prediction["available"]:
+            return chess.Move.from_uci(prediction["best_move"]),None,"maia",prediction.get("reason")
+        move,elo=await bot(board,pos)
+        return move,elo,"stockfish",prediction["reason"]
+    move,elo=await bot(board,pos)
+    return move,elo,"stockfish",None
+
+
+async def start(position_id,bot_kind="stockfish"):
     pos = required("SELECT * FROM sparring_positions WHERE id=?", (position_id,))
     board = chess.Board(pos["fen"])
     moves = []
     elo = None
+    engine_used = bot_kind
+    fallback_reason = None
     if board.is_game_over():
         raise ValueError("Позиция уже завершена")
+    if bot_kind=="maia":
+        from app.engine.maia_adapter import MaiaAdapter
+        fallback_reason=MaiaAdapter(settings()).availability()
+        if fallback_reason:
+            engine_used="stockfish"
     if board.turn != (pos["side"] == "white"):
-        move, elo = await bot(board, pos)
+        move, elo, engine_used, fallback_reason = await bot_with_status(board,pos,bot_kind)
         board.push(move)
         moves.append(move.uci())
     run = uuid4().hex
     status = await assess(board, pos, 0)
     with db() as conn:
         conn.execute(
-            "INSERT INTO sparring_runs(id,position_id,moves,status) VALUES(?,?,?,?)",
-            (run, position_id, json.dumps(moves), status),
+            "INSERT INTO sparring_runs(id,position_id,moves,status,bot_kind) VALUES(?,?,?,?,?)",
+            (run, position_id, json.dumps(moves), status,bot_kind),
         )
     return dict(
-        run_id=run, fen=board.fen(), ply=len(moves), status=status, effective_elo=elo
+        run_id=run, fen=board.fen(), ply=len(moves), status=status, effective_elo=elo,
+        bot_kind=bot_kind,engine_used=engine_used,fallback_reason=fallback_reason
     )
 
 
@@ -205,8 +225,11 @@ async def play(position_id, body):
     status = await assess(board, pos, 0)
     reply = None
     elo = None
+    bot_kind=run["bot_kind"]
+    engine_used=bot_kind
+    fallback_reason=None
     if status == "playing":
-        move, elo = await bot(board, pos)
+        move, elo, engine_used, fallback_reason = await bot_with_status(board,pos,bot_kind)
         reply = move.uci()
         board.push(move)
         line.append(reply)
@@ -229,6 +252,7 @@ async def play(position_id, body):
         reply=reply,
         status=status,
         effective_elo=elo,
+        bot_kind=bot_kind,engine_used=engine_used,fallback_reason=fallback_reason,
     )
 
 

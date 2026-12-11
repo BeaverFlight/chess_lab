@@ -23,10 +23,14 @@ interface Run {
   status: string
   reply?: string
   effective_elo?: number
+  bot_kind?: string
+  engine_used?: string
+  fallback_reason?: string | null
 }
 export function Sparring({ id }: { id?: string }) {
   const positions = useData<Position[]>('/sparring'),
     [chosen, setChosen] = useState(Number(id) || 0),
+    [botKind,setBotKind]=useState<'stockfish'|'maia'>('stockfish'),
     [run, setRun] = useState<Run | null>(null),
     [busy, setBusy] = useState(false),
     [note, setNote] = useState('')
@@ -37,7 +41,7 @@ export function Sparring({ id }: { id?: string }) {
     setBusy(true)
     try {
       const next = await api<Run>(
-        '/sparring/' + pos.id + (move ? '/move' : '/start'),
+        '/sparring/' + pos.id + (move ? '/move' : '/start?bot_kind='+botKind),
         'POST',
         move && run ? { move, run_id: run.run_id, ply: run.ply } : undefined,
       )
@@ -67,7 +71,7 @@ export function Sparring({ id }: { id?: string }) {
     <>
       <Header
         title="Эндшпили и спарринг"
-        description="Сыграйте позицию против локального Stockfish."
+        description="Сыграйте позицию против Stockfish или человекоподобной Maia."
       />
       {!pos ? (
         <Loading error={positions.error} />
@@ -99,6 +103,8 @@ export function Sparring({ id }: { id?: string }) {
                 ))}
               </select>
             </label>
+            <label>Движок спарринга<select value={botKind} disabled={busy || run?.status==='playing'} onChange={e=>setBotKind(e.target.value as 'stockfish'|'maia')}><option value="stockfish">Stockfish / UCI</option><option value="maia">Maia (Lc0)</option></select></label>
+            {run?.fallback_reason && <p> {run.engine_used==='stockfish'?'Запасной движок: ':''}{run.fallback_reason}</p>}
             <h2>
               {{
                 practice: 'Разыграйте табию за 18 ходов',
@@ -110,7 +116,7 @@ export function Sparring({ id }: { id?: string }) {
             <p>{pos.hint}</p>
             <small>
               Лимит: {pos.move_limit} своих ходов · Успехов: {pos.wins}/
-              {pos.target_wins} · Сила бота: {run?.effective_elo ?? (run?.reply ? 'уровень движка' : 'запрошено '+pos.bot_elo)}
+              {pos.target_wins} · Движок: {run?.engine_used==='maia'?'Maia':run?.engine_used==='stockfish'?'Stockfish / UCI':botKind==='maia'?'Maia':'Stockfish / UCI'} · Уровень: {run?.engine_used==='maia'?'определяется весами':run?.effective_elo ?? (run?.reply ? 'уровень движка' : 'запрошено '+pos.bot_elo)}
             </small>
             <button disabled={busy} onClick={() => play()}>
               {run ? 'Начать заново' : 'Начать спарринг'}

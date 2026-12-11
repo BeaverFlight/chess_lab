@@ -51,6 +51,11 @@ export default function Settings() {
           <label>Исполняемый файл Stockfish<input required value={form.engine_path} onChange={e=>set({...form,engine_path:e.target.value})}/></label>
           <label>Отдельный UCI-движок для спарринга<input value={form.sparring_engine_path}
             placeholder="По умолчанию — основной Stockfish" onChange={e=>set({...form,sparring_engine_path:e.target.value})}/></label>
+          <h2>Maia Chess (опционально)</h2>
+          <p>Человекоподобный движок: lc0 и файл весов Maia. Stockfish остаётся движком объективного анализа.</p>
+          <label>Исполняемый файл lc0<input value={form.maia_engine_path ?? ''} placeholder="/usr/bin/lc0" onChange={e=>set({...form,maia_engine_path:e.target.value})}/></label>
+          <label>Файл весов Maia<input value={form.maia_weights_path ?? ''} placeholder="/путь/maia-1300.pb.gz" onChange={e=>set({...form,maia_weights_path:e.target.value})}/></label>
+          <button type="button" onClick={async()=>{setNote('Проверка lc0…');try{const r=await api<{available:boolean;reason:string|null;moves:{uci:string;probability:number}[]}>('/maia/check','POST',{maia_engine_path:form.maia_engine_path ?? '',maia_weights_path:form.maia_weights_path ?? ''});setNote(r.available?'Maia отвечает. '+(r.reason||r.moves.map(m=>m.uci+' '+(m.probability*100).toFixed(1)+'%').join(' · ')):'Maia недоступна. '+r.reason+' Для спарринга используется запасной движок.')}catch(e){setNote(message(e))}}}>Проверить Maia</button>
           <h2>Подключение ИИ-тренера</h2>
           <label>Адрес API<input type="url" placeholder="http://localhost:11434/v1" value={form.llm_base_url} onChange={e=>set({...form,llm_base_url:e.target.value})}/></label>
           <label>Модель<input value={form.llm_model} onChange={e=>set({...form,llm_model:e.target.value})}/></label>

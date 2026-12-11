@@ -19,6 +19,7 @@ import {
 import Dashboard from './pages/Dashboard'
 import { GamesList, ImportGames } from './pages/GamesList'
 const AtlasPractice = lazy(() => import('./pages/AtlasPractice'))
+const Dna = lazy(() => import('./pages/Dna'))
 const Atlas = lazy(() => import('./pages/Atlas'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 import Settings from './pages/Settings'
@@ -38,6 +39,7 @@ const groups = [
       { id: 'games', title: 'База партий', icon: Database },
       { id: 'analytics', title: 'Аналитика', icon: ChartNoAxesCombined },
       { id: 'atlas', title: 'Атлас и Учебник', icon: BookOpen },
+      { id: 'dna', title: 'Chess DNA и Практика', icon: ChartNoAxesCombined },
     ],
   },
   {
@@ -99,6 +101,9 @@ function App() {
       break
     case 'atlas':
       content = <Atlas initialFen={id ? decodeURIComponent(id) : ''} />
+      break
+    case 'dna':
+      content = <Dna />
       break
     case 'analytics':
       content = <Analytics />

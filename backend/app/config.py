@@ -29,6 +29,8 @@ class Settings(BaseModel):
         )
     )
     sparring_engine_path: str = ""
+    maia_engine_path: str = ""
+    maia_weights_path: str = ""
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = ""

@@ -97,7 +97,7 @@ def test_search_and_chapters(client):
     move.raise_for_status()
     assert len(move.json()["delta"])==10
     with db() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0]==14
+        assert conn.execute("PRAGMA user_version").fetchone()[0]==15
 
 
 def test_atlas_does_not_hold_writer_lock_during_chess_calculation(client, monkeypatch):

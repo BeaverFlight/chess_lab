@@ -288,6 +288,10 @@ def analytics_context(selection, theme):
     data["preparation"] = {k: practice[k] for k in ("sessions","coverage","games","journal_counts","needs_side")}
     data["preparation"]["top_openings"] = practice["openings"][:8]
     data["phase_b"] = advanced_analytics.phase_b_context(settings().username, selection)
+    from app.services import style_analysis
+    dna=style_analysis.profile(settings().username,**selection)
+    data["chess_dna"]={k:v for k,v in dna.items() if k!="evolution"}
+    data["practical_chess"]=style_analysis.practical_profile(settings().username,**selection)
     return "# Аудит выборки\nФильтры: " + compact(selection) + "\n" + compact(data)
 
 

@@ -20,8 +20,8 @@ def replay(game_id: int, ply: int = Query(ge=0), side: Literal["white", "black"]
 
 
 @router.post("/{position_id}/start")
-async def start(position_id: int):
-    return await sparring.start(position_id)
+async def start(position_id: int, bot_kind: Literal["stockfish","maia"]="stockfish"):
+    return await sparring.start(position_id,bot_kind)
 
 
 @router.post("/{position_id}/move")

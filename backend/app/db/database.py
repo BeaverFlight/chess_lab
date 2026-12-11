@@ -30,7 +30,7 @@ def migrate():
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("BEGIN IMMEDIATE")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > 14:
+        if version > 15:
             raise RuntimeError("Требуется более новая версия ChessLab")
         directory = Path(__file__).parent
         if version == 0:
@@ -138,6 +138,12 @@ def migrate():
             for statement in (directory / "v14.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     conn.execute(statement)
+        if version < 15:
+            for statement in (directory / "v15.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    if statement.strip().startswith("ALTER TABLE sparring_runs") and "bot_kind" in {r[1] for r in conn.execute("PRAGMA table_info(sparring_runs)")}:
+                        continue
+                    conn.execute(statement)
         conn.execute("UPDATE refinement_queue SET status='pending' WHERE status='running'")
         from app.services.sparring import seed
 
@@ -147,7 +153,7 @@ def migrate():
     with library_db() as library:
         library.execute("BEGIN IMMEDIATE")
         version = library.execute("PRAGMA user_version").fetchone()[0]
-        if version > 2:
+        if version > 3:
             raise RuntimeError("Требуется более новая версия библиотеки ChessLab")
         if version == 1 and "loaded" not in {r[1] for r in library.execute("PRAGMA table_info(content_packs)")}:
             library.execute("ALTER TABLE content_packs ADD COLUMN loaded TEXT")
@@ -155,7 +161,10 @@ def migrate():
             for statement in (Path(__file__).parent / "library.sql").read_text("utf-8").split(";"):
                 if statement.strip():
                     library.execute(statement)
-        library.execute("PRAGMA user_version=2")
+        if version < 3:
+            for statement in (Path(__file__).parent / "library_v3.sql").read_text("utf-8").split(";"):
+                if statement.strip():
+                    library.execute(statement)
         from app.services.seed_loader import load_all
 
         load_all(library)

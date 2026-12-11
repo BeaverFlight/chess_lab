@@ -1,0 +1,13 @@
+.dna-tabs,.dna-filter{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.dna-axis-grid,.dna-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.dna-axis{padding:12px 0}
+.dna-axis-label{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:.84rem}
+.dna-axis-label>:last-child{text-align:right}
+.dna-track{height:10px;background:#293142;border-radius:8px;position:relative;margin:12px 0}
+.dna-mid{position:absolute;left:50%;height:100%;border-left:1px solid #8490a3}
+.dna-fill{position:absolute;height:100%;background:#818cf8;border-radius:8px}
+.dna-marker{position:absolute;top:50%;transform:translate(-50%,-50%);height:16px;width:16px;border-radius:50%;background:#c7d2fe;border:2px solid #171c28}
+.dna-index{font-size:2rem;font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0}
+.dna-index small{font-size:.9rem;color:#94a3b8}
+.dna-master{display:flex;flex-direction:column;gap:6px;border-top:1px solid #293142;padding:12px 0}
+.dna-samples{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:#94a3b8}

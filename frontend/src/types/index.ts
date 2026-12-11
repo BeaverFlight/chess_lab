@@ -12,6 +12,8 @@ export interface Settings {
   quarantine_days: number
   username: string
   sparring_engine_path: string
+  maia_engine_path: string
+  maia_weights_path: string
   engine_path: string
   workers: number
   max_total_threads: number
