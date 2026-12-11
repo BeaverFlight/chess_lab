@@ -90,6 +90,9 @@ def context(side: Side, category: str = "", preset: str = "repertoire", node_id:
     gaps = oi.gaps(side, category)
     if node_id is not None:
         gaps = [g for g in gaps if g["node_id"]==node_id and (not move_uci or g["move_uci"]==move_uci)]
+        from app.db.database import rows
+        for gap in gaps:
+            gap["target_study_ids"]=[r["study_id"] for r in rows("""SELECT DISTINCT s.study_id FROM opening_graph_sources s JOIN opening_graph_edges e ON e.id=s.edge_id WHERE e.active=1 AND (e.from_node_id=? OR e.to_node_id=?)""",(node_id,node_id))]
     return "# Дебютная лаборатория\n" + ai_context.compact({
         "side":side,"passports":oi.passports(side,category),"gaps":gaps[:30],
         "task":"Предложи законные продолжения и планы, опираясь на примеры партий. Не выдумывай оценки движка."

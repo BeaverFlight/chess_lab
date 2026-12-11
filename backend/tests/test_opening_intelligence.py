@@ -49,11 +49,16 @@ def test_transpositions_share_node_note_and_fsrs(client):
     node=oi.graph_node("white",fen)
     assert len(node["transposition_parents"])==2
     assert len(node["paths"])==2
+    tree=client.get(f"/api/studies/{first}").json()["tree"]
+    for _ in range(4): tree=tree["children"][0]
+    assert tree["transpositions"]==2
     assert node["edges"][0]["comment"]=="Общая заметка"
     assert node["edges"][0]["fsrs_card"] and node["edges"][0]["due"]
     assert node["fsrs_card"]==node["edges"][0]["fsrs_card"]
     passport={k:[] for k in oi.PLAN_FIELDS}
     passport["pawn_structure"]="Пешечный центр"
+    passport["white_plans"]=["Развить коня c3"]
+    passport["black_plans"]=["Подготовить e5"]
     assert client.patch(f'/api/openings/nodes/{node["id"]}',json={"passport":passport}).status_code==200
     assert oi.graph_node("white",board("c4 g6 d4 Nf6").fen())["passport"]==passport
     eid=node["edges"][0]["id"]
@@ -157,3 +162,16 @@ def test_recommendations_use_axes_and_real_weaknesses(client, monkeypatch):
     assert result["style"][0]["slug"]=="scotch"
     assert result["style"][0]["score"]==100
     assert result["development"] and "Активность фигур" in result["development"][0]["explanation"]
+
+
+def test_custom_passport_training_from_graph(client):
+    study(client,"1. d4 Nf6 2. c4 g6 3. Nc3 *")
+    node=oi.graph_node("white",board("d4 Nf6 c4 g6").fen())
+    passport={k:[] for k in oi.PLAN_FIELDS}
+    passport.update(pawn_structure="Гибкий центр",white_plans=["Развить коня c3"],black_plans=["Подготовить d6"])
+    assert client.patch(f'/api/openings/nodes/{node["id"]}',json={"passport":passport}).status_code==200
+    task=client.post(f'/api/openings/nodes/{node["id"]}/generate-plan-drills')
+    assert task.status_code==200,task.text
+    answer=client.post(f'/api/openings/plan-sessions/{task.json()["id"]}/finish',json={"plan":"Развить коня c3","move_uci":"b1c3"})
+    assert answer.status_code==200,answer.text
+    assert answer.json()["correct_plan"] and answer.json()["correct_move"]

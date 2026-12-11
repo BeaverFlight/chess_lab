@@ -198,8 +198,11 @@ def collect(key, ply, target):
         for n in node.mainline():
             child = child.add_main_variation(n.move)
             child.comment = n.comment
-        return conn.execute(
+        study_id=conn.execute(
             """INSERT INTO studies(title,kind,side,book,pgn)
             VALUES(?,'repertoire',?,'Из партий мастеров',?)""",
             (row["title"] + " · " + str(ply), row["side"], str(study)),
         ).lastrowid
+        from app.services.opening_intelligence import sync_studies_to_graph
+        sync_studies_to_graph(conn)
+        return study_id

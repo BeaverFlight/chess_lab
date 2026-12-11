@@ -15,14 +15,18 @@ def read_chapter(pgn):
     return games[0]
 
 
-def tree(node):
-    return {
+def tree(node, transpositions=None):
+    result = {
         "bad": chess.pgn.NAG_MISTAKE in node.nags,
         "uci": node.move.uci() if node.move else "",
         "san": node.san() if node.move else "",
         "comment": node.comment,
-        "children": [tree(child) for child in node.variations],
+        "children": [tree(child, transpositions) for child in node.variations],
     }
+    if transpositions:
+        count=transpositions.get(position_key(node.board()),0)
+        if count>1: result["transpositions"]=count
+    return result
 
 
 def edited_pgn(request):
@@ -65,7 +69,12 @@ def save_chapter(request, chapter_id=None):
 def chapter(chapter_id):
     row = required("SELECT * FROM studies WHERE id=?", (chapter_id,))
     game = read_chapter(row["pgn"])
-    return {**row, "fen": game.board().fen(), "tree": tree(game)}
+    transpositions={}
+    if row["kind"]=="repertoire":
+        transpositions={r["pos_key"]:r["n"] for r in rows("""SELECT n.pos_key,count(*) AS n
+            FROM opening_graph_nodes n JOIN opening_graph_edges e ON e.to_node_id=n.id
+            WHERE n.side=? AND n.active=1 AND e.active=1 GROUP BY n.id HAVING count(*)>1""",(row["side"],))}
+    return {**row, "fen": game.board().fen(), "tree": tree(game, transpositions)}
 
 
 def position_key(board):

@@ -5,6 +5,7 @@ annotations and spaced-repetition state across edits/undo. Existing position car
 remain the single source of truth for FSRS, including transposed PGN branches.
 """
 import json
+import re
 from collections import Counter, defaultdict
 from statistics import fmean
 
@@ -168,7 +169,8 @@ def sync_studies_to_graph(conn):
     conn.execute("UPDATE opening_graph_nodes SET active=0")
     conn.execute("UPDATE opening_graph_edges SET active=0")
     conn.execute("DELETE FROM opening_graph_sources")
-    for study in conn.execute("SELECT * FROM studies WHERE kind='repertoire' ORDER BY id").fetchall():
+    eligible=set()
+    for study in conn.execute("SELECT * FROM studies WHERE kind='repertoire' ORDER BY updated,id").fetchall():
         if study["side"] not in ("white","black"):
             continue
         game = read_chapter(study["pgn"])
@@ -176,34 +178,38 @@ def sync_studies_to_graph(conn):
         family, _ = family_for(game.headers.get("Opening",""),game.headers.get("ECO",""),
                                [m.uci() for m in game.mainline_moves()])
         board = game.board()
-        stack = [(game,board,_node(conn,side,board,seeds=seeds))]
+        stack = [(game,board,_node(conn,side,board,seeds=seeds),True)]
         while stack:
-            parent, board, from_id = stack.pop()
+            parent, board, from_id, usable = stack.pop()
             for index, child in enumerate(parent.variations):
                 san = board.san(child.move)
                 after = board.copy(stack=False)
                 after.push(child.move)
                 to_id = _node(conn,side,after,family,seeds=seeds)
                 quality = "bad" if child.nags & BAD else "main" if index==0 else "sideline"
-                comment, _, stop = child.comment.partition("[STOP]")
+                comment, _, stop = re.sub(r"\[%c(?:al|sl) [^\]]+\]", "", child.comment).partition("[STOP]")
                 arrows = [[chess.square_name(a.tail),chess.square_name(a.head),a.color] for a in child.arrows()]
                 edge = conn.execute("""INSERT INTO opening_graph_edges(side,from_node_id,to_node_id,move_uci,move_san,quality,comment,stop_rule,arrows_json)
                   VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(side,from_node_id,move_uci) DO UPDATE SET active=1,
                   quality=CASE WHEN opening_graph_edges.custom=1 THEN opening_graph_edges.quality WHEN opening_graph_edges.active=1 AND opening_graph_edges.quality<>'bad' AND excluded.quality='bad' THEN opening_graph_edges.quality ELSE excluded.quality END,
-                  comment=CASE WHEN opening_graph_edges.custom=1 OR excluded.comment='' THEN opening_graph_edges.comment ELSE excluded.comment END,
-                  stop_rule=CASE WHEN opening_graph_edges.custom=1 OR excluded.stop_rule='' THEN opening_graph_edges.stop_rule ELSE excluded.stop_rule END,
-                  arrows_json=CASE WHEN opening_graph_edges.custom=1 OR excluded.arrows_json='[]' THEN opening_graph_edges.arrows_json ELSE excluded.arrows_json END
+                  comment=CASE WHEN excluded.comment='' THEN opening_graph_edges.comment ELSE excluded.comment END,
+                  stop_rule=CASE WHEN excluded.stop_rule='' THEN opening_graph_edges.stop_rule ELSE excluded.stop_rule END,
+                  arrows_json=CASE WHEN excluded.arrows_json='[]' THEN opening_graph_edges.arrows_json ELSE excluded.arrows_json END
                   RETURNING id""",(side,from_id,to_id,child.move.uci(),san,quality,comment.strip(),stop.strip(),dump(arrows))).fetchone()[0]
                 conn.execute("INSERT OR IGNORE INTO opening_graph_sources VALUES(?,?)",(edge,study["id"]))
-                stack.append((child,after,to_id))
-    # Materialize shared cards without replacing the existing progress IDs.
-    for row in conn.execute("""SELECT n.side,n.pos_key,n.fen_sample,json_group_array(e.move_uci) AS moves
+                usable_child=usable and quality!="bad"
+                if usable_child: eligible.add(edge)
+                stack.append((child,after,to_id,usable_child))
+    # Materialize cards only along non-mistake PGN branches, as in the legacy daily trainer.
+    answers=defaultdict(set)
+    for row in conn.execute("""SELECT n.side,n.pos_key,n.fen_sample,e.id,e.move_uci
         FROM opening_graph_nodes n JOIN opening_graph_edges e ON e.from_node_id=n.id
-        WHERE n.active=1 AND e.active=1 AND e.quality<>'bad' GROUP BY n.id""").fetchall():
-        if chess.Board(row["fen_sample"]).turn == (row["side"]=="white"):
-            conn.execute("""INSERT INTO repertoire_cards(side,position_key,fen,moves) VALUES(?,?,?,?)
-                ON CONFLICT(side,position_key) DO UPDATE SET moves=excluded.moves""",
-                (row["side"],row["pos_key"],row["fen_sample"],row["moves"]))
+        WHERE n.active=1 AND e.active=1 AND e.quality<>'bad'"""):
+        if row["id"] in eligible and chess.Board(row["fen_sample"]).turn == (row["side"]=="white"):
+            answers[(row["side"],row["pos_key"],row["fen_sample"])].add(row["move_uci"])
+    for key,moves in answers.items():
+        conn.execute("""INSERT INTO repertoire_cards(side,position_key,fen,moves) VALUES(?,?,?,?)
+            ON CONFLICT(side,position_key) DO UPDATE SET moves=excluded.moves""",(*key,dump(sorted(moves))))
     refresh_fsrs(conn)
 
 
@@ -251,15 +257,22 @@ def graph_node(side, fen):
                     fsrs_card=card["fsrs_card"] if card else None,due=card["due"] if card else None)
         for e in result["edges"]:
             e.update(fsrs_card=result["fsrs_card"],due=result["due"])
-        return result
+    with library_db() as content:
+        slugs=result["passport"].get("sample_master_slugs",[])
+        result["master_examples"]=[dict(r) for r in content.execute(
+            "SELECT id,slug,title,opening FROM master_games WHERE slug IN (SELECT value FROM json_each(?))",
+            (dump(slugs),))]
+    return result
 
 
 def edit_node(node_id, label, passport):
     with db() as conn:
         if passport is not None:
-            if set(passport)!=set(PLAN_FIELDS) or not isinstance(passport["pawn_structure"],str) or any(
+            if set(passport)!=set(PLAN_FIELDS) or not isinstance(passport["pawn_structure"],str) or not passport["pawn_structure"].strip() or any(
                 not isinstance(passport[k],list) or any(not isinstance(v,str) for v in passport[k]) for k in PLAN_FIELDS[1:]):
                 raise ValueError("Некорректная структура паспорта")
+            if any(not passport[k] or not all(v.strip() for v in passport[k]) for k in ("white_plans","black_plans")):
+                raise ValueError("Укажите планы обеих сторон")
         cur=conn.execute("UPDATE opening_graph_nodes SET label=coalesce(?,label),plan_passport_json=coalesce(?,plan_passport_json) WHERE id=? AND active=1",
                          (label,dump(passport) if passport is not None else None,node_id))
         if not cur.rowcount: raise KeyError("Узел не найден")
@@ -320,7 +333,7 @@ def exit_info(moves, by_key, options):
     covered=0
     exit_move=None
     for m in moves:
-        nid=by_key.get(position_key(chess.Board(m["fen"])))
+        nid=by_key.get(" ".join(m["fen"].split()[:4]))
         if nid is None or m["uci"] not in options.get(nid,set()):
             exit_move=m
             break
@@ -349,7 +362,20 @@ def passports(side, category="", username=None):
             covered,exit_move=exit_info(moves,by_key,options)
             opening=[m["strict_accuracy"] for m in moves if m["side"]==side and m["phase"] in ("opening","Дебют") and m["cp_before"] is not None]
             middle=[m["strict_accuracy"] for m in moves if m["side"]==side and m["phase"] in ("middle","middlegame","Миттельшпиль") and m["cp_before"] is not None]
-            groups[family].append((dict(g),variant,covered,exit_move,opening,middle))
+            game=dict(g)
+            # Use the indexed Phase F structure at the first middlegame, with a
+            # deterministic fallback when the atlas has not yet been built.
+            first_middle=next((m for m in moves if m["phase"] in ("middle","middlegame","Миттельшпиль")),None)
+            if first_middle:
+                indexed=conn.execute("""SELECT i.pawn_structure FROM position_occurrences o
+                  JOIN position_index i ON i.id=o.position_id JOIN position_features f ON f.position_id=i.id
+                  WHERE o.source_type='game' AND o.source_id=? AND i.fen_sample GLOB ? LIMIT 1""",
+                  (g["id"]," ".join(first_middle["fen"].split()[:4])+" *")).fetchone()
+                if indexed: game["pawn_structure"]=indexed[0]
+                elif not game["pawn_structure"]:
+                    from app.services.pawn_structures import classify_pawn_structure
+                    game["pawn_structure"]=classify_pawn_structure(chess.Board(first_middle["fen"]),side)
+            groups[family].append((game,variant,covered,exit_move,opening,middle))
     gaps_by_family=defaultdict(list)
     for gap in gaps(side,category,username):
         gaps_by_family[gap["opening_family"]].append(gap)
@@ -390,13 +416,18 @@ def gaps(side, category="", username=None):
             seen=set()
             for i,m in enumerate(moves[:30]):
                 if m["side"]==side: continue
-                nid=by_key.get(position_key(chess.Board(m["fen"])))
+                nid=by_key.get(" ".join(m["fen"].split()[:4]))
                 if nid is None: continue
                 if nid not in seen: visits[nid]+=1; seen.add(nid)
                 key=(nid,m["uci"])
                 if any(x["game_id"]==g["id"] for x in branches[key]): continue
+                # For known replies measure drift only after the actual subsequent
+                # exit, not from an arbitrary well-prepared opponent move.
+                exit_index=next((j for j in range(i,len(moves)) if moves[j]["uci"] not in options.get(
+                    by_key.get(" ".join(moves[j]["fen"].split()[:4])),set())),None)
+                loss=loss_after_exit(moves,exit_index,side) if exit_index is not None else None
                 branches[key].append(dict(game_id=g["id"],ply=m["ply"],san=m["san"],fen=m["fen"],family=family,
-                    loss=loss_after_exit(moves,i,side),result=g["result"]))
+                    exit_ply=moves[exit_index]["ply"] if exit_index is not None else None,loss=loss,result=g["result"]))
     result=[]
     for (nid,uci),items in branches.items():
         missing=uci not in options.get(nid,set())
@@ -485,20 +516,34 @@ def generate_plan_drills(node_id):
         if not node: raise KeyError("Узел не найден")
         passport=json.loads(node["plan_passport_json"])
         seed=plan_seeds().get(node["pos_key"])
-        if not passport or not seed: raise ValueError("Для позиции пока нет проверенного упражнения")
         board=chess.Board(node["fen_sample"])
         turn="white" if board.turn else "black"
+        if not passport.get(turn+"_plans") or not passport.get(node["side"]+"_plans"):
+            raise ValueError("Сначала заполните паспорт планов обеих сторон")
         correct=passport[turn+"_plans"][0]
-        options=[correct,*seed["distractors"]]
+        if seed:
+            distractors=seed["distractors"]
+            training_moves=seed["training_moves"]
+            move_question=seed["move_question"]
+            explanation=seed["explanation"]
+        else:
+            training_moves=[r[0] for r in conn.execute("""SELECT move_uci FROM opening_graph_edges
+                WHERE from_node_id=? AND active=1 AND quality IN ('main','sideline')""",(node_id,))]
+            if not training_moves:
+                raise ValueError("Добавьте в граф хотя бы одно проверенное продолжение для тренировки своей табии")
+            distractors=["Играть первый попавшийся шах, не оценивая структуру.",
+                         "Делать ходы пешками, не учитывая угрозы и развитие."]
+            move_question="Найдите одно из подготовленных продолжений, реализующих ваш план."
+            explanation="Проверяется совпадение с вашим авторским репертуаром, а не единственный лучший ход по Stockfish."
+        options=list(dict.fromkeys([correct,*distractors]))
         random.shuffle(options)
-        training_moves=seed["training_moves"]
         for m in training_moves: board.parse_uci(m)
         sparring=conn.execute("""INSERT INTO sparring_positions(title,kind,fen,side,bot_elo,goal,move_limit,hint)
           VALUES(?,'tabiya',?,?,1500,'practice',18,?)""",
           ("Планы: "+node["label"],board.fen(),node["side"],passport[node["side"]+"_plans"][0])).lastrowid
         payload=dict(fen=board.fen(),side=turn,question="Какой план соответствует структуре?",options=options,
-                     correct=correct,move_question=seed["move_question"],moves=training_moves,
-                     explanation=seed["explanation"],sparring_id=sparring)
+                     correct=correct,move_question=move_question,moves=training_moves,
+                     explanation=explanation,sparring_id=sparring)
         session=conn.execute("INSERT INTO opening_plan_sessions(node_id,sparring_id,payload_json) VALUES(?,?,?)",
                              (node_id,sparring,dump(payload))).lastrowid
         return dict(id=session,**{k:v for k,v in payload.items() if k not in ("correct","moves","explanation")})

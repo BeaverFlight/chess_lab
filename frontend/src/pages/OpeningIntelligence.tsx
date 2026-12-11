@@ -61,7 +61,7 @@ function GapTable({query}:{query:string}) {
   }
   if(!data)return <Loading error={error}/>
   return <section className="panel">
-    <h2>Очередь подготовки</h2><p className="muted">Частота — доля выбранных партий; потери — изменение оценки за пять полных ходов после ответа соперника. Приоритет = частота × max(0,2; потери). Без оценки показан минимальный приоритет по частоте, а не выдуманная потеря.</p>
+    <h2>Очередь подготовки</h2><p className="muted">Частота — доля выбранных партий; потери — ухудшение оценки за пять полных ходов после выхода из подготовки. Приоритет = частота × max(0,2; потери). Без оценки показан минимальный приоритет по частоте, а не выдуманная потеря.</p>
     <Notice text={note}/>
     {!data.length?<Empty title="Пробелы не обнаружены">Добавьте дебютные линии и импортируйте свои партии. Без графа границу подготовки определить нельзя.</Empty>:<div className="opening-table"><table><thead><tr><th>Ветка</th><th>Частота</th><th>Потери</th><th>Приоритет</th><th>Действия</th></tr></thead><tbody>
       {data.map(g=><tr key={g.node_id+g.move_uci}>
@@ -103,7 +103,7 @@ function Editor({side}:{side:Side}) {
   }
   return <><section className="panel"><h2>Табии и планы</h2><p>Откройте подготовленную главу, чтобы изучить паспорт структуры и потренировать планы на доске.</p><Notice text={note}/>
     {!data?<Loading error={error}/>:<div className="opening-tabiyas">{data.map(t=><article key={t.slug}><strong>{t.label}</strong><p>{t.passport.pawn_structure}</p><button disabled={busy} onClick={()=>void add(t.slug)}>Открыть в графе</button></article>)}</div>}
-  </section><Library repertoire={true}/></>
+  </section><Library repertoire={true} selectedSide={side} key={side}/></>
 }
 export default function OpeningIntelligence() {
   const [tab,setTab]=useState(0),[side,setSide]=useState<Side>('white'),[category,setCategory]=useState('')

@@ -12,7 +12,7 @@ interface Deviation {
   san: string
   expected: string[]
 }
-export default function Library({ repertoire }: { repertoire: boolean }) {
+export default function Library({ repertoire, selectedSide }: { repertoire: boolean; selectedSide?: Side }) {
   const kind = repertoire ? 'repertoire' : 'study'
   const { data, error, refresh } = useData<ChapterItem[]>(
     '/studies?kind=' + kind,
@@ -21,11 +21,12 @@ export default function Library({ repertoire }: { repertoire: boolean }) {
     [title, setTitle] = useState(''),
     [pgn, setPgn] = useState(''),
     [fen, setFen] = useState('')
-  const [side, setSide] = useState<Side>('white'),
+  const [side, setSide] = useState<Side>(selectedSide||'white'),
     [note, status] = useState(''),
     [radar, setRadar] = useState<Deviation[]>()
+  const chapters=data?.filter(c=>!selectedSide||c.side===selectedSide)
   useCoachSources(
-    (data || []).map((c) => ({
+    (chapters || []).map((c) => ({
       label: c.title,
       url: '/coach/context/study/' + c.id,
       preset: repertoire ? 'repertoire' : 'lesson',
@@ -125,22 +126,22 @@ export default function Library({ repertoire }: { repertoire: boolean }) {
           <button disabled={!title.trim()} onClick={add}>
             Создать и открыть
           </button>
-          {!repertoire && (
+          {(
             <button
               disabled={!title.trim() || !pgn.trim()}
               onClick={importBook}
             >
-              Импортировать все партии PGN как главы книги
+              Импортировать все партии PGN как главы
             </button>
           )}
         </section>
       )}
       <section className="panel">
         <h2>{repertoire ? 'Дебютные главы' : 'Коллекция глав'}</h2>
-        {!data ? (
+        {!chapters ? (
           <Loading error={error} />
-        ) : data.length ? (
-          data.map((c) => (
+        ) : chapters.length ? (
+          chapters.map((c) => (
             <RowLink key={c.id} to={(repertoire ? 'line/' : 'chapter/') + c.id}>
               <BookOpen size={18} />
               <span className="grow">

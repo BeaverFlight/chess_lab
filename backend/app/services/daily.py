@@ -33,11 +33,6 @@ def repertoire(conn):
     if not starter:
         from app.services.opening_intelligence import sync_studies_to_graph
         sync_studies_to_graph(conn)
-        ids=[r[0] for r in conn.execute("""SELECT c.id FROM repertoire_cards c
-            JOIN opening_graph_nodes n ON n.side=c.side AND n.pos_key=c.position_key
-            WHERE n.active=1 AND EXISTS(SELECT 1 FROM opening_graph_edges e
-            WHERE e.from_node_id=n.id AND e.active=1 AND e.quality<>'bad')""")]
-        return ids, False
     if starter:
         chapters = conn.execute(
             "SELECT side,pgn FROM content.master_games WHERE collection LIKE '%репертуара%'"

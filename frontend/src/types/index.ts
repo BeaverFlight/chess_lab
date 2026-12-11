@@ -44,6 +44,7 @@ export interface Game {
   reviewed: number
 }
 export interface Branch {
+  transpositions?: number
   bad?: boolean
   uci: string
   san: string

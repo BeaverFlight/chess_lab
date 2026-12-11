@@ -7,7 +7,7 @@ import '../pages/opening-intelligence.css'
 
 type Passport = {pawn_structure:string;white_plans:string[];black_plans:string[];typical_breaks:string[];good_exchanges:string[];bad_exchanges:string[];key_squares:string[];dangers:string[];sample_master_slugs:string[]}
 type Edge = {id:number;move_uci:string;move_san:string;quality:string;comment:string;stop_rule:string}
-type NodeInfo = {id:number;label:string;opening_family:string;passport:Partial<Passport>;transposition_parents:Edge[];paths:string[][];paths_truncated:boolean;edges:Edge[];due:string|null}
+type NodeInfo = {id:number;label:string;opening_family:string;passport:Partial<Passport>;transposition_parents:Edge[];paths:string[][];paths_truncated:boolean;edges:Edge[];due:string|null;master_examples:{id:number;title:string;slug:string;opening:string}[]}
 type Drill={id:number;fen:string;side:Side;question:string;options:string[];move_question:string;sparring_id:number}
 type Result={correct_plan:boolean;correct_move:boolean;correct:string;moves:string[];explanation:string;sparring_id:number}
 const groups:[keyof Omit<Passport,'pawn_structure'|'sample_master_slugs'>,string][]=[
@@ -30,6 +30,25 @@ function EdgeEditor({edge,refresh}:{edge:Edge;refresh:()=>void}) {
     <div className="form"><label>Качество<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="main">Основная</option><option value="sideline">Побочная</option><option value="trap">Ловушка</option><option value="bad">Плохой ход</option></select></label><label>Общая заметка<textarea value={comment} onChange={e=>setComment(e.target.value)}/></label><label>Стоп-правило<textarea value={stop} onChange={e=>setStop(e.target.value)}/></label>
     <div className="opening-links"><button disabled={busy} onClick={()=>void save()}>Сохранить</button><button disabled={busy} onClick={()=>void save(true)}>Удалить ветку</button></div><Notice text={note}/></div>
   </details>
+}
+function PassportEditor({node,refresh}:{node:NodeInfo;refresh:()=>void}) {
+  const [label,setLabel]=useState(node.label),[structure,setStructure]=useState(node.passport.pawn_structure||''),[fields,setFields]=useState<Record<string,string>>(()=>Object.fromEntries([...groups.map(([key])=>key),'sample_master_slugs'].map(key=>[key,(node.passport[key as keyof Passport] as string[]|undefined)?.join('\n')||''])))
+  const [note,setNote]=useState(''),[busy,setBusy]=useState(false)
+  async function save() {
+    setBusy(true)
+    try {
+      const passport={pawn_structure:structure,...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.split('\n').map(s=>s.trim()).filter(Boolean)]))}
+      await api('/openings/nodes/'+node.id,'PATCH',{label,passport})
+      refresh();setNote('Паспорт сохранён для всех транспозиций.')
+    } catch(e){setNote(message(e))}finally{setBusy(false)}
+  }
+  return <details><summary>Редактировать паспорт узла</summary><div className="form">
+    <label>Название<input value={label} onChange={e=>setLabel(e.target.value)}/></label>
+    <label>Пешечная структура<textarea value={structure} onChange={e=>setStructure(e.target.value)}/></label>
+    {groups.map(([key,title])=><label key={key}>{title} (по одному пункту на строку)<textarea value={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>)}
+    <label>Идентификаторы партий мастеров (slug, по одному на строку)<textarea value={fields.sample_master_slugs} onChange={e=>setFields({...fields,sample_master_slugs:e.target.value})}/></label>
+    <button disabled={busy||!structure.trim()||!fields.white_plans?.trim()||!fields.black_plans?.trim()} onClick={()=>void save()}>Сохранить паспорт</button><Notice text={note}/>
+  </div></details>
 }
 function PlanTraining({node}:{node:NodeInfo}) {
   const [drill,setDrill]=useState<Drill>(),[plan,setPlan]=useState(''),[move,setMove]=useState(''),[result,setResult]=useState<Result>(),[note,setNote]=useState(''),[busy,setBusy]=useState(false)
@@ -69,8 +88,9 @@ export function OpeningNodePanel({fen,side}:{fen:string;side:Side}) {
     {data.edges.length?data.edges.map(e=><EdgeEditor edge={e} refresh={refresh} key={e.id+e.comment+e.stop_rule+e.quality}/>):<small>Конец подготовленной ветки.</small>}
     {data.passport.pawn_structure&&<details className="opening-passport"><summary>Паспорт типового миттельшпиля</summary><p>{data.passport.pawn_structure}</p>
       {groups.map(([key,label])=><div key={key}><h3>{label}</h3><ul>{data.passport[key]?.map(v=><li key={v}>{v}</li>)}</ul></div>)}
-      {!!data.passport.sample_master_slugs?.length&&<div><h3>Партии мастеров</h3><p>Примеры семейства и структур из библиотеки: {data.passport.sample_master_slugs.join(', ')}</p><a href="#master-games">Открыть библиотеку мастеров</a></div>}
+      <div><h3>Партии мастеров</h3>{data.master_examples.length?<div className="opening-links">{data.master_examples.map(m=><a key={m.id} href={'#master-games/'+m.id}>{m.title}</a>)}</div>:<p className="muted">Для этой табии пока нет привязанных партий в локальной библиотеке.</p>}</div>
       <PlanTraining node={data} key={data.id}/>
     </details>}
+    <PassportEditor node={data} refresh={refresh} key={data.id+JSON.stringify(data.passport)+data.label}/>
   </section>
 }

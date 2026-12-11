@@ -37,6 +37,7 @@ export function MoveTree({
           {Math.floor(ply / 2) + 1}
           {ply % 2 ? '…' : '.'} {next.san}
           {next.comment ? ' •' : ''}
+          {!!next.transpositions && <span title="Число входящих путей в общую позицию"> · ⇄ {next.transpositions}</span>}
           {i === 0 && trail.every((n) => n === 0) && badges?.includes(depth + 1)
             ? ' · ИИ'
             : ''}
