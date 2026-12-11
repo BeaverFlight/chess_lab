@@ -294,6 +294,13 @@ class ScheduledEngine:
         return await self.scheduler.submit(self.config,lambda e:e.evaluate(board,depth,multipv,**kwargs),
                                            self.priority,self.affinity,self.path,key)
 
+    async def compare_moves(self,board,limit,move):
+        async def compare(engine):
+            best = await engine.protocol.analyse(board,limit)
+            played = await engine.protocol.analyse(board,limit,root_moves=[move])
+            return best,played
+        return await self.scheduler.submit(self.config,compare,self.priority,self.affinity,self.path)
+
     async def clear_and_evaluate(self,board,depth,multipv):
         async def cold(engine):
             if "Clear Hash" in engine.protocol.options:

@@ -151,8 +151,8 @@ async def enqueue(body: refinement.RefinementRequest, request: Request):
 
 
 @router.get("/refinement/status")
-def refinement_status():
-    return refinement.status()
+def refinement_status(game_id: int | None = None, ply: int | None = None):
+    return refinement.status(game_id,ply)
 
 
 @router.get("/benchmarks")

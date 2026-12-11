@@ -14,7 +14,7 @@ from app.engine.scheduler import engine_session, P3, budget
 # Legal move sequences yield verified FENs, independent of imported games.
 OPENINGS = (
     "", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
-    "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O",
+    "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 Rc1 Ng6 c5 Nf6 cxd6 cxd6 Nb5",
     "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
     "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5",
     "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3",

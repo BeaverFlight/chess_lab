@@ -153,9 +153,19 @@ def save(identity, position, depth, multipv, value, board=None):
 
 def index_existing(identity, position, depth, multipv, value, board):
     """Lazily index retained v11 values once when their real board is available."""
-    if value.get("pv_indexed") or value.get("snapshot_complete") is False:
+    if value.get("snapshot_complete") is False:
         return
     with db() as conn:
+        # v11/v12 stored only opaque position hashes. Materialize FEN and
+        # structured lines lazily when a real board is available again.
+        lines = [{"rank":rank,"cp":line.get("cp"),"mate":line.get("mate"),
+                  "pv_uci":line.get("pv",[]),"san":line.get("san","")}
+                 for rank,line in enumerate(value.get("top_lines",[]),1)]
+        conn.execute("UPDATE eval_cache_v2 SET fen_key=?,pv_json=? WHERE engine_key=? AND position_key=? "
+                     "AND depth=? AND multipv=? AND fen_key=''",
+                     (" ".join(board.fen().split()[:4]),json.dumps(lines),identity,position,depth,multipv))
+        if value.get("pv_indexed"):
+            return
         updated = conn.execute(
             "UPDATE eval_cache_v2 SET value=json_set(value,'$.pv_indexed',json('true')) "
             "WHERE engine_key=? AND position_key=? AND depth=? AND multipv=? "
@@ -163,8 +173,6 @@ def index_existing(identity, position, depth, multipv, value, board):
             (identity, position, depth, multipv),
         )
         if updated.rowcount:
-            conn.execute("UPDATE eval_cache_v2 SET fen_key=? WHERE engine_key=? AND position_key=? AND depth=? AND multipv=?",
-                         (" ".join(board.fen().split()[:4]),identity,position,depth,multipv))
             index_pv(conn, identity, position, depth, value, board)
 
 

@@ -34,8 +34,18 @@ def enqueue(body):
         return {"id":id}
 
 
-def status():
-    return rows("SELECT * FROM refinement_queue ORDER BY id DESC LIMIT 200")
+def status(game_id=None,ply=None):
+    clauses,params = [],[]
+    for key,value in (("game_id",game_id),("ply",ply)):
+        if value is not None:
+            clauses.append(key+"=?")
+            params.append(value)
+    result = rows("SELECT * FROM refinement_queue"+(" WHERE "+" AND ".join(clauses) if clauses else "")+
+                  " ORDER BY id DESC LIMIT 200",params)
+    for item in result:
+        item["result"] = json.loads(item["result_json"]) if item["result_json"] else None
+        item.pop("result_json")
+    return result
 
 
 class RefinementQueue:

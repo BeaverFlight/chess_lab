@@ -29,7 +29,7 @@ def test_batch_snapshot_and_cpu_budget(client, monkeypatch):
     monkeypatch.setattr(jobs, "review", fake_review)
     client.post("/api/games/import", json={"pgn": PGN}).raise_for_status()
     cfg = client.get("/api/settings").json()
-    client.put("/api/settings", json={**cfg, "threads": 7, "workers": 4}).raise_for_status()
+    client.put("/api/settings", json={**cfg, "threads": 7, "workers": 4, "max_total_threads": 8}).raise_for_status()
     client.post("/api/engine/jobs", json={"ids": [1]}).raise_for_status()
     client.get("/api/engine/jobs/1/events").raise_for_status()
     j = client.get("/api/engine/jobs/latest").json()
@@ -38,6 +38,9 @@ def test_batch_snapshot_and_cpu_budget(client, monkeypatch):
     assert t["settings"]["requested_workers"] == 4
     assert t["settings"]["workers"] == 1
     assert t["settings"]["threads"] == 7
+    state = client.get("/api/engine/scheduler/status").json()
+    assert state["total_threads"] == 8
+    assert state["slots"][0]["threads"] == 1
     assert t["workers"][0]["engine"]["threads"] == 7
     assert t["saved_plies"] == t["total_plies"] == 4
 

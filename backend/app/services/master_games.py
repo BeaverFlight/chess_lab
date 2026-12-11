@@ -7,7 +7,7 @@ import chess.pgn
 
 from app.config import settings
 from app.db.database import db, library_db, required, rows
-from app.engine.uci_manager import UciEngine
+from app.engine.scheduler import engine_session, P1
 from app.services import puzzles
 from app.services.ai_patcher import validated_game, normalize
 from app.services.training import record_progress
@@ -89,12 +89,15 @@ def start(key):
 
 async def compare(board, move):
     cfg = settings()
-    async with UciEngine.open(cfg.engine_path, cfg.threads, cfg.hash_mb) as engine:
+    async with engine_session(cfg,P1) as engine:
         limit = chess.engine.Limit(
             depth=cfg.deep_depth, time=cfg.position_time_limit or None
         )
-        best = await engine.protocol.analyse(board, limit)
-        played = await engine.protocol.analyse(board, limit, root_moves=[move])
+        if hasattr(engine,"compare_moves"):
+            best, played = await engine.compare_moves(board,limit,move)
+        else:
+            best = await engine.protocol.analyse(board, limit)
+            played = await engine.protocol.analyse(board, limit, root_moves=[move])
 
     def cp(info):
         return info["score"].pov(board.turn).score(mate_score=100000)
