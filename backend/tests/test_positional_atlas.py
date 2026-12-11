@@ -72,7 +72,7 @@ def test_search_and_chapters(client):
     assert first.json()["positions"]>0
     second=client.post("/api/atlas/reindex").json()
     assert second["changed"]==0
-    assert second['error_count']==first['error_count']
+    assert second['error_count']==first.json()['error_count']
     assert second["positions"]==first.json()["positions"]
     exact=client.post("/api/atlas/search",json={"mode":"exact","fen":chess.STARTING_FEN,"sources":["game"]})
     exact.raise_for_status()
