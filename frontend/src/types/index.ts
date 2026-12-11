@@ -14,6 +14,7 @@ export interface Settings {
   sparring_engine_path: string
   engine_path: string
   workers: number
+  max_total_threads: number
   quick_depth: number
   deep_depth: number
 }
@@ -36,7 +37,20 @@ export interface Branch {
   comment: string
   children: Branch[]
 }
+export interface SearchIteration {
+  depth:number
+  score_cp:number
+  mate:number|null
+  best_move:string
+  second_score_cp:number|null
+  nodes:number|null
+  elapsed_ms:number
+  hashfull:number|null
+}
 export interface Move {
+  iterations_json?: SearchIteration[]
+  stability_json?: {score_volatility?:number|null;best_move_switches?:number;pv_stability_depth?:number|null;
+    critical_gap_stability?:number|null;search_cost_ms?:number}
   cp_before: number | null
   strict_accuracy: number | null
   cpl_loss: number | null
