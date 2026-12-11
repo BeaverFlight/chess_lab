@@ -75,9 +75,19 @@ def record_opportunity(skill_id, source_type, source_ref, fen, success, *, game_
         difficulty=excluded.difficulty,severity=excluded.severity""",
         (skill_id,source_type,source_ref,game_id,ply,fen,int(success),difficulty,severity,occurred_at or now()))
 
+DRILL_SKILLS = {"exchange":"strategy.positional_exchanges","blunder":"tactics.blunder_avoidance",
+                "prophylaxis":"strategy.prophylaxis","calculation":"calculation.visualization"}
+
 def record_puzzle(conn, row, ref, correct):
     for skill in puzzle_skills(row["themes"]):
         record_opportunity(skill,"puzzle",ref,row["fen"],correct,difficulty=row["rating"],connection=conn)
+
+def endgame_skill(board):
+    nonpawns=board.occupied & ~(board.kings | board.pawns)
+    if not nonpawns and board.pawns: return "endgame.pawn"
+    if nonpawns and nonpawns==board.rooks: return "endgame.rook"
+    if nonpawns and not (nonpawns & (board.rooks | board.queens)): return "endgame.minor_pieces"
+    return None
 
 def sparring_skills(pos):
     board = chess.Board(pos["fen"])
@@ -86,10 +96,8 @@ def sparring_skills(pos):
     if pos["goal"] not in ("win","draw"):
         return set()
     result = {"endgame.conversion_tech"} if pos["goal"]=="win" else {"practical.defense_under_pressure"}
-    nonpawns = board.occupied & ~(board.kings | board.pawns)
-    if not nonpawns: result.add("endgame.pawn")
-    elif nonpawns == board.rooks: result.add("endgame.rook")
-    elif not (nonpawns & (board.rooks | board.queens)): result.add("endgame.minor_pieces")
+    skill=endgame_skill(board)
+    if skill: result.add(skill)
     return result
 
 def record_sparring(conn, pos, run_id, status):
@@ -104,7 +112,7 @@ def bayesian_score(successes, n):
 def _combined(breakdown, sources):
     entries = [breakdown[s] for s in sources if s in breakdown]
     n = sum(x["n"] for x in entries)
-    return bayesian_score(sum(x["successes"] for x in entries),n) if n else None
+    return sum(x["score"]*x["n"] for x in entries)/n if n else None
 
 def assessment(counts):
     breakdown = {s:dict(score=bayesian_score(k,n),n=n,raw=100*k/n,successes=k)
@@ -239,7 +247,7 @@ def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
         except ValueError: continue
         loss=m["cpl_loss"]; winloss=m["loss"]
         mate=m["mate_before"]
-        missed_mate=bool(mate and mate*sign>0 and not (m["mate"] and m["mate"]*sign>0))
+        missed_mate=bool(mate and mate*sign>0 and not (m["mate"] is not None and (m["mate"]*sign>0 or (m["mate"]==0 and sign*m["cp"]>0))))
         success=1 if loss<=35 and not missed_mate and winloss<10 else 0 if loss>=100 or winloss>=10 or missed_mate else None
         critical=(m["critical_gap_cp"] or 0)>=80 or bool(mate)
         line=_pv(board,decode(m["pv"]) or [])
@@ -253,10 +261,15 @@ def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
                 if "tactics.mating_nets" in allowed: skills.add("strategy.prophylaxis")
             elif not mate and len(line)>=3:
                 skills.update(positional_success(board,played,line))
-            if m["phase"]=="opening" and line and (board.is_castling(line[0][1]) or
+            if m["phase"] in ("opening","Дебют") and line and (board.is_castling(line[0][1]) or
                  (board.piece_type_at(line[0][1].from_square) in (chess.KNIGHT,chess.BISHOP) and
                   chess.square_rank(line[0][1].from_square)==(0 if sign==1 else 7))):
                 skills.add("opening.development")
+        if critical and success is not None and m["phase"] in ("endgame","Эндшпиль"):
+            ending=endgame_skill(board)
+            if ending: skills.add(ending)
+            if chess.popcount(board.occupied_co[not board.turn])==1 and mate and sign*mate>0:
+                skills.add("endgame.basic_mates")
         if success is not None and -450<=sign*m["cp_before"]<=-150 and not mate:
             skills.add("practical.defense_under_pressure")
         if success is not None:
@@ -264,6 +277,12 @@ def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
         for finding in by_ply[m["ply"]]:
             skill=FINDINGS.get(finding["detector_id"])
             if skill: emit(skill,m,0,finding["eval_diff_cp"])
+    if practical is None and game.get("reviewed") and game.get("result") in ("1-0","0-1","1/2-1/2"):
+        from app.services.practical_chess import comeback_flags
+        sequence=[sign*m[k] for m in moves for k in ("cp_before","cp") if m[k] is not None]
+        losing,recovered,winning,clean=comeback_flags(sequence)
+        practical=dict(was_losing=losing,comeback_achieved=recovered,was_winning=winning,
+                       conversion_clean=int(clean and game["result"]==("1-0" if side=="white" else "0-1")))
     if practical:
         own=[m for m in moves if m["side"]==side and m["cp_before"] is not None]
         for flag,outcome,skill,threshold in (
@@ -272,7 +291,10 @@ def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
             if practical[flag] and own:
                 from app.engine.evaluator import win_percent
                 anchor=next((m for m in own if threshold*(win_percent(sign*m["cp_before"])-50)>=30),None)
-                if anchor: emit(skill,anchor,int(practical[outcome]),suffix=":result")
+                if anchor:
+                    emit(skill,anchor,int(practical[outcome]),suffix=":result")
+                    if flag=="was_winning" and anchor["phase"] in ("endgame","Эндшпиль"):
+                        emit("endgame.conversion_tech",anchor,int(practical[outcome]),suffix=":result")
 
 def _repertoire_game(conn, game, book):
     for m in conn.execute("SELECT * FROM moves WHERE game_id=? AND side=? ORDER BY ply",(game["id"],game["side"])):
@@ -381,7 +403,7 @@ def rebuild(username=None):
                 state=conn.execute("SELECT username FROM dna_source_state WHERE game_id=?",(gid,)).fetchone()
                 if not state or state[0].casefold()!=username.casefold(): practical=None
             practical=dict(practical) if practical else None
-            fingerprint=hashlib.sha256(json.dumps([1,game["side"],game["played"],game["white_elo"],game["black_elo"],moves,findings,practical,book_hash],sort_keys=True).encode()).hexdigest()
+            fingerprint=hashlib.sha256(json.dumps([2,game["side"],game["played"],game["white_elo"],game["black_elo"],game["reviewed"],game["result"],moves,findings,practical,book_hash],sort_keys=True).encode()).hexdigest()
             old=conn.execute("SELECT fingerprint FROM skill_game_state WHERE game_id=?",(gid,)).fetchone()
             if old and old[0]==fingerprint: continue
             conn.execute("DELETE FROM skill_opportunities WHERE source_type='game' AND game_id=?",(gid,))
@@ -410,11 +432,13 @@ def _graph(conn):
 
 def graph():
     with db() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         recalculate(conn)
         return _graph(conn)
 
 def detail(skill_id):
     with db() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         recalculate(conn)
         g=_graph(conn)
         all_skills=[s for root in g["categories"] for s in [root,*root["children"]]]

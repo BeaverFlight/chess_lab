@@ -47,7 +47,7 @@ def get_puzzle(ref):
     return _library_puzzle(int(raw_id)) if prefix == "lib" else _personal_puzzle(int(raw_id))
 
 
-def record_progress(item_type, item_id, correct, score=100, connection=None):
+def record_progress(item_type, item_id, correct, score=100, connection=None, evidence=None):
     from contextlib import nullcontext
 
     with (nullcontext(connection) if connection is not None else db()) as conn:
@@ -81,7 +81,7 @@ def record_progress(item_type, item_id, correct, score=100, connection=None):
                 now(),
             ),
         )
-        from app.services.skill_graph import record_opportunity, record_puzzle
+        from app.services.skill_graph import DRILL_SKILLS, record_opportunity, record_puzzle, sparring_skills
         attempt_no = (old["attempts"] if old else 0) + 1
         ref = f"{item_type}:library:{item_id}:attempt:{attempt_no}"
         if item_type == "puzzle":
@@ -93,6 +93,11 @@ def record_progress(item_type, item_id, correct, score=100, connection=None):
             card_row = conn.execute("SELECT fen FROM repertoire_cards WHERE id=?", (item_id,)).fetchone()
             if card_row:
                 record_opportunity("opening.repertoire_knowledge","repertoire",ref,card_row["fen"],correct,connection=conn)
+        elif evidence is not None and item_type in DRILL_SKILLS:
+            record_opportunity(DRILL_SKILLS[item_type],"puzzle",ref,evidence["fen"],correct,connection=conn)
+        elif evidence is not None and item_type=="endgame":
+            for skill in sparring_skills(evidence):
+                record_opportunity(skill,"sparring",ref,evidence["fen"],correct,connection=conn)
         from app.services.daily import credit
         credit(conn,item_type,item_id)
     return due
@@ -374,7 +379,7 @@ def exchange_attempt(drill_id, exchange, move):
     decision = exchange == bool(row["should_exchange"])
     move_correct = move in best
     correct = decision and move_correct
-    record_progress("exchange", drill_id, correct, 100 * (int(decision) + int(move_correct)) / 2)
+    record_progress("exchange", drill_id, correct, 100 * (int(decision) + int(move_correct)) / 2,evidence=row)
     return {
         "correct": correct,
         "decision_correct": decision,
@@ -419,7 +424,7 @@ def blunder_attempt(drill_id, move):
     if candidate is None:
         raise ValueError("Выберите один из трёх предложенных ходов")
     correct = move == row["safe_move_uci"]
-    record_progress("blunder", drill_id, correct)
+    record_progress("blunder", drill_id, correct,evidence=row)
     return {
         "correct": correct,
         "safe_move_uci": row["safe_move_uci"],
@@ -463,7 +468,7 @@ def prophylaxis_attempt(drill_id, step, move):
     with db() as conn:
         if not conn.execute("DELETE FROM prophylaxis_steps WHERE drill_id=?",(drill_id,)).rowcount:
             raise ValueError("Сначала найдите угрозу соперника")
-        record_progress("prophylaxis", drill_id, correct, connection=conn)
+        record_progress("prophylaxis", drill_id, correct, connection=conn,evidence=row)
     return {
         "correct": correct,
         "step": 3,
@@ -492,7 +497,7 @@ def calculation_attempt(puzzle_id, moves):
     if len(line) not in (3, 4):
         raise ValueError("Задача не предназначена для слепого расчёта")
     correct = moves == line
-    record_progress("calculation", puzzle_id, correct)
+    record_progress("calculation", puzzle_id, correct,evidence=row)
     board = chess.Board(row["fen"])
     return {
         "correct": correct,

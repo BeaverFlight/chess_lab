@@ -123,9 +123,9 @@ async def play(lesson_id, run_id, ply, uci):
         raise ValueError("Попытка уже обновлена")
     run["status"] = status
     if status == "won":
-        record_progress("endgame", lesson_id, True)
+        record_progress("endgame", lesson_id, True,evidence=item)
     elif status == "lost":
-        record_progress("endgame", lesson_id, False)
+        record_progress("endgame", lesson_id, False,evidence=item)
     RUNS[run_id] = run
     return {
         "run_id": run_id,
