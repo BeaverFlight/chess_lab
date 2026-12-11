@@ -11,11 +11,13 @@ type Cache = { entries:number; protected:number; legacy:number; pv_hints:number;
 type Benchmark = { id:number; name:string; cache_mode:string; sample_size:number; total_time_ms:number;
   avg_nps:number; positions_per_min:number; config:{workers:number;threads_per_worker:number;hash_mb_per_worker:number;depth:number; multipv:number};
   details:{source:string;depth:number}[] }
-type Props = {form:Settings; set:(form:Settings)=>void}
-export function EngineSettings({form,set}:Props) {
+type Props = {form:Settings; set:(form:Settings)=>void; section:'resources'|'benchmarks'}
+export function EngineSettings({form,set,section}:Props) {
   const [status,setStatus] = useState<Status>(), [cache,setCache] = useState<Cache>()
   const [history,setHistory] = useState<Benchmark[]>([]), [note,setNote] = useState('')
   const [mode,setMode] = useState<'cold'|'warm'>('cold'), [depth,setDepth] = useState(12)
+  const [benchWorkers,setBenchWorkers]=useState(form.workers), [benchThreads,setBenchThreads]=useState(form.threads)
+  const [benchHash,setBenchHash]=useState(form.hash_mb), [benchPv,setBenchPv]=useState(2)
   const [progress,setProgress] = useState({done:0,total:12}), [busy,setBusy] = useState(false)
   const controller = useRef<AbortController|null>(null)
   async function refresh() {
@@ -41,8 +43,8 @@ export function EngineSettings({form,set}:Props) {
     const abort = new AbortController();controller.current=abort;setBusy(true);setProgress({done:0,total:12});setNote('')
     try {
       const response=await fetch('/api/engine/benchmarks/run',{method:'POST',headers:{'Content-Type':'application/json'},signal:abort.signal,
-        body:JSON.stringify({name:'Stockfish',workers:form.workers,threads_per_worker:form.threads,
-          hash_mb_per_worker:form.hash_mb,depth,cache_mode:mode})})
+        body:JSON.stringify({name:'Stockfish',workers:benchWorkers,threads_per_worker:benchThreads,
+          hash_mb_per_worker:benchHash,depth,multipv:benchPv,cache_mode:mode})})
       if(!response.ok) {const error=await response.json();throw new Error(error.detail||'Ошибка запуска бенчмарка')}
       if(!response.body) throw new Error('Нет потока прогресса')
       const reader=response.body.getReader(),decoder=new TextDecoder()
@@ -73,8 +75,9 @@ export function EngineSettings({form,set}:Props) {
   const effectiveThreads=Math.min(form.threads,Math.max(1,limit-1))
   const effectiveWorkers=Math.min(form.workers,Math.floor((limit-1)/effectiveThreads))
   return <div className="grid gap-4">
-    <section className="panel form">
+    {section==='resources'&&<><section className="panel form">
       <h2>Бюджет вычислений</h2>
+      <small>Эти параметры управляют ресурсами, а не глубиной анализа. Глубины находятся в разделе «Профили анализа».</small>
       <p>Логические CPU: {cpus??'—'} · один поток зарезервирован для интерактивной доски.</p>
       {([['workers','Фоновые процессы',1,4,1],['threads','Потоки на процесс',1,8,1],
         ['hash_mb','Hash на процесс, МиБ',16,1024,16],['max_total_threads','Общий предел UCI-потоков',1,Math.max(cpus??1,form.max_total_threads),1]] as const)
@@ -93,16 +96,28 @@ export function EngineSettings({form,set}:Props) {
       <p>Очереди: {['Доска','ИИ и тренировки','Партии','Уточнения'].map((v,i)=>v+' P'+i+': '+(status?.queue[i]??'—')).join(' · ')}</p>
       {status?.slots.map(s=><p key={s.id}>{s.id===0?'Интерактивный слот':'Воркер '+s.id} · {s.active?'Работает':'Свободен'} · {s.threads} поток(ов) · {s.hash_mb} МиБ
         {s.runtime?' · PID '+s.runtime.pid:''}{s.priority!==null?' · P'+s.priority:''}</p>)}
-      <h3>Кэш оценок</h3>
+    </section></>}
+    {section==='benchmarks'&&<><section className="panel form">
+      <h2>Кэш оценок</h2>
       <p>Записей: {cache?.entries??'—'} · Защищено: {cache?.protected??'—'} · Старый кэш: {cache?.legacy??'—'} · PV-подсказки: {cache?.pv_hints??'—'}</p>
       <button onClick={compact}>Компактифицировать кэш</button>
+      <label className="check-label"><input type="checkbox" checked={form.legacy_cache_enabled}
+        onChange={e=>set({...form,legacy_cache_enabled:e.target.checked})}/> Искать и переносить совместимые оценки из старого кэша</label>
+      <small>Отключение не удаляет накопленные записи.</small>
+      <button onClick={save}>Сохранить настройки кэша</button>
     </section>
     <section className="panel form">
       <h2>Лаборатория бенчмарков</h2>
       <small>12 фиксированных позиций. Холодный режим сбрасывает Hash и обходит SQLite. Прогретый использует существующие оценки.</small>
       <label>Режим<select value={mode} onChange={e=>setMode(e.target.value as 'cold'|'warm')}><option value="cold">Холодный кэш</option><option value="warm">Прогретый кэш</option></select></label>
-      <label>Глубина: {depth}<input type="range" min={2} max={24} value={depth} onChange={e=>setDepth(Number(e.target.value))}/></label>
-      <button disabled={busy||requested>limit} onClick={benchmark}>Запустить бенчмарк</button>
+      <small>Параметры ниже относятся только к тестовому прогону и не изменяют рабочие настройки.</small>
+      <label>Фоновые процессы<input type="number" min={1} max={4} value={benchWorkers} disabled={busy} onChange={e=>setBenchWorkers(Number(e.target.value))}/></label>
+      <label>Потоки на процесс<input type="number" min={1} max={8} value={benchThreads} disabled={busy} onChange={e=>setBenchThreads(Number(e.target.value))}/></label>
+      <label>Hash на процесс, МиБ<input type="number" min={16} max={1024} value={benchHash} disabled={busy} onChange={e=>setBenchHash(Number(e.target.value))}/></label>
+      <label>MultiPV<input type="number" min={1} max={5} value={benchPv} disabled={busy} onChange={e=>setBenchPv(Number(e.target.value))}/></label>
+      <label>Глубина: {depth}<input type="range" min={2} max={24} value={depth} disabled={busy} onChange={e=>setDepth(Number(e.target.value))}/></label>
+      {1+benchWorkers*benchThreads>limit&&<Notice text="Конфигурация бенчмарка превышает общий предел UCI-потоков."/>}
+      <button disabled={busy||1+benchWorkers*benchThreads>limit||benchWorkers<1||benchWorkers>4||benchThreads<1||benchThreads>8||benchHash<16||benchHash>1024||benchPv<1||benchPv>5} onClick={benchmark}>Запустить бенчмарк</button>
       {busy&&<><progress max={progress.total} value={progress.done}/><p>{progress.done} / {progress.total}</p><button onClick={()=>controller.current?.abort()}>Отменить</button></>}
       <div style={{overflowX:'auto'}}><table><thead><tr><th>Прогон</th><th>Конфигурация</th><th>Глубина</th><th>Время, с</th><th>NPS</th><th>Позиций/мин</th><th>Попадания</th></tr></thead>
       <tbody>{history.map(h=><tr key={h.id}><td>№{h.id} · {h.cache_mode==='cold'?'Холодный':'Прогретый'}</td>
@@ -111,6 +126,7 @@ export function EngineSettings({form,set}:Props) {
         <td>{h.positions_per_min.toFixed(1)}<progress max={Math.max(...history.map(x=>x.positions_per_min),1)} value={h.positions_per_min}/></td>
         <td>{h.details.filter(d=>d.source==='cache').length}/{h.sample_size}</td></tr>)}</tbody></table></div>
     </section>
+    </>}
     <Notice text={note}/>
   </div>
 }
