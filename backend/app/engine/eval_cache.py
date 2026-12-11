@@ -210,7 +210,7 @@ def find_legacy(engine, board, depth, multipv, reversible, local):
 _inflight = {}
 
 
-async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, local=None, strict_depth=False, bypass=False):
+async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, local=None, strict_depth=False, bypass=False, origin=None):
     local = local if local is not None else ReviewCache()
     identity = practical_identity(engine)
     position, reversible = position_parts(board)
@@ -308,6 +308,8 @@ async def cached(engine, board, depth, multipv=1, observe=None, time_limit=0, lo
         for attempt in range(1 + (local.retry_limit if time_limit else 0)):
             latest = None
             kwargs = {}
+            if origin is not None:
+                kwargs["origin"] = origin
             if observe:
                 kwargs["observe"] = observe
             if time_limit or observe:

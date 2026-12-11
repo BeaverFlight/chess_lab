@@ -73,7 +73,6 @@ async def run(scheduler,config,request,emit=lambda value:None):
     details = []
     engine_id = ""
     started = time.perf_counter()
-    samples = iter(enumerate(positions()[:request.sample_size]))
     async def worker(index):
         nonlocal engine_id
         async with engine_session(cfg,P3,affinity=("benchmark",index),scheduler=scheduler) as engine:
@@ -89,7 +88,7 @@ async def run(scheduler,config,request,emit=lambda value:None):
                 if request.cache_mode == "cold":
                     value = await engine.clear_and_evaluate(board,request.depth,request.multipv)
                 else:
-                    value = await cached(engine,board,request.depth,request.multipv,observe=observe,strict_depth=True)
+                    value = await cached(engine,board,request.depth,request.multipv,observe=observe,strict_depth=True,origin="benchmark")
                 trace = value.get("iterations",[])
                 last = trace[-1] if trace and source != "cache" else {}
                 details.append(dict(index=n,fen=fen,source=source,depth=value["depth"],
@@ -97,6 +96,7 @@ async def run(scheduler,config,request,emit=lambda value:None):
                                     nodes=last.get("nodes"),nps=last.get("nps")))
                 emit({"done":len(details),"total":request.sample_size})
     try:
+        samples = iter(enumerate(positions()[:request.sample_size]))
         await scheduler.configure(cfg)
         tasks = [asyncio.create_task(worker(i)) for i in range(min(workers,request.sample_size))]
         await asyncio.gather(*tasks)

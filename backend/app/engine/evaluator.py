@@ -93,7 +93,8 @@ async def review(game_id, engine, config, progress=None):
             if progress:
                 progress({"search_update": values})
         result = await cached(engine, board, depth, multipv, observe if progress else None,
-                              getattr(config, "position_time_limit", 0), local=local_cache, strict_depth=mode != 'legacy')
+                              getattr(config, "position_time_limit", 0), local=local_cache, strict_depth=mode != 'legacy',
+                              origin="adaptive" if mode=="adaptive" else None)
         needed = 0 if board.is_game_over() else min(multipv, board.legal_moves.count())
         if completed_depth(result, needed) < depth:
             update(truncated_search=True)
@@ -109,6 +110,20 @@ async def review(game_id, engine, config, progress=None):
         white = board.turn
         board.push(move)
         after = await search(board, quick, pv1, "quick_after")
+        if mode != "legacy" and before["depth"] != after["depth"]:
+            # A soft time limit may finish different iterations. Compare the pair at
+            # the last common attainable depth, not a deep score with a shallow one.
+            common = min(before["depth"],after["depth"])
+            if common < 1:
+                raise ValueError("Не получена завершённая оценка позиции")
+            if before["depth"] != common:
+                board.pop()
+                before = await search(board,common,pv1,"quick_before")
+                board.push(move)
+            if after["depth"] != common:
+                after = await search(board,common,pv1,"quick_after")
+            if before["depth"] != after["depth"]:
+                raise ValueError("Не удалось получить сопоставимые глубины. Увеличьте лимит поиска.")
         first = grade(before, after, white, move.uci())
         jump = first["loss"] >= 5 or first["cpl_loss"] >= 80
         tactical = jump or before["mate"] is not None or after["mate"] is not None

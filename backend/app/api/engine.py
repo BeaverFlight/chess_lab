@@ -60,7 +60,8 @@ async def start(body: Batch, request: Request):
     config = settings()
     if body.mode:
         if set(body.diagnostic_filter) - {"target_piece","target_phase"} or (
-            body.diagnostic_filter.get("target_piece") not in (None,"B","N","R","Q","P","K")):
+            body.diagnostic_filter.get("target_piece") not in (None,"B","N","R","Q","P","K") or
+            body.diagnostic_filter.get("target_phase") not in (None,"Дебют","Миттельшпиль","Эндшпиль")):
             raise ValueError("Некорректный диагностический фильтр")
         if body.mode == "diagnostic" and not any(body.diagnostic_filter.values()):
             raise ValueError("Выберите фигуру или стадию партии")
@@ -125,7 +126,9 @@ def tension(fen: str):
 @router.get("/scheduler/status")
 async def scheduler_status(request: Request):
     scheduler = request.app.state.scheduler
-    if scheduler.key is None:
+    if scheduler.key is None or (not scheduler.pending and
+            not any(s.task for s in scheduler.slots) and
+            not (scheduler.live_slot and scheduler.live_slot.task)):
         await scheduler.configure(settings())
     return scheduler.status()
 

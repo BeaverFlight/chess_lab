@@ -136,8 +136,12 @@ class EngineScheduler:
                     self.pending.pop(seq,None)
                     continue
                 bound = self.affinity.get(affinity)
-                slot = next((s for s in self.slots if s.task is None and
-                             (bound is None or s.id == bound)),None)
+                available = [s for s in self.slots if s.task is None and
+                             (bound is None or s.id == bound)]
+                if affinity is not None and bound is None:
+                    reserved = set(self.affinity.values())
+                    available.sort(key=lambda s:s.id in reserved)
+                slot = next(iter(available),None)
                 if slot is None:
                     deferred.append(entry)
                     continue
@@ -181,7 +185,10 @@ class EngineScheduler:
             if self.live_slot and self.live_slot.task and not self.live_slot.task.done():
                 self.live_slot.task.cancel()
                 await asyncio.gather(self.live_slot.task,return_exceptions=True)
-        await self.configure(config)
+        # A configuration change must not make the live board wait for a batch.
+        # Apply the new resource layout at the next idle boundary.
+        if self.key is None or not (self.pending or any(s.task for s in self.slots)):
+            await self.configure(config)
         async with self.live_lock:
             if generation != self.live_generation:
                 raise asyncio.CancelledError
@@ -246,7 +253,8 @@ class EngineScheduler:
 
     def status(self):
         slots = ([self.live_slot] if self.live_slot else []) + self.slots
-        return dict(logical_cpus=os.cpu_count() or 1,max_total_threads=self.key[-1] if self.key else 0,
+        from app.engine.jobs import cpu_budget
+        return dict(logical_cpus=cpu_budget(),max_total_threads=self.key[-1] if self.key else 0,
             total_threads=sum(s.threads for s in slots),total_hash_mb=sum(s.hash_mb for s in slots),
             queue={p:list(self.pending.values()).count(p) for p in range(4)},
             slots=[dict(id=s.id,threads=s.threads,hash_mb=s.hash_mb,priority=s.priority,
