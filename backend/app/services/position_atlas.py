@@ -2,7 +2,9 @@
 import hashlib
 import io
 import json
-from threading import RLock
+import logging
+import sqlite3
+from threading import Lock, RLock, Thread
 from time import perf_counter
 from uuid import uuid4
 
@@ -42,12 +44,13 @@ def parse_board(fen):
     return board
 
 
-def _index(conn, board, extractor):
+def _index(conn, board, features):
     key=pos_key(board)
     row=conn.execute("SELECT id,feature_version FROM position_index WHERE pos_key=?",(key,)).fetchone()
     if row and row["feature_version"]==FEATURE_VERSION:
         return row["id"]
-    features=extractor.extract(board)
+    if features is None:
+        raise RuntimeError("Признаки позиции не подготовлены")
     conn.execute("""INSERT INTO position_index(pos_key,fen_sample,phase,pawn_structure,material_bucket,feature_version)
         VALUES(?,?,?,?,?,?) ON CONFLICT(pos_key) DO UPDATE SET fen_sample=excluded.fen_sample,phase=excluded.phase,
         pawn_structure=excluded.pawn_structure,material_bucket=excluded.material_bucket,feature_version=excluded.feature_version""",
@@ -90,20 +93,22 @@ def _game_positions(game, moves):
         yield b,m["ply"]
 
 
-def _finding_rows(conn, game_id, moves):
+def _prepare_findings(game_id, moves):
     detector=PositionalDetector()
-    conn.execute("DELETE FROM positional_findings WHERE game_id=?",(game_id,))
-    count=0
+    result=[]
     for m in moves:
         if m["cp_before"] is None:
             continue
         for finding in detector.detect(parse_board(m["fen"]),m["uci"],m):
-            conn.execute("""INSERT INTO positional_findings(game_id,ply,side,detector_id,title,severity,eval_diff_cp,alt_move_uci,alt_move_san,evidence_json,feature_version)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                (game_id,m["ply"],m["side"],finding["detector_id"],finding["title"],finding["severity"],finding["eval_diff_cp"],
-                 finding["alt_move_uci"],finding["alt_move_san"],dump(finding),FEATURE_VERSION))
-            count+=1
-    return count
+            result.append((game_id,m["ply"],m["side"],finding["detector_id"],finding["title"],finding["severity"],
+                finding["eval_diff_cp"],finding["alt_move_uci"],finding["alt_move_san"],dump(finding),FEATURE_VERSION))
+    return result
+
+
+def _save_findings(conn, game_id, findings):
+    conn.execute("DELETE FROM positional_findings WHERE game_id=?",(game_id,))
+    conn.executemany("""INSERT INTO positional_findings(game_id,ply,side,detector_id,title,severity,eval_diff_cp,alt_move_uci,alt_move_san,evidence_json,feature_version)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",findings)
 
 
 _vector_lock=RLock()
@@ -136,111 +141,237 @@ def _vectors(conn):
         return ids,vectors
 
 
-def reindex():
+_reindex_lock=Lock()
+_job_lock=Lock()
+_jobs={}
+logger=logging.getLogger(__name__)
+
+
+def _revision(conn):
+    conn.execute("INSERT OR REPLACE INTO atlas_source_state VALUES('__meta__',0,?,?)",(uuid4().hex,FEATURE_VERSION))
+
+
+def _pages(filename, query):
+    """Close the read snapshot before any expensive work or subsequent write."""
+    last=None
+    while True:
+        with db(filename) as conn:
+            if last is None:
+                rows=conn.execute("SELECT * FROM ("+query+") ORDER BY id LIMIT 128").fetchall()
+            else:
+                rows=conn.execute("SELECT * FROM ("+query+") WHERE id>? ORDER BY id LIMIT 128",(last,)).fetchall()
+        if not rows:
+            return
+        for row in rows:
+            yield row
+        last=rows[-1]["id"]
+
+
+def reindex(progress=None):
+    if not _reindex_lock.acquire(blocking=False):
+        raise ValueError("Индексация Атласа уже выполняется")
+    try:
+        return _reindex(progress)
+    finally:
+        _reindex_lock.release()
+
+
+def _reindex(progress):
     started=perf_counter()
     extractor=PositionFeatureExtractor()
     username=settings().username.casefold()
-    stats=dict(sources=0,changed=0,skipped=0,occurrences_added=0,findings_added=0,errors=[],error_count=0,removed=0)
+    stats=dict(sources=0,total=0,changed=0,skipped=0,occurrences_added=0,findings_added=0,errors=[],error_count=0,removed=0,stage="prepare",current_source=None)
     seen=set()
-    with db() as conn, library_db() as library:
-        conn.execute("BEGIN IMMEDIATE")
-        # Upgrade the first v14 index in-place on its next incremental pass.
-        if not conn.execute("SELECT 1 FROM atlas_source_state WHERE source_type=\'__meta__\' AND source_id=0").fetchone():
-            conn.execute("UPDATE position_index SET feature_version=0")
-            conn.execute("UPDATE atlas_source_state SET feature_version=0")
-        def add(kind,key,signature,positions,side=None,extra=None,review=None):
-            seen.add((kind,key))
-            stats["sources"]+=1
+    tables=(
+            ("chesslab.sqlite3","puzzles","puzzle",0,1,"external_id"),
+            ("library.sqlite3","lib_puzzles","puzzle",0,-1,"external_id"),
+            ("chesslab.sqlite3","repertoire_cards","repertoire",0,-1,None),
+            ("chesslab.sqlite3","sparring_positions","sparring",0,1,"title"),
+            ("library.sqlite3","sparring_tabiyas","sparring",0,-1,"title"),
+            ("library.sqlite3","endgame_lessons","puzzle",1000000000,-1,"title"),
+            ("library.sqlite3","exchange_drills","puzzle",2000000000,-1,"slug"),
+            ("library.sqlite3","blunder_drills","puzzle",3000000000,-1,"slug"),
+            ("library.sqlite3","prophylaxis_drills","puzzle",4000000000,-1,"slug"),
+            ("library.sqlite3","evaluation_drills","puzzle",5000000000,-1,"slug"),
+            ("chesslab.sqlite3","own_endgame_lessons","puzzle",1000000000,1,"title"),
+            ("chesslab.sqlite3","own_exchange_drills","puzzle",2000000000,1,"slug"),
+            ("chesslab.sqlite3","own_blunder_drills","puzzle",3000000000,1,"slug"),
+            ("chesslab.sqlite3","own_prophylaxis_drills","puzzle",4000000000,1,"slug"),
+    )
+
+    with db() as conn:
+        stats["total"]=sum(conn.execute("SELECT count(*) FROM "+table).fetchone()[0] for table in ("games","master_lessons","studies","sparring_runs"))
+        stats["total"]+=sum(conn.execute("SELECT count(*) FROM "+table).fetchone()[0] for filename,table,*_ in tables if filename=="chesslab.sqlite3")
+    with db("library.sqlite3") as conn:
+        stats["total"]+=conn.execute("SELECT count(*) FROM master_games").fetchone()[0]
+        stats["total"]+=sum(conn.execute("SELECT count(*) FROM "+table).fetchone()[0] for filename,table,*_ in tables if filename=="library.sqlite3")
+
+    def publish():
+        stats["elapsed_ms"]=round((perf_counter()-started)*1000,1)
+        if progress:
+            progress({**stats,"errors":list(stats["errors"])})
+
+    def add(kind,key,signature,positions,side=None,extra=None,review=None):
+        seen.add((kind,key))
+        stats["stage"]="index"
+        stats["current_source"]={"type":kind,"id":key,"title":(extra or {}).get("title","")}
+        publish()
+        try:
             signature=fingerprint([signature,side,extra])
-            old=conn.execute("SELECT fingerprint,feature_version FROM atlas_source_state WHERE source_type=? AND source_id=?",(kind,key)).fetchone()
+            with db() as reader:
+                old=reader.execute("SELECT fingerprint,feature_version FROM atlas_source_state WHERE source_type=? AND source_id=?",(kind,key)).fetchone()
             if old and old["fingerprint"]==signature and old["feature_version"]==FEATURE_VERSION:
                 stats["skipped"]+=1
                 return
-            conn.execute("SAVEPOINT atlas_source")
-            try:
-                conn.execute("DELETE FROM position_occurrences WHERE source_type=? AND source_id=?",(kind,key))
-                inserted=0
+            # Prepare all chess geometry and detector evidence BEFORE taking the
+            # single SQLite writer lock. A reader never upgrades to a writer.
+            prepared=[]
+            fresh={}
+            with db() as reader:
                 for board,ply in positions:
                     if not board.is_valid():
                         raise ValueError("Некорректная позиция")
-                    pid=_index(conn,board,extractor)
-                    inserted+=conn.execute("""INSERT OR IGNORE INTO position_occurrences(position_id,source_type,source_id,ply,side,extra_json)
+                    pk=pos_key(board)
+                    if pk not in fresh:
+                        row=reader.execute("SELECT feature_version FROM position_index WHERE pos_key=?",(pk,)).fetchone()
+                        fresh[pk]=None if row and row[0]==FEATURE_VERSION else extractor.extract(board)
+                    prepared.append((board.copy(stack=False),ply,fresh[pk]))
+            findings=_prepare_findings(key,review) if review is not None else []
+            # One source is atomic. No engine or feature extraction runs here.
+            with db() as writer:
+                writer.execute("BEGIN IMMEDIATE")
+                writer.execute("DELETE FROM position_occurrences WHERE source_type=? AND source_id=?",(kind,key))
+                inserted=0
+                for board,ply,features in prepared:
+                    pid=_index(writer,board,features)
+                    inserted+=writer.execute("""INSERT OR IGNORE INTO position_occurrences(position_id,source_type,source_id,ply,side,extra_json)
                         VALUES(?,?,?,?,?,?)""",(pid,kind,key,ply,side if side in ("white","black") else side_name(board.turn),dump(extra or {}))).rowcount
-                findings=_finding_rows(conn,key,review) if review is not None else 0
-                conn.execute("INSERT OR REPLACE INTO atlas_source_state VALUES(?,?,?,?)",(kind,key,signature,FEATURE_VERSION))
-            except (ValueError,TypeError,KeyError,IndexError) as exc:
-                conn.execute("ROLLBACK TO atlas_source")
-                conn.execute("RELEASE atlas_source")
-                stats["error_count"]+=1
-                if len(stats["errors"])<50:
-                    stats["errors"].append(dict(source_type=kind,source_id=key,message=str(exc)))
-                return
-            conn.execute("RELEASE atlas_source")
+                if review is not None:
+                    _save_findings(writer,key,findings)
+                writer.execute("INSERT OR REPLACE INTO atlas_source_state VALUES(?,?,?,?)",(kind,key,signature,FEATURE_VERSION))
+                _revision(writer)
             stats["changed"]+=1
             stats["occurrences_added"]+=inserted
-            stats["findings_added"]+=findings
-        for g in conn.execute("SELECT id,white,black,start_fen,pgn FROM games"):
-            g=dict(g)
-            moves=_moves(conn,g["id"])
-            side="white" if username and g["white"].casefold()==username else "black" if username and g["black"].casefold()==username else None
-            add("game",g["id"],[g["pgn"],moves],_game_positions(g,moves),side,{"title":g["white"]+" — "+g["black"]},moves)
-        for database,table,sign in ((library,"master_games",1),(conn,"master_lessons",-1)):
-            for r in database.execute("SELECT id,title,side,pgn FROM "+table):
-                add("master",sign*r["id"],r["pgn"],_pgn_positions(r["pgn"]),r["side"],{"title":r["title"]})
-        for r in conn.execute("SELECT id,title,kind,side,pgn FROM studies"):
-            kind="repertoire" if r["kind"]=="repertoire" else "study"
-            add(kind,r["id"],r["pgn"],_pgn_positions(r["pgn"],True),r["side"],{"title":r["title"]})
-        def single(fen):
-            yield parse_board(fen),0
-        for database,table,kind,offset,sign,title_col in (
-            (conn,"puzzles","puzzle",0,1,"external_id"),
-            (library,"lib_puzzles","puzzle",0,-1,"external_id"),
-            (conn,"repertoire_cards","repertoire",0,-1,None),
-            (conn,"sparring_positions","sparring",0,1,"title"),
-            (library,"sparring_tabiyas","sparring",0,-1,"title"),
-            (library,"endgame_lessons","puzzle",1000000000,-1,"title"),
-            (library,"exchange_drills","puzzle",2000000000,-1,"slug"),
-            (library,"blunder_drills","puzzle",3000000000,-1,"slug"),
-            (library,"prophylaxis_drills","puzzle",4000000000,-1,"slug"),
-            (library,"evaluation_drills","puzzle",5000000000,-1,"slug"),
-            (conn,"own_endgame_lessons","puzzle",1000000000,1,"title"),
-            (conn,"own_exchange_drills","puzzle",2000000000,1,"slug"),
-            (conn,"own_blunder_drills","puzzle",3000000000,1,"slug"),
-            (conn,"own_prophylaxis_drills","puzzle",4000000000,1,"slug"),
-        ):
-            for r in database.execute("SELECT * FROM "+table):
-                add(kind,sign*(offset+r["id"]),r["fen"],single(r["fen"]),
-                    r["side"] if "side" in r.keys() else None,{"table":table,"id":r["id"],"title":r[title_col] if title_col else "Карточка репертуара"})
-        def run_positions(fen,line):
-            board=parse_board(fen)
-            yield board.copy(stack=False),0
-            for ply,uci in enumerate(json.loads(line),1):
-                board.push_uci(uci)
-                yield board.copy(stack=False),ply
-        for r in conn.execute("""SELECT r.id,r.moves,r.saved_game_id,p.fen,p.title,p.side,p.id AS position_id
-            FROM sparring_runs r JOIN sparring_positions p ON p.id=r.position_id"""):
-            # Stable JavaScript-safe signed integer ID, separate namespace from template IDs.
-            key=-(2**52+int(hashlib.sha256(r["id"].encode()).hexdigest()[:13],16))
-            add("sparring",key,[r["fen"],r["moves"]],run_positions(r["fen"],r["moves"]),r["side"],
-                {"title":r["title"],"run_id":r["id"],"position_id":r["position_id"],"game_id":r["saved_game_id"]})
-        for r in conn.execute("SELECT source_type,source_id FROM atlas_source_state").fetchall():
-            key=tuple(r)
-            if key[0]!="__meta__" and key not in seen:
-                stats["removed"]+=1
-                conn.execute("DELETE FROM position_occurrences WHERE source_type=? AND source_id=?",key)
-                conn.execute("DELETE FROM atlas_source_state WHERE source_type=? AND source_id=?",key)
-        conn.execute("DELETE FROM position_index WHERE NOT EXISTS(SELECT 1 FROM position_occurrences o WHERE o.position_id=position_index.id)")
-        if stats["changed"] or stats["removed"] or not conn.execute("SELECT 1 FROM atlas_source_state WHERE source_type=\'__meta__\' AND source_id=0").fetchone():
-            conn.execute("INSERT OR REPLACE INTO atlas_source_state VALUES(\'__meta__\',0,?,?)",(uuid4().hex,FEATURE_VERSION))
-        stats["positions"]=conn.execute("SELECT count(*) FROM position_index").fetchone()[0]
-        stats["occurrences"]=conn.execute("SELECT count(*) FROM position_occurrences").fetchone()[0]
-        stats["findings"]=conn.execute("SELECT count(*) FROM positional_findings").fetchone()[0]
-    # Warm the read-only numeric index after committing the SQLite transaction.
-    with db() as conn:
-        conn.execute("BEGIN")
-        _vectors(conn)
-    stats["elapsed_ms"]=round((perf_counter()-started)*1000,1)
+            stats["findings_added"]+=len(findings)
+        except (ValueError,TypeError,KeyError,IndexError,sqlite3.IntegrityError) as exc:
+            stats["error_count"]+=1
+            if len(stats["errors"])<50:
+                stats["errors"].append(dict(source_type=kind,source_id=key,message=str(exc)))
+        finally:
+            stats["sources"]+=1
+            publish()
+
+    # Keep the earlier v14 upgrade behavior, but do not invalidate an empty
+    # index or hold its write transaction while traversing sources.
+    with db() as reader:
+        upgrade=not reader.execute("SELECT 1 FROM atlas_source_state WHERE source_type='__meta__' AND source_id=0").fetchone()
+    if upgrade:
+        with db() as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            writer.execute("UPDATE position_index SET feature_version=0")
+            writer.execute("UPDATE atlas_source_state SET feature_version=0")
+            _revision(writer)
+    publish()
+    for g in _pages("chesslab.sqlite3","SELECT id,white,black,start_fen,pgn FROM games"):
+        g=dict(g)
+        with db() as reader:
+            moves=_moves(reader,g["id"])
+        side="white" if username and g["white"].casefold()==username else "black" if username and g["black"].casefold()==username else None
+        add("game",g["id"],[g["pgn"],moves],_game_positions(g,moves),side,{"title":g["white"]+" — "+g["black"]},moves)
+    for filename,table,sign in (("library.sqlite3","master_games",1),("chesslab.sqlite3","master_lessons",-1)):
+        for r in _pages(filename,"SELECT id,title,side,pgn FROM "+table):
+            add("master",sign*r["id"],r["pgn"],_pgn_positions(r["pgn"]),r["side"],{"title":r["title"]})
+    for r in _pages("chesslab.sqlite3","SELECT id,title,kind,side,pgn FROM studies"):
+        kind="repertoire" if r["kind"]=="repertoire" else "study"
+        add(kind,r["id"],r["pgn"],_pgn_positions(r["pgn"],True),r["side"],{"title":r["title"]})
+    def single(fen):
+        yield parse_board(fen),0
+    for filename,table,kind,offset,sign,title_col in tables:
+        fields="id,fen"+(","+title_col if title_col else "")
+        # Only the needed columns are read; some library tables lack side.
+        with db(filename) as reader:
+            if "side" in {r[1] for r in reader.execute("PRAGMA table_info("+table+")")}:
+                fields+=",side"
+        for r in _pages(filename,"SELECT "+fields+" FROM "+table):
+            add(kind,sign*(offset+r["id"]),r["fen"],single(r["fen"]),
+                r["side"] if "side" in r.keys() else None,{"table":table,"id":r["id"],"title":r[title_col] if title_col else "Карточка репертуара"})
+    def run_positions(fen,line):
+        board=parse_board(fen)
+        yield board.copy(stack=False),0
+        for ply,uci in enumerate(json.loads(line),1):
+            board.push_uci(uci)
+            yield board.copy(stack=False),ply
+    for r in _pages("chesslab.sqlite3","""SELECT r.id,r.moves,r.saved_game_id,p.fen,p.title,p.side,p.id AS position_id
+        FROM sparring_runs r JOIN sparring_positions p ON p.id=r.position_id"""):
+        key=-(2**52+int(hashlib.sha256(r["id"].encode()).hexdigest()[:13],16))
+        add("sparring",key,[r["fen"],r["moves"]],run_positions(r["fen"],r["moves"]),r["side"],
+            {"title":r["title"],"run_id":r["id"],"position_id":r["position_id"],"game_id":r["saved_game_id"]})
+    stats["stage"]="cleanup"
+    stats["current_source"]=None
+    publish()
+    with db() as reader:
+        obsolete=[tuple(r) for r in reader.execute("SELECT source_type,source_id FROM atlas_source_state") if r[0]!="__meta__" and tuple(r) not in seen]
+    for offset in range(0,len(obsolete),128):
+        chunk=obsolete[offset:offset+128]
+        with db() as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            writer.executemany("DELETE FROM position_occurrences WHERE source_type=? AND source_id=?",chunk)
+            writer.executemany("DELETE FROM atlas_source_state WHERE source_type=? AND source_id=?",chunk)
+            _revision(writer)
+        stats["removed"]+=len(chunk)
+        publish()
+    # Delete orphan positions in bounded transactions too.
+    while True:
+        with db() as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            removed=writer.execute("""DELETE FROM position_index WHERE id IN (SELECT p.id FROM position_index p
+                WHERE NOT EXISTS(SELECT 1 FROM position_occurrences o WHERE o.position_id=p.id) LIMIT 128)""").rowcount
+            if removed:
+                _revision(writer)
+        if not removed:
+            break
+    with db() as reader:
+        stats["positions"]=reader.execute("SELECT count(*) FROM position_index").fetchone()[0]
+        stats["occurrences"]=reader.execute("SELECT count(*) FROM position_occurrences").fetchone()[0]
+        stats["findings"]=reader.execute("SELECT count(*) FROM positional_findings").fetchone()[0]
+    stats["stage"]="warmup"
+    publish()
+    with db() as reader:
+        reader.execute("BEGIN")
+        _vectors(reader)
+    stats["stage"]="complete"
+    publish()
     return stats
+
+
+def reindex_status():
+    key=str(data_dir().resolve())
+    with _job_lock:
+        return dict(_jobs.get(key,{"status":"idle","job_id":None,"progress":None,"error":None}))
+
+
+def start_reindex():
+    key=str(data_dir().resolve())
+    with _job_lock:
+        previous=_jobs.get(key)
+        if previous and previous["status"]=="running":
+            return dict(previous)
+        job_id=uuid4().hex
+        _jobs[key]={"status":"running","job_id":job_id,"progress":None,"error":None}
+
+    def update(**values):
+        with _job_lock:
+            _jobs[key]={**_jobs[key],**values}
+
+    def run():
+        try:
+            result=reindex(lambda state:update(progress=state))
+            update(status="complete",progress=result)
+        except Exception as exc:
+            logger.exception("Atlas reindex failed")
+            update(status="failed",error=str(exc))
+    Thread(target=run,name="chesslab-atlas",daemon=True).start()
+    return reindex_status()
 
 
 def weights(preset):

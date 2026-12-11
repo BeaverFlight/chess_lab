@@ -98,3 +98,85 @@ def test_search_and_chapters(client):
     assert len(move.json()["delta"])==10
     with db() as conn:
         assert conn.execute("PRAGMA user_version").fetchone()[0]==14
+
+
+def test_atlas_does_not_hold_writer_lock_during_chess_calculation(client, monkeypatch):
+    import sqlite3
+    from app.config import data_dir
+    from app.services import position_atlas
+
+    from conftest import PGN
+    pgn=PGN.replace("0-1","*").split("1. f3")[0]+"1. e4 e5 2. Nf3 Nc6 *"
+    client.post("/api/games/import",json={"pgn":pgn}).raise_for_status()
+
+    checked=set()
+    def competing_writer(stage):
+        if stage in checked:
+            return
+        # Simulate another connection saving an engine cache entry while
+        # the expensive part of indexing is in progress.
+        with sqlite3.connect(data_dir()/"chesslab.sqlite3",timeout=.2) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("INSERT INTO eval_cache(key,value) VALUES(?,?)",("atlas-test-"+stage,"{}"))
+        checked.add(stage)
+
+    original_extract=position_atlas.PositionFeatureExtractor.extract
+    original_findings=position_atlas._prepare_findings
+
+    def extract(self,board):
+        competing_writer("features")
+        return original_extract(self,board)
+
+    def findings(game_id,moves):
+        competing_writer("detectors")
+        return original_findings(game_id,moves)
+
+    monkeypatch.setattr(position_atlas.PositionFeatureExtractor,"extract",extract)
+    monkeypatch.setattr(position_atlas,"_prepare_findings",findings)
+    result=client.post("/api/atlas/reindex")
+    result.raise_for_status()
+    assert result.json()["error_count"]==0
+    assert checked=={"features","detectors"}
+    with db() as conn:
+        assert conn.execute("SELECT count(*) FROM eval_cache WHERE key LIKE 'atlas-test-%'").fetchone()[0]==2
+
+
+def test_atlas_background_job_progress_and_duplicate_start(client,monkeypatch):
+    from threading import Event
+    from time import monotonic,sleep
+    from app.services import position_atlas
+
+    entered,release=Event(),Event()
+    original=position_atlas.PositionFeatureExtractor.extract
+
+    def extract(self,board):
+        if not entered.is_set():
+            entered.set()
+            assert release.wait(10)
+        return original(self,board)
+
+    monkeypatch.setattr(position_atlas.PositionFeatureExtractor,"extract",extract)
+    first=client.post("/api/atlas/reindex/start")
+    first.raise_for_status()
+    job=first.json()
+    try:
+        assert entered.wait(5)
+        assert job["status"]=="running"
+        current=client.get("/api/atlas/reindex/status").json()
+        assert current["status"]=="running"
+        assert current["progress"]["total"]>0
+        again=client.post("/api/atlas/reindex/start").json()
+        assert again["job_id"]==job["job_id"]
+        # The server remains responsive while extraction is deliberately stalled.
+        assert client.get("/api/atlas/catalog").status_code==200
+    finally:
+        release.set()
+        deadline=monotonic()+30
+        while monotonic()<deadline:
+            current=client.get("/api/atlas/reindex/status").json()
+            if current["status"]!="running":
+                break
+            sleep(.05)
+    assert current["status"]=="complete",current
+    assert current["progress"]["positions"]>0
+    assert current["progress"]["sources"]==current["progress"]["total"]

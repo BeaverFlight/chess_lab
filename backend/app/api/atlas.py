@@ -33,6 +33,16 @@ def reindex():
     return position_atlas.reindex()
 
 
+@router.post("/atlas/reindex/start")
+def start_reindex():
+    return position_atlas.start_reindex()
+
+
+@router.get("/atlas/reindex/status")
+def reindex_status():
+    return position_atlas.reindex_status()
+
+
 @router.post("/atlas/search")
 def search(body: SearchInput):
     return position_atlas.search(**body.model_dump())
