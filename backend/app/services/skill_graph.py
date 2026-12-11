@@ -224,15 +224,32 @@ def motifs(board, line, mate_before=None):
     elif board.is_check(): result.add("strategy.prophylaxis")
     return result
 
-def positional_success(board, played, line):
-    if not line or not _quiet(board,200) or board.is_capture(line[0][1]) and see(board,line[0][1])<0:
+def positional_opportunities(board, played, line, success, refutation=()):
+    """Heuristic evidence from calm critical alternatives, independent of Atlas indexing."""
+    if not line or not _quiet(board,200):
+        return set()
+    first=line[0][1]
+    if board.gives_check(first) or (board.is_capture(first) and see(board,first)<0):
         return set()
     side="white" if board.turn else "black"
-    first=line[0][1]
     before=EXTRACTOR.extract(board)[side]
-    actual=board.copy(stack=False);actual.push(played)
-    best=board.copy(stack=False);best.push(first)
-    a=EXTRACTOR.extract(actual)[side]; b=EXTRACTOR.extract(best)[side]
+    actual_line=line if played==first else _pv(board,[played.uci(),*refutation])
+    # Use the same calm horizon on both branches for positive evidence.
+    # A failed opportunity only needs a calm, legally witnessed best branch.
+    leaves=None
+    limit=min(5,len(line),len(actual_line)) if success else min(5,len(line))
+    for k in range(limit,0,-1):
+        best=line[k-1][0].copy(stack=False);best.push(line[k-1][1])
+        if not _quiet(best,200): continue
+        actual=None
+        if success:
+            actual=actual_line[k-1][0].copy(stack=False);actual.push(actual_line[k-1][1])
+            if not _quiet(actual,200): continue
+        leaves=(best,actual)
+        break
+    if leaves is None: return set()
+    b=EXTRACTOR.extract(leaves[0])[side]
+    a=EXTRACTOR.extract(leaves[1])[side] if success else b
     result=set()
     mapping={"pawn_structure":"strategy.pawn_structures","activity":"strategy.piece_activity",
              "center_control":"strategy.space","space":"strategy.space","king_safety":"strategy.prophylaxis",
@@ -243,9 +260,13 @@ def positional_success(board, played, line):
             result.add(skill)
     for tag,skill in (("knight_outpost","strategy.weak_squares"),("rook_open_file","strategy.piece_activity")):
         if tag not in before["tags"] and tag in a["tags"] and tag in b["tags"]: result.add(skill)
-    if board.is_capture(played) and board.is_capture(first) and not board.gives_check(played) and result:
+    # Equal-material capture leading to a calm position with a concrete feature gain.
+    if board.is_capture(first) and abs(see(board,first))<100 and result and (not success or board.is_capture(played)):
         result.add("strategy.positional_exchanges")
+    if 10<=board.fullmove_number<=16 and result and not board.is_capture(first):
+        result.add("opening.middlegame_plans")
     return result
+
 
 def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
     side=game["side"]
@@ -276,8 +297,8 @@ def extract_game_opportunities(conn, game, moves, findings=(), practical=None):
                 allowed=puzzle_skills(m["allowed_motifs"])
                 if "tactics.blunder_avoidance" in allowed: skills.add("tactics.blunder_avoidance")
                 if "tactics.mating_nets" in allowed: skills.add("strategy.prophylaxis")
-            elif not mate and len(line)>=3:
-                skills.update(positional_success(board,played,line))
+            if not mate and line:
+                skills.update(positional_opportunities(board,played,line,success,decode(m.get("refutation_pv") or "[]")))
             if m["phase"] in ("opening","Дебют") and line and (board.is_castling(line[0][1]) or
                  (board.piece_type_at(line[0][1].from_square) in (chess.KNIGHT,chess.BISHOP) and
                   chess.square_rank(line[0][1].from_square)==(0 if sign==1 else 7))):
@@ -435,7 +456,7 @@ def rebuild(username=None):
                 state=conn.execute("SELECT username FROM dna_source_state WHERE game_id=?",(gid,)).fetchone()
                 if not state or state[0].casefold()!=username.casefold(): practical=None
             practical=dict(practical) if practical else None
-            fingerprint=hashlib.sha256(json.dumps([2,game["side"],game["played"],game["white_elo"],game["black_elo"],game["reviewed"],game["result"],moves,findings,practical,book_hash],sort_keys=True).encode()).hexdigest()
+            fingerprint=hashlib.sha256(json.dumps([3,game["side"],game["played"],game["white_elo"],game["black_elo"],game["reviewed"],game["result"],moves,findings,practical,book_hash],sort_keys=True).encode()).hexdigest()
             old=conn.execute("SELECT fingerprint FROM skill_game_state WHERE game_id=?",(gid,)).fetchone()
             if old and old[0]==fingerprint: continue
             conn.execute("DELETE FROM skill_opportunities WHERE source_type='game' AND game_id=?",(gid,))
