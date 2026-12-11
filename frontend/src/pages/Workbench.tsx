@@ -30,6 +30,7 @@ import { ScoreGrid } from '../components/ScoreGrid'
 import { ChessBoard } from '../components/ChessBoard'
 import { EnginePanel, EvalBar, score } from '../components/EnginePanel'
 import { Batch } from '../components/Batch'
+import { ConvergencePanel } from '../components/ConvergencePanel'
 import { MoveTree } from '../components/MoveTree'
 import {
   change,
@@ -686,6 +687,7 @@ function Workbench({
               onEval={setLive}
             />
           )}
+          {!blind && game && main && game.moves[path.length] && <ConvergencePanel key={path.length} gameId={game.id} move={game.moves[path.length]}/>}
           <section className="panel">
             <h2>Дерево вариантов</h2>
             <MoveTree

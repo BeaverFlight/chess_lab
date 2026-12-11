@@ -13,7 +13,8 @@ export function Batch({
 }) {
   const [job, setJob] = useState<Job | null>(null),
     [error, setError] = useState(''),
-    [busy, setBusy] = useState(false)
+    [busy, setBusy] = useState(false),
+    [mode,setMode] = useState('standard'), [piece,setPiece] = useState(''), [phase,setPhase] = useState('')
   useEffect(() => {
     let active = true
     api<Job | null>('/engine/jobs/latest')
@@ -50,6 +51,8 @@ export function Batch({
     try {
       const { id } = await api<{ id: number }>('/engine/jobs', 'POST', {
         ids,
+        mode,
+        diagnostic_filter:mode==='diagnostic'?{...(piece?{target_piece:piece}:{}),...(phase?{target_phase:phase}:{})}:{},
         only_unreviewed: ids.length !== 1,
         resume_id: resume ? job?.id : null,
       })
@@ -81,8 +84,17 @@ export function Batch({
   }
   return (
     <div className="batch">
+      <label>Режим анализа <select disabled={job?.status==='running'} value={mode} onChange={e=>setMode(e.target.value)}>
+        <option value="fast">Быстрый</option><option value="standard">Стандартный</option>
+        <option value="adaptive">Адаптивный</option><option value="research">Исследовательский</option>
+        <option value="diagnostic">Диагностический</option>
+      </select></label>
+      {mode==='diagnostic'&&<><label>Фигура <select value={piece} onChange={e=>setPiece(e.target.value)}>
+        <option value="">Все</option>{[['P','Пешка'],['N','Конь'],['B','Слон'],['R','Ладья'],['Q','Ферзь'],['K','Король']].map(([v,l])=><option key={v} value={v}>{l}</option>)}
+      </select></label><label>Стадия <select value={phase} onChange={e=>setPhase(e.target.value)}>
+        <option value="">Все</option>{['Дебют','Миттельшпиль','Эндшпиль'].map(v=><option key={v}>{v}</option>)}</select></label></>}
       <button
-        disabled={busy || job?.status === 'running'}
+        disabled={busy || job?.status === 'running' || (mode==='diagnostic'&&!piece&&!phase)}
         onClick={() => start()}
       >
         <Cpu size={16} />
@@ -113,7 +125,7 @@ export function Batch({
           {t.cache_sources && <p>Локальный: {t.cache_sources.local ?? 0} · SQLite: {t.cache_sources.sqlite ?? 0} ·
             Старый: {t.cache_sources.legacy ?? 0} · Общий поиск: {t.cache_sources.singleflight ?? 0} · Частичный: {t.cache_sources.partial_local ?? 0}</p>}
           {!!t.truncated_searches && <p>Часть оценок получена на меньшей глубине: учитывайте это при интерпретации статистики.</p>}
-          {job.status !== 'running' && <small>Последний снимок задания, движки больше не работают в этом пакете.</small>}
+          {job.status !== 'running' && <small>Последний снимок задания. Воркеры могут оставаться запущенными для повторного использования.</small>}
           <p>План: {t.settings.workers} движков × {t.settings.threads} UCI-потоков
             ({t.settings.requested_workers} × {t.settings.requested_threads} запрошено);
             доступно логических CPU: {t.settings.cpu_budget}. Хэш: {t.settings.hash_mb} МБ на движок.</p>

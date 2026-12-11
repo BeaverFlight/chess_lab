@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { api, message, useData } from '../api/client'
 import type { Settings as Config } from '../types'
 import { Header, Loading, Notice } from '../components/ui'
+import { EngineSettings } from '../components/EngineSettings'
 export default function Settings() {
   const { data, error } = useData<Config>('/settings'),
     [form, set] = useState<Config>(),
-    [note, status] = useState('')
+    [note, status] = useState(''),
+    [tab,setTab] = useState<'profile'|'engine'>('profile')
   useEffect(() => {
     if (data) set(data)
   }, [data])
@@ -15,9 +17,10 @@ export default function Settings() {
         title="Настройки"
         description="Профиль игрока и параметры локального UCI-движка."
       />
+      <div className="flex flex-wrap gap-2 mb-4"><button className={tab==='profile'?'primary':''} onClick={()=>setTab('profile')}>Профиль и движок</button><button className={tab==='engine'?'primary':''} onClick={()=>setTab('engine')}>Вычислительное ядро и Бенчмарки</button></div>
       {!form ? (
         <Loading error={error} />
-      ) : (
+      ) : tab==='engine' ? <EngineSettings form={form} set={set}/> : (
         <form
           className="panel form measure"
           onSubmit={async (e) => {
